@@ -1,0 +1,412 @@
+# Checklist me.boost
+
+Centang tiap baris setelah selesai. Jangan lompat tahap.
+Build (Cmd+R) setelah setiap tahap.
+
+---
+
+## Tahap 0 — Setup (30 menit)
+
+### Xcode
+- [x] File > New > Project > iOS > App
+- [x] Product Name: `meboost`
+- [x] Organization Identifier: `com.fitrimaharani`
+- [x] Interface: SwiftUI, Language: Swift, Storage: None, Testing: None
+- [x] Simpan di folder baru
+
+### Konfigurasi
+- [x] General > Minimum Deployments > iOS 26.0
+- [x] General > Display Name: `me.boost`
+- [x] Signing & Capabilities > Team terisi
+- [x] + Capability: **App Groups** → buat `group.com.fitrimaharani.meboost`
+- [x] + Capability: **Siri**
+- [x] + Capability: **Background Modes** → centang Background processing
+
+### Info.plist
+- [x] `Privacy - Photo Library Usage Description` = "Untuk membaca screenshot yang kamu simpan"
+- [x] `Privacy - Speech Recognition Usage Description` = "Untuk memahami perintah suaramu"
+- [x] `Permitted background task scheduler identifiers` (Array) → `com.fitrimaharani.meboost.review`
+
+### Verifikasi
+- [x] Colok iPhone 17, pilih device
+- [x] Cmd+R → "Hello, world!" muncul di HP
+- [x] Kalau muncul "Untrusted Developer": Settings > General > VPN & Device Management > Trust
+
+### Dokumen
+- [x] Salin `CLAUDE.md` ke folder yang ada `.xcodeproj`
+- [x] Salin `PROJECTC3.md` ke folder yang sama
+- [x] Buat folder `meboost/Agent/Instructions/`
+- [x] Salin `capture.txt` dan `schedule.txt` ke folder itu
+
+### VS Code
+- [x] Buka folder project di VS Code
+- [x] Terminal → `claude`
+- [x] Cek Claude Code membaca CLAUDE.md (tanya: "apa isi PROJECTC3.md tahap 1?")
+
+**Selesai kalau:** app kosong jalan di iPhone, Claude Code paham konteks.
+
+---
+
+## Tahap 1 — Model SwiftData (½ hari)
+
+Prompt: *"Kerjakan tahap 1 saja: model SwiftData Note, Card, ReviewLog sesuai bagian 13 PROJECTC3.md. Jangan sentuh tahap lain."*
+
+- [x] `Note.swift` — id, createdAt, sourceType, sourceURL, rawText, summary, tags, cards
+- [x] `Card.swift` — format, question, answer, explanation, options, leitnerBox, nextReviewAt, state, instructionsVersion
+- [x] `ReviewLog.swift` — cardID, reviewedAt, result, surface, isScheduled, topic
+- [x] ModelContainer disiapkan dengan App Group container
+- [x] `VersionedSchema` dipakai sejak awal (lihat 15J.1)
+- [x] Cmd+R, app masih jalan
+
+**Selesai kalau:** bisa simpan dan baca satu Note dummy.
+
+---
+
+## Tahap 2 — Debug mode (½ hari)
+
+Prompt: *"Kerjakan tahap 2: TimeScale dan panel debug sesuai bagian 15B."*
+
+- [ ] `TimeScale.swift` — enum production/debug, unit 86400 vs 60
+- [ ] `LeitnerScheduler.swift` — hitung interval, selalu kali `TimeScale.current.unit`
+- [ ] `DebugPanelView.swift` dengan `#if DEBUG`
+- [ ] Tombol: toggle TimeScale, majukan 1 hari, reset ke box 1
+- [ ] `Invariants.swift` — assertInvariants(), aktif hanya debug
+- [ ] `AppLog.swift` — kategori OSLog
+
+**Selesai kalau:** bisa toggle TimeScale, interval berubah.
+
+**Kenapa sekarang:** semua pengujian Leitner butuh ini. Tanpa ini, tes box 5 butuh 30 hari.
+
+---
+
+## Tahap 3 — Share Extension (1 hari)
+
+Prompt: *"Kerjakan tahap 3: Share Extension yang menerima teks terpilih, tulis ke CaptureQueue."*
+
+- [ ] File > New > Target > Share Extension
+- [ ] App Groups ditambahkan ke target extension
+- [ ] `NSExtensionActivationRule` hanya menerima teks
+- [ ] `CaptureQueue.swift` — tulis PendingCapture ke UserDefaults App Group
+- [ ] App utama membaca antrian saat dibuka
+- [ ] Extension TIDAK membuka ModelContainer
+
+### Uji
+- [ ] Buka Safari, blok teks, Share, pilih me.boost
+- [ ] Buka app, teks muncul sebagai Note
+
+**Selesai kalau:** teks dari Safari masuk ke app.
+
+---
+
+## Tahap 4 — OCR (½ hari)
+
+Prompt: *"Kerjakan tahap 4: OCRService pakai Vision, terima gambar dari Share Extension."*
+
+- [ ] `OCRService.swift` — `VNRecognizeTextRequest`
+- [ ] `recognitionLevel = .accurate`
+- [ ] `recognitionLanguages = ["id-ID", "en-US"]`
+- [ ] Share Extension juga menerima gambar
+- [ ] **Gambar tidak disimpan**, hanya teksnya
+
+### Uji
+- [ ] Screenshot Google AI Mode
+- [ ] Share ke app
+- [ ] Teks terbaca dengan benar
+
+**Selesai kalau:** screenshot jadi teks di app.
+
+---
+
+## Tahap 5 — UI dasar (1 hari)
+
+Prompt: *"Kerjakan tahap 5: HomeView, NoteDetailView, dan pembuatan kartu manual sesuai bagian 3D."*
+
+- [ ] `HomeView.swift` — daftar catatan, jumlah kartu due di atas
+- [ ] `NoteDetailView.swift` — teks asli, ringkasan, daftar kartu
+- [ ] Buat kartu manual (flashcard dan multiple choice)
+- [ ] Edit dan hapus kartu
+- [ ] Hapus catatan (kartu ikut, ReviewLog tidak — lihat 15D.6)
+- [ ] Pencarian catatan
+- [ ] `SampleNotes.swift` — 3-4 contoh untuk hari pertama
+
+**Selesai kalau:** app berguna sebagai penyimpan catatan + flashcard manual, TANPA AI sama sekali.
+
+**CHECKPOINT 1 — jangan lanjut kalau ini belum tercapai.**
+
+---
+
+## Tahap 6 — Review flow (1 hari)
+
+Prompt: *"Kerjakan tahap 6: ReviewView, LeitnerBoxView, dan recordAnswer sesuai bagian 6."*
+
+- [ ] `ReviewView.swift` — tampilkan kartu, terima jawaban
+- [ ] Flashcard: lihat jawaban → tombol Ingat/Lupa
+- [ ] Multiple choice: 4 tombol → feedback + penjelasan
+- [ ] `recordAnswer(cardID:result:surface:isScheduled:)` — SATU fungsi untuk semua
+- [ ] Kartu naik/turun box sesuai aturan
+- [ ] `LeitnerBoxView.swift` — visualisasi 5 kotak
+- [ ] Feedback pakai ikon + teks, bukan warna saja
+
+### Uji dengan debug mode
+- [ ] TimeScale = debug
+- [ ] Jawab benar 5 kali berturut → kartu sampai box 5 dalam ~55 menit
+- [ ] Jawab salah → turun ke box 1
+
+**Selesai kalau:** siklus Leitner lengkap bisa diuji.
+
+**CHECKPOINT 2**
+
+---
+
+## Tahap 7 — Notifikasi dasar (½ hari)
+
+Prompt: *"Kerjakan tahap 7: NotificationService, jadwalkan pengingat harian."*
+
+- [ ] `NotificationService.swift`
+- [ ] Minta izin saat pertama kali relevan, bukan saat app pertama dibuka
+- [ ] Jadwalkan berdasarkan `nextReviewAt`
+- [ ] **Maksimal 64 notifikasi terjadwal** — jadwalkan harian saja
+- [ ] Tap notifikasi → buka app ke ReviewView
+
+**Selesai kalau:** notifikasi muncul, tap membuka kartu yang benar.
+
+---
+
+## Tahap 8 — Notification Content Extension (1 hari)
+
+Prompt: *"Kerjakan tahap 8: Notification Content Extension, kartu dijawab di banner. Lihat 3E dan 3F.1."*
+
+- [ ] File > New > Target > Notification Content Extension
+- [ ] App Groups ditambahkan ke target
+- [ ] `UNNotificationCategory` dengan identifier
+- [ ] `UNNotificationAction` untuk tiap opsi
+- [ ] **Isi kartu dikirim di `userInfo`** — extension jangan cari sendiri
+- [ ] Jawaban ditulis ke `AnswerQueue`, bukan SwiftData
+- [ ] `.doNotDismiss` untuk sesi beruntun
+- [ ] Tombol Lanjut / Selesai
+- [ ] Maksimal 10 kartu per sesi banner
+- [ ] Tombol jawaban minimal 44x44 poin
+
+### Uji
+- [ ] Buka app lain, picu notifikasi dari panel debug
+- [ ] Long press banner, jawab, feedback muncul
+- [ ] Tap Lanjut, kartu berikutnya muncul
+- [ ] Buka app, jawaban terproses, box berubah
+
+**Selesai kalau:** bisa jawab 3 kartu berturut tanpa keluar dari app lain.
+
+**CHECKPOINT 3 — ini yang menentukan app dipakai atau tidak.**
+
+---
+
+## Tahap 9 — Latihan bebas + Settings (½ hari)
+
+Prompt: *"Kerjakan tahap 9: mode latihan bebas dan layar Settings sesuai 3F.3 dan 3F.4."*
+
+- [ ] Mode latihan bebas — kartu apa pun, `isScheduled: false`
+- [ ] **Latihan bebas TIDAK menggeser box**
+- [ ] `SettingsView.swift`
+- [ ] Notifikasi per hari (0-5, default 3)
+- [ ] Jam pengiriman
+- [ ] Maksimal kartu per sesi (3-10, default 5)
+- [ ] Mode jeda
+- [ ] Tunda kartu / tunda topik
+
+**Selesai kalau:** bisa jawab kartu kapan saja tanpa merusak jadwal.
+
+---
+
+## Tahap 10 — Safari Extension (2 hari, batas waktu)
+
+Prompt: *"Kerjakan tahap 10: Safari Web Extension yang membaca DOM. Lihat 3.1."*
+
+- [ ] File > New > Target > Safari Extension
+- [ ] `manifest.json`
+- [ ] `content.js` — baca DOM
+- [ ] **Selector berlapis** — beberapa kandidat, cadangan ambil seluruh teks
+- [ ] Penanda `[Q]` dan `[A]` untuk percakapan multi-turn
+- [ ] `SafariWebExtensionHandler.swift` — terima dari JS, tulis ke CaptureQueue
+- [ ] `OnboardingView.swift` — panduan aktifkan extension
+- [ ] Tombol buka Settings langsung
+
+### Uji
+- [ ] Settings > Apps > Safari > Extensions > aktifkan
+- [ ] Izin akses: Always Allow untuk google.com
+- [ ] Buka AI Mode, tap ikon, teks masuk ke app
+
+**Batas waktu: 2 hari.** Kalau lebih, lanjut tahap 11, kembali nanti.
+Screenshot sudah menangani kasus yang sama.
+
+---
+
+## Tahap 11 — Foundation Models pertama (½ hari)
+
+Prompt: *"Kerjakan tahap 11: AgentProvider protocol dan FoundationModelsProvider. Uji ringkasan sederhana."*
+
+- [ ] `AgentProvider.swift` — protocol
+- [ ] `FoundationModelsProvider.swift`
+- [ ] Cek `SystemLanguageModel.default.availability` sekali saat app mulai
+- [ ] Uji: kirim satu teks, minta ringkasan
+- [ ] Tampilkan hasilnya di layar debug
+
+**Selesai kalau:** model merespons dengan ringkasan yang masuk akal.
+
+---
+
+## Tahap 12 — Tools (1-2 hari)
+
+Prompt: *"Kerjakan tahap 12: lima tool sesuai bagian 7. Satu per satu, uji tiap tool sendiri."*
+
+- [ ] `SimilarityService.swift` — NLEmbedding, hitung kemiripan
+- [ ] Layar debug untuk **kalibrasi ambang** — tampilkan skor antar catatan
+- [ ] `ExtractContentTool.swift`
+- [ ] `SearchNotesTool.swift` — ambang 0.80
+- [ ] `FindRelatedTool.swift` — rentang 0.55-0.80
+- [ ] `ReviewDueTool.swift`
+- [ ] `RecallHistoryTool.swift`
+- [ ] Tiap tool bisa dipanggil sendiri dari panel debug
+
+**Selesai kalau:** tiap tool mengembalikan data yang benar saat diuji terpisah.
+
+**Kalibrasi ambang sekarang**, jangan tunggu nanti.
+
+---
+
+## Tahap 13 — CaptureAgent (1 hari)
+
+Prompt: *"Kerjakan tahap 13: CaptureAgent, loop 1. Pakai instructions dari Agent/Instructions/capture.txt."*
+
+- [ ] `CardSchema.swift` — @Generable CardSet, Card
+- [ ] `TextChunker.swift` — pemotongan teks panjang (15G)
+- [ ] `CaptureAgent.swift` — session + tools + instructions
+- [ ] Instructions dibaca dari file, bukan string di kode
+- [ ] Batas 6 tool call
+- [ ] **Proses di background** (15E.1) — Note tersimpan dulu, kartu menyusul
+- [ ] Penanda "sedang diproses" di HomeView
+- [ ] `AgentTrace.swift` — simpan ringkasan, bukan transkrip penuh
+
+**Selesai kalau:** simpan teks → kartu muncul otomatis dalam beberapa detik.
+
+---
+
+## Tahap 14 — Verifier + evaluasi (1 hari)
+
+Prompt: *"Kerjakan tahap 14: Verifier sesuai bagian 17, dan EvalRunner sesuai 15C."*
+
+### Verifier
+- [ ] Jawaban ada di teks sumber
+- [ ] Multiple choice: tepat satu benar, minimal 3 opsi, jawaban ada di options
+- [ ] Bahasa kartu = bahasa catatan
+- [ ] Pertanyaan di bawah 120 karakter
+- [ ] Tidak duplikat dengan kartu lama (ambang 0.85)
+- [ ] Dedup antar kartu baru (ambang 0.88)
+- [ ] Maksimal 5 kartu
+- [ ] Semua gugur → simpan tanpa kartu, tawarkan manual
+
+### Evaluasi
+- [ ] `EvalDataset.json` — 10 materi contoh sesuai 15C.1
+- [ ] Termasuk kasus ekstrem: kosong, satu kata, 8000 kata, OCR rusak
+- [ ] `EvalRunner.swift` — jalankan agent pada dataset
+- [ ] Nilai manual dengan rubrik 15C.2
+- [ ] Catat skor baseline
+
+**Selesai kalau:** skor rata-rata minimal 11 dari 15.
+
+**Kalau di bawah:** perbaiki instructions, jalankan ulang, bandingkan.
+
+---
+
+## Tahap 15 — ScheduleAgent (1 hari)
+
+Prompt: *"Kerjakan tahap 15: ScheduleAgent, loop 2. Pakai instructions dari Agent/Instructions/schedule.txt."*
+
+- [ ] `ScheduleAgent.swift`
+- [ ] `BGAppRefreshTask` terdaftar
+- [ ] **Cadangan: hitung ulang saat app dibuka** (BackgroundTask tidak dijamin)
+- [ ] Prioritisasi sesuai batas user
+- [ ] Deteksi pola: salah 3x setopik → turunkan seluruh kelompok
+- [ ] Deteksi flashcard benar + MC salah
+- [ ] Alasan pemilihan disimpan di trace
+
+### Uji
+- [ ] Panel debug: siapkan 12 kartu due
+- [ ] Jalankan ScheduleAgent
+- [ ] Cek 3 yang dipilih masuk akal, lihat alasannya di trace
+
+**Selesai kalau:** agent memilih dengan alasan, bukan acak.
+
+---
+
+## Tahap 16 — App Intents + Siri (1 hari)
+
+Prompt: *"Kerjakan tahap 16: App Intents dan AppShortcutsProvider."*
+
+- [ ] `NoteEntity.swift`
+- [ ] `SaveNoteIntent.swift`
+- [ ] `SearchNotesIntent.swift`
+- [ ] `StartReviewIntent.swift`
+- [ ] `AnswerCardIntent.swift`
+- [ ] `AppShortcuts.swift` — frasa Bahasa Indonesia
+- [ ] Uji tiap frasa lewat Siri
+- [ ] Cek muncul di app Shortcuts
+
+**Selesai kalau:** Siri merespons minimal 3 frasa berbeda.
+
+---
+
+## Tahap 17 — TraceView + data demo (1 hari)
+
+Prompt: *"Kerjakan tahap 17: TraceView, LogViewerView, ScenarioBuilder, SeedData."*
+
+- [ ] `TraceView.swift` — urutan tool call terlihat
+- [ ] `LogViewerView.swift` — OSLogStore, filter, salin ke clipboard
+- [ ] `SeedData.swift` — riwayat 4 minggu sesuai 15B.3
+- [ ] `ScenarioBuilder.swift` — tombol untuk tiap skenario 8B
+- [ ] `ExportService.swift` — ekspor JSON
+
+### Uji demo
+- [ ] Skenario 8B.1: 12 due, batas 3
+- [ ] Skenario 8B.2: salah 3x setopik
+- [ ] Skenario 8B.4: kartu penghubung
+- [ ] Dua input berbeda → jumlah tool call berbeda
+
+**Selesai kalau:** semua skenario bisa dicapai dalam satu tap.
+
+---
+
+## Scope opsional
+
+Hanya kalau waktu tersisa:
+
+- [ ] Widget (WidgetKit)
+- [ ] Spotlight (IndexedEntity)
+- [ ] Format essay
+- [ ] Pantau album Screenshots
+- [ ] Accessibility: VoiceOver, Dynamic Type
+
+---
+
+## Sebelum presentasi
+
+- [ ] Data seed terpasang
+- [ ] Semua skenario 8B bisa didemokan
+- [ ] Skenario cadangan tanpa internet disiapkan
+- [ ] Baterai HP penuh
+- [ ] Mode Do Not Disturb MATI (notifikasi harus muncul)
+- [ ] Urutan demo dilatih (lihat 15I.3)
+- [ ] Bisa menjelaskan tiap file di codebase
+
+---
+
+## Estimasi total
+
+| Bagian | Hari |
+|---|---|
+| Tahap 0-6 (fondasi tanpa AI) | 4-5 |
+| Tahap 7-10 (permukaan review + capture) | 4 |
+| Tahap 11-15 (agent) | 4-5 |
+| Tahap 16-17 (integrasi + demo) | 2 |
+| **Total** | **14-16 hari** |
+
+Kalau waktunya lebih sempit, potong dari tahap 10 (Safari Extension) dan
+scope opsional. Jangan potong tahap 5, 6, 8, atau 14.

@@ -6,18 +6,6 @@
 import Foundation
 import SwiftData
 
-enum ReviewResult: String, Codable, CaseIterable {
-    case remembered
-    case forgot
-}
-
-/// Which surface the answer came from — used to see which one actually works.
-enum ReviewSurface: String, Codable, CaseIterable {
-    case notification
-    case widget
-    case inApp
-}
-
 @Model
 final class ReviewLog {
     var id: UUID

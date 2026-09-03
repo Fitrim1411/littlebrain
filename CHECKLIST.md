@@ -190,6 +190,10 @@ Prompt: *"Kerjakan tahap 8: Notification Content Extension, kartu dijawab di ban
 - [ ] Maksimal 10 kartu per sesi banner
 - [ ] Tombol jawaban minimal 44x44 poin
 
+Sisi app sudah dikerjakan lebih dulu supaya bagian yang tidak bisa dites
+otomatis sekecil mungkin: `Shared/AnswerQueue.swift`, `AnswerImporter`, dan
+7 tes. Extension nanti tinggal menambah satu entri ke antrian.
+
 ### Uji
 - [ ] Buka app lain, picu notifikasi dari panel debug
 - [ ] Long press banner, jawab, feedback muncul

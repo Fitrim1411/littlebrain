@@ -12,30 +12,43 @@ import OSLog
 /// allowed to move a Leitner box or write a ReviewLog.
 @MainActor
 enum ReviewService {
+    /// Told apart so a queued answer knows whether to give up on an entry or
+    /// leave it for the next attempt (15D.2).
+    enum Outcome {
+        case recorded
+        /// The card was deleted before the answer arrived. Nothing to retry.
+        case unknownCard
+        case saveFailed
+    }
+
+    @discardableResult
     static func recordAnswer(
         cardID: UUID,
         result: ReviewResult,
         surface: ReviewSurface,
         isScheduled: Bool,
+        at answeredAt: Date = Date(),
         context: ModelContext
-    ) {
+    ) -> Outcome {
         var descriptor = FetchDescriptor<Card>(predicate: #Predicate { $0.id == cardID })
         descriptor.fetchLimit = 1
         guard let card = try? context.fetch(descriptor).first else {
             AppLog.scheduler.error("Answer for unknown card \(cardID)")
-            return
+            return .unknownCard
         }
 
-        context.insert(
-            ReviewLog(
-                cardID: card.id,
-                result: result,
-                surface: surface,
-                isScheduled: isScheduled,
-                topic: card.note?.topic ?? "",
-                card: card
-            )
+        let log = ReviewLog(
+            cardID: card.id,
+            // Queued answers keep the moment the user actually answered, not
+            // the moment the app happened to open (3E).
+            reviewedAt: answeredAt,
+            result: result,
+            surface: surface,
+            isScheduled: isScheduled,
+            topic: card.note?.topic ?? "",
+            card: card
         )
+        context.insert(log)
 
         // Free practice is recorded but never moves the box: spaced repetition
         // works because of the spacing, so answering a box 5 card today must
@@ -50,6 +63,7 @@ enum ReviewService {
             try context.save()
         } catch {
             AppLog.scheduler.error("Recording answer failed: \(error.localizedDescription)")
+            return .saveFailed
         }
         AppLog.scheduler.notice(
             "Answered card=\(card.id) box=\(card.leitnerBox) scheduled=\(isScheduled)"
@@ -58,5 +72,6 @@ enum ReviewService {
         Invariants.assertInvariants(for: card)
         if isScheduled { Invariants.assertReviewed(card, at: now) }
         #endif
+        return .recorded
     }
 }

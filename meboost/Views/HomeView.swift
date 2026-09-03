@@ -34,6 +34,7 @@ struct HomeView: View {
             .toolbar { DebugLink() }
             .task {
                 CaptureImporter.drain(context: context)
+                AnswerImporter.drain(context: context)
                 SampleNotes.insertIfNeeded(context: context)
                 await NotificationService.reschedule(for: cards)
             }
@@ -41,6 +42,7 @@ struct HomeView: View {
                 // Text shared while the app was backgrounded lands here.
                 guard phase == .active else { return }
                 CaptureImporter.drain(context: context)
+                AnswerImporter.drain(context: context)
                 Task { await NotificationService.reschedule(for: cards) }
             }
             .onChange(of: router.shouldStartReview) { _, wantsReview in

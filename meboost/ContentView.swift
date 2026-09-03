@@ -11,13 +11,15 @@ import SwiftData
 /// Temporary storage check for stage 1. Replaced by HomeView in stage 5.
 struct ContentView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \Note.createdAt, order: .reverse) private var notes: [Note]
 
     var body: some View {
         NavigationStack {
             List(notes) { note in
                 VStack(alignment: .leading) {
-                    Text(note.summary)
+                    Text(preview(of: note))
+                        .lineLimit(2)
                     Text(note.createdAt, style: .time)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -29,6 +31,11 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("me.boost")
+            .task { CaptureImporter.drain(context: context) }
+            .onChange(of: scenePhase) { _, phase in
+                // Text shared while the app was backgrounded lands here.
+                if phase == .active { CaptureImporter.drain(context: context) }
+            }
             .toolbar {
                 Button("Tambah dummy", systemImage: "plus", action: addDummyNote)
                 #if DEBUG
@@ -40,6 +47,11 @@ struct ContentView: View {
                 #endif
             }
         }
+    }
+
+    /// Until the agent writes summaries (stage 11), show the raw text.
+    private func preview(of note: Note) -> String {
+        note.summary.isEmpty ? String(note.rawText.prefix(120)) : note.summary
     }
 
     private func addDummyNote() {

@@ -22,15 +22,13 @@ enum AppMigrationPlan: SchemaMigrationPlan {
 }
 
 enum AppSchema {
-    static let appGroupID = "group.com.fitrimaharani.meboost"
-
     /// The store lives in the App Group so extensions can read it later.
     /// Only the main app ever opens this container (15D.1).
     static func makeContainer() throws -> ModelContainer {
         let schema = Schema(versionedSchema: SchemaV1.self)
         let configuration = ModelConfiguration(
             schema: schema,
-            groupContainer: .identifier(appGroupID)
+            groupContainer: .identifier(AppGroup.identifier)
         )
         return try ModelContainer(
             for: schema,

@@ -83,12 +83,12 @@ Prompt: *"Kerjakan tahap 2: TimeScale dan panel debug sesuai bagian 15B."*
 
 Prompt: *"Kerjakan tahap 3: Share Extension yang menerima teks terpilih, tulis ke CaptureQueue."*
 
-- [ ] File > New > Target > Share Extension
-- [ ] App Groups ditambahkan ke target extension
-- [ ] `NSExtensionActivationRule` hanya menerima teks
-- [ ] `CaptureQueue.swift` — tulis PendingCapture ke UserDefaults App Group
-- [ ] App utama membaca antrian saat dibuka
-- [ ] Extension TIDAK membuka ModelContainer
+- [x] File > New > Target > Share Extension
+- [x] App Groups ditambahkan ke target extension
+- [x] `NSExtensionActivationRule` hanya menerima teks
+- [x] `CaptureQueue.swift` — tulis PendingCapture ke UserDefaults App Group
+- [x] App utama membaca antrian saat dibuka
+- [x] Extension TIDAK membuka ModelContainer
 
 ### Uji
 - [ ] Buka Safari, blok teks, Share, pilih me.boost

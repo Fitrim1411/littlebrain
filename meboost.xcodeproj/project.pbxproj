@@ -6,8 +6,37 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		44F46C0D3048DEF4008EDC41 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 44F46C013048DEF4008EDC41 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		44F46C0F3048DEF4008EDC41 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 44F46B783048DEF4008EDC41 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 44F46C023048DEF4008EDC41;
+			remoteInfo = ShareExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		44F46C0C3048DEF4008EDC41 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				44F46C0D3048DEF4008EDC41 /* ShareExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		44F46B803048DEF4008EDC41 /* meboost.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = meboost.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		44F46C013048DEF4008EDC41 /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -17,6 +46,13 @@
 				Info.plist,
 			);
 			target = 44F46B7F3048DEF4008EDC41 /* meboost */;
+		};
+		44F46C053048DEF4008EDC41 /* Exceptions for "ShareExtension" folder in "ShareExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 44F46C023048DEF4008EDC41 /* ShareExtension */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -29,10 +65,30 @@
 			path = meboost;
 			sourceTree = "<group>";
 		};
+		44F46C033048DEF4008EDC41 /* ShareExtension */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				44F46C053048DEF4008EDC41 /* Exceptions for "ShareExtension" folder in "ShareExtension" target */,
+			);
+			path = ShareExtension;
+			sourceTree = "<group>";
+		};
+		44F46C043048DEF4008EDC41 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		44F46B7D3048DEF4008EDC41 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		44F46C073048DEF4008EDC41 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -46,6 +102,8 @@
 			isa = PBXGroup;
 			children = (
 				44F46B823048DEF4008EDC41 /* meboost */,
+				44F46C043048DEF4008EDC41 /* Shared */,
+				44F46C033048DEF4008EDC41 /* ShareExtension */,
 				44F46B813048DEF4008EDC41 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -54,6 +112,7 @@
 			isa = PBXGroup;
 			children = (
 				44F46B803048DEF4008EDC41 /* meboost.app */,
+				44F46C013048DEF4008EDC41 /* ShareExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -68,13 +127,16 @@
 				44F46B7C3048DEF4008EDC41 /* Sources */,
 				44F46B7D3048DEF4008EDC41 /* Frameworks */,
 				44F46B7E3048DEF4008EDC41 /* Resources */,
+				44F46C0C3048DEF4008EDC41 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				44F46C0E3048DEF4008EDC41 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				44F46B823048DEF4008EDC41 /* meboost */,
+				44F46C043048DEF4008EDC41 /* Shared */,
 			);
 			name = meboost;
 			packageProductDependencies = (
@@ -82,6 +144,29 @@
 			productName = meboost;
 			productReference = 44F46B803048DEF4008EDC41 /* meboost.app */;
 			productType = "com.apple.product-type.application";
+		};
+		44F46C023048DEF4008EDC41 /* ShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 44F46C093048DEF4008EDC41 /* Build configuration list for PBXNativeTarget "ShareExtension" */;
+			buildPhases = (
+				44F46C063048DEF4008EDC41 /* Sources */,
+				44F46C073048DEF4008EDC41 /* Frameworks */,
+				44F46C083048DEF4008EDC41 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				44F46C033048DEF4008EDC41 /* ShareExtension */,
+				44F46C043048DEF4008EDC41 /* Shared */,
+			);
+			name = ShareExtension;
+			packageProductDependencies = (
+			);
+			productName = ShareExtension;
+			productReference = 44F46C013048DEF4008EDC41 /* ShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -94,6 +179,9 @@
 				LastUpgradeCheck = 2640;
 				TargetAttributes = {
 					44F46B7F3048DEF4008EDC41 = {
+						CreatedOnToolsVersion = 26.4;
+					};
+					44F46C023048DEF4008EDC41 = {
 						CreatedOnToolsVersion = 26.4;
 					};
 				};
@@ -113,12 +201,20 @@
 			projectRoot = "";
 			targets = (
 				44F46B7F3048DEF4008EDC41 /* meboost */,
+				44F46C023048DEF4008EDC41 /* ShareExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		44F46B7E3048DEF4008EDC41 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		44F46C083048DEF4008EDC41 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -135,7 +231,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		44F46C063048DEF4008EDC41 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		44F46C0E3048DEF4008EDC41 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 44F46C023048DEF4008EDC41 /* ShareExtension */;
+			targetProxy = 44F46C0F3048DEF4008EDC41 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		44F46B893048DEF6008EDC41 /* Debug */ = {
@@ -333,6 +444,62 @@
 			};
 			name = Release;
 		};
+		44F46C0A3048DEF4008EDC41 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = J68D832FLV;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fitrimaharani.meboost.ShareExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		44F46C0B3048DEF4008EDC41 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = J68D832FLV;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fitrimaharani.meboost.ShareExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -350,6 +517,15 @@
 			buildConfigurations = (
 				44F46B8C3048DEF6008EDC41 /* Debug */,
 				44F46B8D3048DEF6008EDC41 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		44F46C093048DEF4008EDC41 /* Build configuration list for PBXNativeTarget "ShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				44F46C0A3048DEF4008EDC41 /* Debug */,
+				44F46C0B3048DEF4008EDC41 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -6,14 +6,6 @@
 import Foundation
 import SwiftData
 
-/// Where a note came from. See PROJECTC3.md section 3.
-enum SourceType: String, Codable, CaseIterable {
-    case safariExtension
-    case screenshot
-    case text
-    case url
-}
-
 @Model
 final class Note {
     var id: UUID

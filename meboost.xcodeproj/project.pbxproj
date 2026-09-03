@@ -18,6 +18,13 @@
 			remoteGlobalIDString = 44F46C023048DEF4008EDC41;
 			remoteInfo = ShareExtension;
 		};
+		44F46D0B3048DEF4008EDC41 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 44F46B783048DEF4008EDC41 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 44F46B7F3048DEF4008EDC41;
+			remoteInfo = meboost;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -37,6 +44,7 @@
 /* Begin PBXFileReference section */
 		44F46B803048DEF4008EDC41 /* meboost.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = meboost.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		44F46C013048DEF4008EDC41 /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		44F46D013048DEF4008EDC41 /* meboostTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = meboostTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -78,6 +86,11 @@
 			path = Shared;
 			sourceTree = "<group>";
 		};
+		44F46D033048DEF4008EDC41 /* meboostTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = meboostTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -95,9 +108,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		44F46D053048DEF4008EDC41 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		447E0A2730492F940025D862 /* Recovered References */ = {
+			isa = PBXGroup;
+			children = (
+				44F46D033048DEF4008EDC41 /* meboostTests */,
+			);
+			name = "Recovered References";
+			sourceTree = "<group>";
+		};
 		44F46B773048DEF4008EDC41 = {
 			isa = PBXGroup;
 			children = (
@@ -105,6 +133,7 @@
 				44F46C043048DEF4008EDC41 /* Shared */,
 				44F46C033048DEF4008EDC41 /* ShareExtension */,
 				44F46B813048DEF4008EDC41 /* Products */,
+				447E0A2730492F940025D862 /* Recovered References */,
 			);
 			sourceTree = "<group>";
 		};
@@ -113,6 +142,7 @@
 			children = (
 				44F46B803048DEF4008EDC41 /* meboost.app */,
 				44F46C013048DEF4008EDC41 /* ShareExtension.appex */,
+				44F46D013048DEF4008EDC41 /* meboostTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -168,6 +198,29 @@
 			productReference = 44F46C013048DEF4008EDC41 /* ShareExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		44F46D023048DEF4008EDC41 /* meboostTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 44F46D093048DEF4008EDC41 /* Build configuration list for PBXNativeTarget "meboostTests" */;
+			buildPhases = (
+				44F46D043048DEF4008EDC41 /* Sources */,
+				44F46D053048DEF4008EDC41 /* Frameworks */,
+				44F46D063048DEF4008EDC41 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				44F46D0A3048DEF4008EDC41 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				44F46D033048DEF4008EDC41 /* meboostTests */,
+			);
+			name = meboostTests;
+			packageProductDependencies = (
+			);
+			productName = meboostTests;
+			productReference = 44F46D013048DEF4008EDC41 /* meboostTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -183,6 +236,10 @@
 					};
 					44F46C023048DEF4008EDC41 = {
 						CreatedOnToolsVersion = 26.4;
+					};
+					44F46D023048DEF4008EDC41 = {
+						CreatedOnToolsVersion = 26.4;
+						TestTargetID = 44F46B7F3048DEF4008EDC41;
 					};
 				};
 			};
@@ -202,6 +259,7 @@
 			targets = (
 				44F46B7F3048DEF4008EDC41 /* meboost */,
 				44F46C023048DEF4008EDC41 /* ShareExtension */,
+				44F46D023048DEF4008EDC41 /* meboostTests */,
 			);
 		};
 /* End PBXProject section */
@@ -215,6 +273,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		44F46C083048DEF4008EDC41 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		44F46D063048DEF4008EDC41 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -238,6 +303,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		44F46D043048DEF4008EDC41 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -245,6 +317,11 @@
 			isa = PBXTargetDependency;
 			target = 44F46C023048DEF4008EDC41 /* ShareExtension */;
 			targetProxy = 44F46C0F3048DEF4008EDC41 /* PBXContainerItemProxy */;
+		};
+		44F46D0A3048DEF4008EDC41 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 44F46B7F3048DEF4008EDC41 /* meboost */;
+			targetProxy = 44F46D0B3048DEF4008EDC41 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -500,6 +577,48 @@
 			};
 			name = Release;
 		};
+		44F46D073048DEF4008EDC41 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = J68D832FLV;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fitrimaharani.meboostTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/meboost.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/meboost";
+			};
+			name = Debug;
+		};
+		44F46D083048DEF4008EDC41 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = J68D832FLV;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fitrimaharani.meboostTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/meboost.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/meboost";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -526,6 +645,15 @@
 			buildConfigurations = (
 				44F46C0A3048DEF4008EDC41 /* Debug */,
 				44F46C0B3048DEF4008EDC41 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		44F46D093048DEF4008EDC41 /* Build configuration list for PBXNativeTarget "meboostTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				44F46D073048DEF4008EDC41 /* Debug */,
+				44F46D083048DEF4008EDC41 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

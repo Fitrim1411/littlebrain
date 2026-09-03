@@ -47,19 +47,22 @@ struct DebugPanelView: View {
             Section("Kartu") {
                 LabeledContent("Jumlah kartu", value: "\(cards.count)")
                 LabeledContent("Jatuh tempo", value: "\(dueCount)")
-                Button("Majukan waktu 1 hari", action: advanceOneDay)
-                Button("Jatuh tempokan semua sekarang", action: makeAllDue)
-                Button("Reset semua ke box 1", action: resetToFirstBox)
-                    .foregroundStyle(.red)
+                ForEach(LeitnerScheduler.firstBox...LeitnerScheduler.lastBox, id: \.self) { box in
+                    LabeledContent("Kotak \(box)", value: "\(count(inBox: box))")
+                }
             }
 
             Section {
-                Button("Jawab semua jatuh tempo: Ingat") { answerAllDue(.remembered) }
-                Button("Jawab semua jatuh tempo: Lupa") { answerAllDue(.forgot) }
+                Button("Semua kartu naik satu kotak") { answerAll(.remembered) }
+                Button("Semua kartu turun ke kotak 1") { answerAll(.forgot) }
+                Button("Jatuh tempokan semua sekarang", action: makeAllDue)
+                Button("Majukan waktu 1 hari", action: advanceOneDay)
+                Button("Reset semua ke box 1", action: resetToFirstBox)
+                    .foregroundStyle(.red)
             } header: {
-                Text("Jawab otomatis")
+                Text("Uji Leitner")
             } footer: {
-                Text("Lewat ReviewService yang sama seperti sesi biasa, jadi box dan ReviewLog-nya sungguhan. Tercatat sebagai jawaban di dalam app.")
+                Text("Dua tombol teratas menjatuhtempokan seluruh kartu lalu menjawabnya lewat ReviewService yang sama seperti sesi biasa. Tekan \"naik satu kotak\" empat kali dan semua kartu sampai kotak 5. \"Jatuh tempokan\" dipakai kalau kamu mau mencoba sesi review sungguhan lewat tombol Mulai.")
             }
 
             Section("Catatan") {
@@ -120,12 +123,22 @@ struct DebugPanelView: View {
         finish("\(cards.count) kartu kembali ke box 1.")
     }
 
-    /// Walking six cards from box 1 to box 5 by hand is 24 taps. This goes
-    /// through ReviewService like any other surface, so nothing here is a
-    /// shortcut around the single answer path (15D.4).
-    private func answerAllDue(_ result: ReviewResult) {
-        let due = cards.filter { $0.state == .active && LeitnerScheduler.isDue($0.nextReviewAt) }
-        for card in due {
+    private func count(inBox box: Int) -> Int {
+        cards.filter { $0.state == .active && $0.leitnerBox == box }.count
+    }
+
+    /// One tap is one full round for every card: making them due first means
+    /// the result never depends on what happened to be due beforehand — that
+    /// two-step version left cards spread across different boxes. Answers go
+    /// through ReviewService like any other surface, so this is not a shortcut
+    /// around the single answer path (15D.4).
+    private func answerAll(_ result: ReviewResult) {
+        let now = Date()
+        let active = cards.filter { $0.state == .active }
+        for card in active {
+            card.nextReviewAt = now
+        }
+        for card in active {
             ReviewService.recordAnswer(
                 cardID: card.id,
                 result: result,
@@ -134,8 +147,8 @@ struct DebugPanelView: View {
                 context: context
             )
         }
-        let label = result == .remembered ? "Ingat" : "Lupa"
-        finish("\(due.count) kartu dijawab \(label).")
+        let label = result == .remembered ? "naik" : "turun ke kotak 1"
+        finish("\(active.count) kartu \(label).")
     }
 
     private func loadSamples() {

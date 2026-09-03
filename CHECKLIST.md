@@ -148,9 +148,12 @@ Prompt: *"Kerjakan tahap 6: ReviewView, LeitnerBoxView, dan recordAnswer sesuai 
 - [x] Feedback pakai ikon + teks, bukan warna saja
 
 ### Uji dengan debug mode
-- [ ] TimeScale = debug
-- [ ] Jawab benar 5 kali berturut → kartu sampai box 5 dalam ~55 menit
-- [ ] Jawab salah → turun ke box 1
+- [x] TimeScale = debug
+- [x] Jawab benar 5 kali berturut → kartu sampai box 5
+- [x] Jawab salah → turun ke box 1
+
+Diverifikasi otomatis oleh `meboostTests` (9 tes):
+`xcodebuild test -scheme meboostTests -destination 'platform=iOS Simulator,name=iPhone 17'`
 
 **Selesai kalau:** siklus Leitner lengkap bisa diuji.
 

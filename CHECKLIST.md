@@ -91,8 +91,8 @@ Prompt: *"Kerjakan tahap 3: Share Extension yang menerima teks terpilih, tulis k
 - [x] Extension TIDAK membuka ModelContainer
 
 ### Uji
-- [ ] Buka Safari, blok teks, Share, pilih me.boost
-- [ ] Buka app, teks muncul sebagai Note
+- [x] Buka Safari, blok teks, Share, pilih me.boost
+- [x] Buka app, teks muncul sebagai Note
 
 **Selesai kalau:** teks dari Safari masuk ke app.
 

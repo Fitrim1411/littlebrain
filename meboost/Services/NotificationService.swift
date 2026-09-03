@@ -11,14 +11,11 @@ import OSLog
 /// banner is a separate target at stage 8 (4.1).
 @MainActor
 enum NotificationService {
-    /// 3F.3: three a day by default, at the hours most people have a gap.
-    private static let deliveryHours = [12, 18, 21]
-    private static let maxPerDay = 3
-
-    /// Fixed identifiers, so rescheduling replaces the previous reminders
-    /// instead of piling up against the 64 pending limit (15F).
+    /// Fixed identifiers covering every slot the user could switch on, so
+    /// rescheduling replaces the previous reminders instead of piling up
+    /// against the 64 pending limit (15F).
     private static var identifiers: [String] {
-        (0..<maxPerDay).map { "review-\($0)" }
+        ReviewSettings.notificationsPerDayRange.map { "review-\($0)" }
     }
 
     static func authorizationStatus() async -> UNAuthorizationStatus {
@@ -47,6 +44,10 @@ enum NotificationService {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: identifiers)
 
+        guard !ReviewSettings.isPaused else {
+            AppLog.notif.notice("Reminders paused by the user")
+            return
+        }
         guard await authorizationStatus() == .authorized else { return }
 
         let now = Date()
@@ -125,7 +126,14 @@ enum NotificationService {
 
     /// Internal, and the scale is a parameter, so the slot arithmetic can be
     /// tested without touching UNUserNotificationCenter or global settings.
-    static func reminderDates(for cards: [Card], now: Date, scale: TimeScale = TimeScale.current) -> [Date] {
+    static func reminderDates(
+        for cards: [Card],
+        now: Date,
+        scale: TimeScale = TimeScale.current,
+        perDay: Int = ReviewSettings.notificationsPerDay,
+        hours: [Int] = ReviewSettings.activeHours
+    ) -> [Date] {
+        guard perDay > 0 else { return [] }
         let dueDates = cards
             .filter { $0.state == .active }
             .compactMap(\.nextReviewAt)
@@ -136,16 +144,17 @@ enum NotificationService {
             // Fixed delivery hours are meaningless when a day lasts a minute.
             return [max(earliest, now.addingTimeInterval(10))]
         case .production:
-            return Array(deliverySlots(after: max(earliest, now)).prefix(maxPerDay))
+            let slots = deliverySlots(after: max(earliest, now), hours: hours)
+            return Array(slots.prefix(perDay))
         }
     }
 
-    private static func deliverySlots(after date: Date) -> [Date] {
+    private static func deliverySlots(after date: Date, hours: [Int]) -> [Date] {
         let calendar = Calendar.current
         var slots: [Date] = []
         for dayOffset in 0...1 {
             guard let day = calendar.date(byAdding: .day, value: dayOffset, to: date) else { continue }
-            for hour in deliveryHours {
+            for hour in hours {
                 guard let slot = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day),
                       slot > date else { continue }
                 slots.append(slot)

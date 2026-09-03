@@ -210,14 +210,14 @@ otomatis sekecil mungkin: `Shared/AnswerQueue.swift`, `AnswerImporter`, dan
 
 Prompt: *"Kerjakan tahap 9: mode latihan bebas dan layar Settings sesuai 3F.3 dan 3F.4."*
 
-- [ ] Mode latihan bebas — kartu apa pun, `isScheduled: false`
-- [ ] **Latihan bebas TIDAK menggeser box**
-- [ ] `SettingsView.swift`
-- [ ] Notifikasi per hari (0-5, default 3)
-- [ ] Jam pengiriman
-- [ ] Maksimal kartu per sesi (3-10, default 5)
-- [ ] Mode jeda
-- [ ] Tunda kartu / tunda topik
+- [x] Mode latihan bebas — kartu apa pun, `isScheduled: false`
+- [x] **Latihan bebas TIDAK menggeser box**
+- [x] `SettingsView.swift`
+- [x] Notifikasi per hari (0-5, default 3)
+- [x] Jam pengiriman
+- [x] Maksimal kartu per sesi (3-10, default 5)
+- [x] Mode jeda
+- [x] Tunda kartu / tunda topik
 
 **Selesai kalau:** bisa jawab kartu kapan saja tanpa merusak jadwal.
 

@@ -15,7 +15,7 @@ struct HomeView: View {
     @Query private var cards: [Card]
     @State private var search = ""
     @State private var pendingDelete: Note?
-    @State private var isReviewing = false
+    @State private var session: ReviewSession?
     private let router = NotificationRouter.shared
 
     var body: some View {
@@ -31,10 +31,17 @@ struct HomeView: View {
             }
             .navigationTitle("me.boost")
             .searchable(text: $search, prompt: "Cari catatan")
-            .toolbar { DebugLink() }
+            .toolbar {
+                NavigationLink {
+                    SettingsView()
+                } label: {
+                    Label("Pengaturan", systemImage: "gearshape")
+                }
+            }
             .task {
                 CaptureImporter.drain(context: context)
                 AnswerImporter.drain(context: context)
+                ReviewService.wakeSnoozedCards(context: context)
                 SampleNotes.insertIfNeeded(context: context)
                 await NotificationService.reschedule(for: cards)
             }
@@ -43,18 +50,20 @@ struct HomeView: View {
                 guard phase == .active else { return }
                 CaptureImporter.drain(context: context)
                 AnswerImporter.drain(context: context)
+                ReviewService.wakeSnoozedCards(context: context)
                 Task { await NotificationService.reschedule(for: cards) }
             }
             .onChange(of: router.shouldStartReview) { _, wantsReview in
                 guard wantsReview else { return }
                 router.shouldStartReview = false
-                isReviewing = !dueCards.isEmpty
+                guard !dueCards.isEmpty else { return }
+                session = ReviewSession(cards: dueCards, isScheduled: true)
             }
             // An alert, not a confirmation dialog: iOS anchors the dialog to
             // whatever is at the bottom of the screen, which lands it half
             // behind the search field.
-            .sheet(isPresented: $isReviewing) {
-                ReviewView(cards: dueCards)
+            .sheet(item: $session) { session in
+                ReviewView(cards: session.cards, isScheduled: session.isScheduled)
             }
             .alert(
                 "Hapus catatan ini?",
@@ -76,8 +85,10 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Label(dueText, systemImage: "tray.full")
                             .font(.headline)
-                        Button("Mulai") { isReviewing = true }
-                            .buttonStyle(.borderedProminent)
+                        Button("Mulai") {
+                            session = ReviewSession(cards: dueCards, isScheduled: true)
+                        }
+                        .buttonStyle(.borderedProminent)
                     }
                     .padding(.vertical, 4)
                 }
@@ -97,6 +108,18 @@ struct HomeView: View {
                             Label("Hapus", systemImage: "trash")
                         }
                     }
+                }
+            }
+
+            if !practiceCards.isEmpty {
+                Section {
+                    Button {
+                        session = ReviewSession(cards: practiceCards, isScheduled: false)
+                    } label: {
+                        Label("Latihan bebas", systemImage: "shuffle")
+                    }
+                } footer: {
+                    Text("Jawab kartu apa pun, termasuk yang belum jatuh tempo. Jadwal Leitner-nya tidak bergeser.")
                 }
             }
 
@@ -127,6 +150,15 @@ struct HomeView: View {
     /// count is hidden (15E.4).
     private var dueText: String {
         dueCount > 20 ? "Beberapa kartu siap direview" : "\(dueCount) kartu siap direview"
+    }
+
+    /// Free practice: anything still in rotation, in a different order every
+    /// time, capped by the user's session limit (3F.3, 3F.4).
+    private var practiceCards: [Card] {
+        cards.filter { $0.state == .active }
+            .shuffled()
+            .prefix(ReviewSettings.cardsPerSession)
+            .map { $0 }
     }
 
     // MARK: - Search
@@ -242,19 +274,12 @@ private struct NoteRow: View {
     }
 }
 
-/// Debug entry point. Compiles to nothing in release builds.
-private struct DebugLink: View {
-    var body: some View {
-        #if DEBUG
-        NavigationLink {
-            DebugPanelView()
-        } label: {
-            Label("Debug", systemImage: "hammer")
-        }
-        #else
-        EmptyView()
-        #endif
-    }
+/// One sheet serves both kinds of session, so the two cannot fight over the
+/// same presentation.
+private struct ReviewSession: Identifiable {
+    let id = UUID()
+    let cards: [Card]
+    let isScheduled: Bool
 }
 
 #Preview {

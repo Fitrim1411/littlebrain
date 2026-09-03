@@ -15,11 +15,11 @@ struct ReminderScheduleTests {
 
     @Test func nothingDueMeansNoReminders() throws {
         let context = try makeContext()
-        #expect(NotificationService.reminderDates(for: [], now: Date(), scale: .production).isEmpty)
+        #expect(NotificationService.reminderDates(for: [], now: Date(), scale: .production, perDay: 3, hours: [12, 18, 21]).isEmpty)
 
         // A card with no due date is not scheduled either.
         let card = makeCard(in: context, dueAt: nil)
-        #expect(NotificationService.reminderDates(for: [card], now: Date(), scale: .production).isEmpty)
+        #expect(NotificationService.reminderDates(for: [card], now: Date(), scale: .production, perDay: 3, hours: [12, 18, 21]).isEmpty)
     }
 
     @Test func productionRemindersLandOnDeliveryHours() throws {
@@ -27,7 +27,7 @@ struct ReminderScheduleTests {
         let now = Date()
         let card = makeCard(in: context, dueAt: now)
 
-        let dates = NotificationService.reminderDates(for: [card], now: now, scale: .production)
+        let dates = NotificationService.reminderDates(for: [card], now: now, scale: .production, perDay: 3, hours: [12, 18, 21])
 
         #expect(dates.count == 3)
         #expect(dates == dates.sorted())
@@ -44,7 +44,7 @@ struct ReminderScheduleTests {
             makeCard(in: context, dueAt: now.addingTimeInterval(Double(offset) * 60))
         }
 
-        let dates = NotificationService.reminderDates(for: cards, now: now, scale: .production)
+        let dates = NotificationService.reminderDates(for: cards, now: now, scale: .production, perDay: 3, hours: [12, 18, 21])
         #expect(dates.count <= 3)
     }
 
@@ -53,7 +53,7 @@ struct ReminderScheduleTests {
         let now = Date()
         let card = makeCard(in: context, dueAt: now)
 
-        let dates = NotificationService.reminderDates(for: [card], now: now, scale: .debug)
+        let dates = NotificationService.reminderDates(for: [card], now: now, scale: .debug, perDay: 3, hours: [12, 18, 21])
 
         // One reminder, seconds away — fixed hours are useless when a day
         // lasts a minute.
@@ -68,8 +68,32 @@ struct ReminderScheduleTests {
         let tomorrow = now.addingTimeInterval(24 * 3600)
         let card = makeCard(in: context, dueAt: tomorrow)
 
-        let dates = NotificationService.reminderDates(for: [card], now: now, scale: .production)
+        let dates = NotificationService.reminderDates(for: [card], now: now, scale: .production, perDay: 3, hours: [12, 18, 21])
         #expect(dates.allSatisfy { $0 > tomorrow })
+    }
+
+    /// 3F.3: zero is a real choice, and it must mean silence.
+    @Test func zeroRemindersPerDayMeansNone() throws {
+        let context = try makeContext()
+        let card = makeCard(in: context, dueAt: Date())
+        let dates = NotificationService.reminderDates(
+            for: [card], now: Date(), scale: .production, perDay: 0, hours: [12, 18, 21]
+        )
+        #expect(dates.isEmpty)
+    }
+
+    @Test func theUsersOwnHoursAreUsed() throws {
+        let context = try makeContext()
+        let now = Date()
+        let card = makeCard(in: context, dueAt: now)
+
+        let dates = NotificationService.reminderDates(
+            for: [card], now: now, scale: .production, perDay: 2, hours: [7, 23]
+        )
+
+        #expect(dates.count == 2)
+        let hours = dates.map { Calendar.current.component(.hour, from: $0) }
+        #expect(hours.allSatisfy { [7, 23].contains($0) })
     }
 
     // MARK: - Helpers

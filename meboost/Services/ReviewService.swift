@@ -74,4 +74,57 @@ enum ReviewService {
         #endif
         return .recorded
     }
+
+    // MARK: - Ways out of a stuck card (15E.5)
+
+    /// Hidden for a week. The state is explicit rather than inferred from the
+    /// date, so nothing has to guess why the card is missing (15D.5).
+    static func snooze(_ card: Card, context: ModelContext) {
+        card.state = .snoozed
+        card.nextReviewAt = LeitnerScheduler.snoozeDate()
+        save(context, "snoozed card=\(card.id)")
+    }
+
+    /// "Belum siap belajar ini": the whole topic steps back, not one card.
+    static func snoozeTopic(of card: Card, context: ModelContext) {
+        let topic = card.note?.topic ?? ""
+        let cards = (try? context.fetch(FetchDescriptor<Card>())) ?? []
+        let group = cards.filter {
+            $0.state == .active && (topic.isEmpty ? $0.note?.id == card.note?.id : $0.note?.topic == topic)
+        }
+        for member in group {
+            member.state = .snoozed
+            member.nextReviewAt = LeitnerScheduler.snoozeDate()
+        }
+        save(context, "snoozed \(group.count) cards in one topic")
+    }
+
+    /// "Kartu ini kurang bagus": never comes back, and stands as a quality
+    /// signal for the instructions that produced it (15H.4).
+    static func reject(_ card: Card, context: ModelContext) {
+        card.state = .rejected
+        card.nextReviewAt = nil
+        save(context, "rejected card=\(card.id)")
+    }
+
+    /// Snoozed cards rejoin the rotation once their week is up. Called when
+    /// the app comes forward, alongside the queues.
+    static func wakeSnoozedCards(context: ModelContext) {
+        let cards = (try? context.fetch(FetchDescriptor<Card>())) ?? []
+        let waking = cards.filter { $0.state == .snoozed && LeitnerScheduler.isDue($0.nextReviewAt) }
+        guard !waking.isEmpty else { return }
+        for card in waking {
+            card.state = .active
+        }
+        save(context, "woke \(waking.count) snoozed cards")
+    }
+
+    private static func save(_ context: ModelContext, _ message: String) {
+        do {
+            try context.save()
+            AppLog.scheduler.notice("\(message, privacy: .public)")
+        } catch {
+            AppLog.scheduler.error("Card state change failed: \(error.localizedDescription)")
+        }
+    }
 }

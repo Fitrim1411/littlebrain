@@ -756,6 +756,14 @@ kualitasnya sudah terukur.
 
 **Aturan dasar:** ingat naik satu box, lupa turun ke box 1.
 
+**Ditinjau ulang 3 September 2026 dan tetap lima kotak.** Usulan tujuh kotak
+(1, 3, 5, 7, 14, 20, 30) ditolak: kekuatan spaced repetition datang dari jarak
+yang melebar, dan langkah 3 ke 5 hari nyaris tidak melebar. Dua kotak tambahan
+menuntut enam jawaban benar untuk sampai jarak 30 hari, bukan empat — sepertiga
+lebih banyak review untuk hasil ingatan yang kurang lebih sama. Bila beban
+harian terasa berat, yang diatur adalah jumlah kartu per hari, bukan kerapatan
+kotaknya.
+
 **Kartu tidak pernah dihapus.** Bahkan yang sudah di box 5 tetap muncul sebulan
 sekali. Ini yang membuat informasi menempel jangka panjang, bukan hanya bertahan
 seminggu.
@@ -1885,10 +1893,17 @@ menghasilkan output buruk atau kegagalan.
 
 | Panjang | Perlakuan |
 |---|---|
-| Di bawah 100 kata | Terlalu tipis. Simpan sebagai catatan, tawarkan kartu manual |
+| Di bawah 100 kata | Tetap coba **1 kartu**. Verifier yang menentukan layak atau tidak |
 | 100 - 2.000 kata | Kirim utuh. Ini rentang ideal |
 | 2.000 - 6.000 kata | Potong jadi beberapa bagian, proses berurutan |
 | Di atas 6.000 kata | Ambil bagian terpadat, beri tahu user bahwa sebagian dilewati |
+
+**Revisi (3 September 2026).** Sebelumnya materi di bawah 100 kata langsung
+dilewati dengan alasan model akan mengarang. Penjaganya sekarang Verifier,
+bukan hitungan kata: aturan "jawaban kartu harus ada di teks sumber" (bagian
+17) sudah menyaring karangan dari materi tipis. Jadi tetap coba satu kartu,
+dan bila tersaring, simpan catatannya lalu tawarkan kartu manual seperti
+biasa.
 
 ### 15G.2 Aturan pemotongan
 

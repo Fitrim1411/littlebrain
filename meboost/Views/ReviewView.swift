@@ -17,9 +17,14 @@ struct ReviewView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
 
-    init(cards: [Card]) {
+    /// Free practice answers any card, due or not, and never moves a box
+    /// (3F.4). It is still logged — the agent needs the pattern.
+    private let isScheduled: Bool
+
+    init(cards: [Card], isScheduled: Bool = true) {
         _cards = State(initialValue: cards)
         _options = State(initialValue: cards.first?.options.shuffled() ?? [])
+        self.isScheduled = isScheduled
     }
 
     @State private var index = 0
@@ -48,6 +53,11 @@ struct ReviewView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     // Stopping early costs nothing: no streak, no penalty (16).
                     Button("Tutup") { dismiss() }
+                }
+                if index < cards.count {
+                    ToolbarItem(placement: .primaryAction) {
+                        stuckMenu(for: cards[index])
+                    }
                 }
             }
         }
@@ -171,7 +181,9 @@ struct ReviewView: View {
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
-                Text("Kartu ini sekarang di kotak \(card.leitnerBox).")
+                Text(isScheduled
+                     ? "Kartu ini sekarang di kotak \(card.leitnerBox)."
+                     : "Latihan bebas, jadwalnya tidak bergeser.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
@@ -190,6 +202,27 @@ struct ReviewView: View {
         guard let chosen else { return "circle" }
         if option == card.answer { return "checkmark.circle.fill" }
         return option == chosen ? "xmark.circle.fill" : "circle"
+    }
+
+    /// A card answered wrong five times running becomes something the user
+    /// dreads seeing. Every one of these is a way out (15E.5).
+    private func stuckMenu(for card: Card) -> some View {
+        Menu {
+            Button("Tunda kartu ini seminggu", systemImage: "clock") {
+                ReviewService.snooze(card, context: context)
+                advance()
+            }
+            Button("Belum siap belajar topik ini", systemImage: "tray.and.arrow.down") {
+                ReviewService.snoozeTopic(of: card, context: context)
+                advance()
+            }
+            Button("Kartu ini kurang bagus", systemImage: "hand.thumbsdown", role: .destructive) {
+                ReviewService.reject(card, context: context)
+                advance()
+            }
+        } label: {
+            Label("Opsi kartu", systemImage: "ellipsis.circle")
+        }
     }
 
     // MARK: - Finished
@@ -242,7 +275,7 @@ struct ReviewView: View {
             cardID: card.id,
             result: result,
             surface: .inApp,
-            isScheduled: true,
+            isScheduled: isScheduled,
             context: context
         )
     }

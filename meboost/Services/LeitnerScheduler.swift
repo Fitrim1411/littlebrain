@@ -46,6 +46,12 @@ enum LeitnerScheduler {
     /// box. Kept here so no view computes a review date on its own (15D.3).
     static func firstReviewDate(from date: Date = Date()) -> Date { date }
 
+    /// A card the user is tired of comes back in a week (15E.5), on the same
+    /// time scale as everything else.
+    static func snoozeDate(from date: Date = Date()) -> Date {
+        date.addingTimeInterval(7 * TimeScale.current.unit)
+    }
+
     static func isDue(_ date: Date?, at now: Date = Date()) -> Bool {
         guard let date else { return false }
         return date <= now

@@ -69,6 +69,12 @@ struct DebugPanelView: View {
                 Button("Muat catatan contoh", action: loadSamples)
             }
 
+            Section("Notifikasi") {
+                Button("Kirim notifikasi uji") {
+                    Task { finish(await NotificationService.sendTestReminder()) }
+                }
+            }
+
             if let lastAction {
                 Section {
                     Text(lastAction)

@@ -7,13 +7,18 @@
 
 import SwiftUI
 import SwiftData
+import UserNotifications
 
 @main
 struct meboostApp: App {
     private let container: Result<ModelContainer, Error>
+    /// Held for the life of the app; the notification centre keeps only a
+    /// weak reference to its delegate.
+    private let notificationDelegate = NotificationDelegate()
 
     init() {
         container = Result { try AppSchema.makeContainer() }
+        UNUserNotificationCenter.current().delegate = notificationDelegate
     }
 
     var body: some Scene {

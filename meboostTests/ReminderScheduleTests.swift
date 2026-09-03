@@ -1,0 +1,94 @@
+//
+//  ReminderScheduleTests.swift
+//  meboostTests
+//
+
+import Testing
+import Foundation
+import SwiftData
+@testable import meboost
+
+/// Only the slot arithmetic is covered here. Whether iOS actually delivers a
+/// banner is not something a test can answer.
+@MainActor
+struct ReminderScheduleTests {
+
+    @Test func nothingDueMeansNoReminders() throws {
+        let context = try makeContext()
+        #expect(NotificationService.reminderDates(for: [], now: Date(), scale: .production).isEmpty)
+
+        // A card with no due date is not scheduled either.
+        let card = makeCard(in: context, dueAt: nil)
+        #expect(NotificationService.reminderDates(for: [card], now: Date(), scale: .production).isEmpty)
+    }
+
+    @Test func productionRemindersLandOnDeliveryHours() throws {
+        let context = try makeContext()
+        let now = Date()
+        let card = makeCard(in: context, dueAt: now)
+
+        let dates = NotificationService.reminderDates(for: [card], now: now, scale: .production)
+
+        #expect(dates.count == 3)
+        #expect(dates == dates.sorted())
+        #expect(dates.allSatisfy { $0 > now })
+        let hours = dates.map { Calendar.current.component(.hour, from: $0) }
+        #expect(hours.allSatisfy { [12, 18, 21].contains($0) })
+    }
+
+    /// 15F: at most three pending requests, nowhere near the iOS limit of 64.
+    @Test func neverMoreThanThreeAreScheduled() throws {
+        let context = try makeContext()
+        let now = Date()
+        let cards = (0..<40).map { offset in
+            makeCard(in: context, dueAt: now.addingTimeInterval(Double(offset) * 60))
+        }
+
+        let dates = NotificationService.reminderDates(for: cards, now: now, scale: .production)
+        #expect(dates.count <= 3)
+    }
+
+    @Test func debugScaleFiresSoonRatherThanAtNoon() throws {
+        let context = try makeContext()
+        let now = Date()
+        let card = makeCard(in: context, dueAt: now)
+
+        let dates = NotificationService.reminderDates(for: [card], now: now, scale: .debug)
+
+        // One reminder, seconds away — fixed hours are useless when a day
+        // lasts a minute.
+        #expect(dates.count == 1)
+        let delay = try #require(dates.first).timeIntervalSince(now)
+        #expect(delay > 0 && delay < 60)
+    }
+
+    @Test func aCardDueTomorrowIsNotRemindedAboutToday() throws {
+        let context = try makeContext()
+        let now = Date()
+        let tomorrow = now.addingTimeInterval(24 * 3600)
+        let card = makeCard(in: context, dueAt: tomorrow)
+
+        let dates = NotificationService.reminderDates(for: [card], now: now, scale: .production)
+        #expect(dates.allSatisfy { $0 > tomorrow })
+    }
+
+    // MARK: - Helpers
+
+    private func makeContext() throws -> ModelContext {
+        let schema = Schema(versionedSchema: SchemaV1.self)
+        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        return ModelContext(try ModelContainer(for: schema, configurations: configuration))
+    }
+
+    private func makeCard(in context: ModelContext, dueAt: Date?) -> Card {
+        let card = Card(
+            format: .flashcard,
+            state: .active,
+            question: "Pertanyaan uji",
+            answer: "Jawaban uji",
+            nextReviewAt: dueAt
+        )
+        context.insert(card)
+        return card
+    }
+}

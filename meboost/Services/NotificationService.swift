@@ -1,0 +1,190 @@
+//
+//  NotificationService.swift
+//  meboost
+//
+
+import Foundation
+import UserNotifications
+import OSLog
+
+/// Plain "tap to open" reminders. The version that can be answered inside the
+/// banner is a separate target at stage 8 (4.1).
+@MainActor
+enum NotificationService {
+    /// 3F.3: three a day by default, at the hours most people have a gap.
+    private static let deliveryHours = [12, 18, 21]
+    private static let maxPerDay = 3
+
+    /// Fixed identifiers, so rescheduling replaces the previous reminders
+    /// instead of piling up against the 64 pending limit (15F).
+    private static var identifiers: [String] {
+        (0..<maxPerDay).map { "review-\($0)" }
+    }
+
+    static func authorizationStatus() async -> UNAuthorizationStatus {
+        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+    }
+
+    /// Asked after the first review session, not on first launch: at that
+    /// point the app has something worth reminding about and the user has
+    /// seen what the reminder is for.
+    @discardableResult
+    static func requestAuthorization() async -> Bool {
+        do {
+            let granted = try await UNUserNotificationCenter.current()
+                .requestAuthorization(options: [.alert, .sound, .badge])
+            AppLog.notif.notice("Notification permission granted=\(granted)")
+            return granted
+        } catch {
+            AppLog.notif.error("Permission request failed: \(error.localizedDescription)")
+            return false
+        }
+    }
+
+    /// Recomputed every time the app comes forward. Only the coming day is
+    /// ever scheduled, so at most three requests are pending at once.
+    static func reschedule(for cards: [Card]) async {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: identifiers)
+
+        guard await authorizationStatus() == .authorized else { return }
+
+        let now = Date()
+        let dates = reminderDates(for: cards, now: now)
+        guard !dates.isEmpty else {
+            AppLog.notif.notice("Nothing due, no reminders scheduled")
+            return
+        }
+
+        var scheduled = 0
+        for (index, date) in dates.enumerated() {
+            let count = cards.filter {
+                $0.state == .active && LeitnerScheduler.isDue($0.nextReviewAt, at: date)
+            }.count
+            guard count > 0 else { continue }
+
+            let content = UNMutableNotificationContent()
+            content.title = "me.boost"
+            content.body = body(forDueCount: count)
+            content.sound = .default
+
+            let trigger = UNTimeIntervalNotificationTrigger(
+                timeInterval: max(1, date.timeIntervalSince(now)),
+                repeats: false
+            )
+            let request = UNNotificationRequest(
+                identifier: "review-\(index)",
+                content: content,
+                trigger: trigger
+            )
+            do {
+                try await center.add(request)
+                scheduled += 1
+            } catch {
+                AppLog.notif.error("Scheduling failed: \(error.localizedDescription)")
+            }
+        }
+        AppLog.notif.notice("Scheduled \(scheduled) reminders")
+    }
+
+#if DEBUG
+    /// Delivery hours are hours away, and a reminder nobody can trigger is a
+    /// reminder nobody can test (15I.1).
+    static func sendTestReminder() async -> String {
+        var status = await authorizationStatus()
+        if status == .notDetermined {
+            _ = await requestAuthorization()
+            status = await authorizationStatus()
+        }
+        guard status == .authorized else {
+            return "Izin notifikasi belum diberikan. Buka Settings untuk menyalakannya."
+        }
+
+        let content = UNMutableNotificationContent()
+        content.title = "me.boost"
+        content.body = "Notifikasi uji. Tap untuk membuka sesi review."
+        content.sound = .default
+        let request = UNNotificationRequest(
+            identifier: "review-test",
+            content: content,
+            trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)
+        )
+        do {
+            try await UNUserNotificationCenter.current().add(request)
+            return "Notifikasi uji dikirim. Muncul dalam 5 detik."
+        } catch {
+            AppLog.notif.error("Test reminder failed: \(error.localizedDescription)")
+            return "Gagal mengirim notifikasi uji."
+        }
+    }
+#endif
+
+    static func cancelAll() {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: identifiers)
+    }
+
+    /// Internal, and the scale is a parameter, so the slot arithmetic can be
+    /// tested without touching UNUserNotificationCenter or global settings.
+    static func reminderDates(for cards: [Card], now: Date, scale: TimeScale = TimeScale.current) -> [Date] {
+        let dueDates = cards
+            .filter { $0.state == .active }
+            .compactMap(\.nextReviewAt)
+        guard let earliest = dueDates.min() else { return [] }
+
+        switch scale {
+        case .debug:
+            // Fixed delivery hours are meaningless when a day lasts a minute.
+            return [max(earliest, now.addingTimeInterval(10))]
+        case .production:
+            return Array(deliverySlots(after: max(earliest, now)).prefix(maxPerDay))
+        }
+    }
+
+    private static func deliverySlots(after date: Date) -> [Date] {
+        let calendar = Calendar.current
+        var slots: [Date] = []
+        for dayOffset in 0...1 {
+            guard let day = calendar.date(byAdding: .day, value: dayOffset, to: date) else { continue }
+            for hour in deliveryHours {
+                guard let slot = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day),
+                      slot > date else { continue }
+                slots.append(slot)
+            }
+        }
+        return slots.sorted()
+    }
+
+    /// 15E.4: a big number makes people give up before starting.
+    private static func body(forDueCount count: Int) -> String {
+        count > 20 ? "Beberapa kartu siap direview." : "\(count) kartu siap direview."
+    }
+}
+
+/// Set when a reminder is tapped, read by HomeView to open the session.
+@Observable
+@MainActor
+final class NotificationRouter {
+    static let shared = NotificationRouter()
+    var shouldStartReview = false
+    private init() {}
+}
+
+@MainActor
+final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse
+    ) async {
+        AppLog.notif.notice("Reminder tapped")
+        NotificationRouter.shared.shouldStartReview = true
+    }
+
+    /// Shown even while the app is open, otherwise a reminder cannot be seen
+    /// at all during testing without backgrounding first.
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions {
+        [.banner, .sound]
+    }
+}

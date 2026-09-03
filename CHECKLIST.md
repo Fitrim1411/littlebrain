@@ -165,11 +165,11 @@ Diverifikasi otomatis oleh `meboostTests` (9 tes):
 
 Prompt: *"Kerjakan tahap 7: NotificationService, jadwalkan pengingat harian."*
 
-- [ ] `NotificationService.swift`
-- [ ] Minta izin saat pertama kali relevan, bukan saat app pertama dibuka
-- [ ] Jadwalkan berdasarkan `nextReviewAt`
-- [ ] **Maksimal 64 notifikasi terjadwal** — jadwalkan harian saja
-- [ ] Tap notifikasi → buka app ke ReviewView
+- [x] `NotificationService.swift`
+- [x] Minta izin saat pertama kali relevan, bukan saat app pertama dibuka
+- [x] Jadwalkan berdasarkan `nextReviewAt`
+- [x] **Maksimal 64 notifikasi terjadwal** — jadwalkan harian saja
+- [x] Tap notifikasi → buka app ke ReviewView
 
 **Selesai kalau:** notifikasi muncul, tap membuka kartu yang benar.
 

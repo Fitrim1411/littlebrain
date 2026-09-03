@@ -16,6 +16,7 @@ struct HomeView: View {
     @State private var search = ""
     @State private var pendingDelete: Note?
     @State private var isReviewing = false
+    private let router = NotificationRouter.shared
 
     var body: some View {
         NavigationStack {
@@ -34,10 +35,18 @@ struct HomeView: View {
             .task {
                 CaptureImporter.drain(context: context)
                 SampleNotes.insertIfNeeded(context: context)
+                await NotificationService.reschedule(for: cards)
             }
             .onChange(of: scenePhase) { _, phase in
                 // Text shared while the app was backgrounded lands here.
-                if phase == .active { CaptureImporter.drain(context: context) }
+                guard phase == .active else { return }
+                CaptureImporter.drain(context: context)
+                Task { await NotificationService.reschedule(for: cards) }
+            }
+            .onChange(of: router.shouldStartReview) { _, wantsReview in
+                guard wantsReview else { return }
+                router.shouldStartReview = false
+                isReviewing = !dueCards.isEmpty
             }
             // An alert, not a confirmation dialog: iOS anchors the dialog to
             // whatever is at the bottom of the screen, which lands it half

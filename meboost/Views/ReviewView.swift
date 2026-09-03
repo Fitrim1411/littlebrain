@@ -31,6 +31,7 @@ struct ReviewView: View {
     @State private var options: [String] = []
     @State private var remembered = 0
     @State private var forgot = 0
+    @State private var canOfferReminders = false
 
     var body: some View {
         NavigationStack {
@@ -199,8 +200,21 @@ struct ReviewView: View {
         } description: {
             Text(summary)
         } actions: {
-            Button("Tutup") { dismiss() }
+            // The first moment a reminder actually means something: the user
+            // has just seen what they would be reminded of.
+            if canOfferReminders {
+                Button("Nyalakan pengingat") {
+                    Task {
+                        await NotificationService.requestAuthorization()
+                        canOfferReminders = false
+                    }
+                }
                 .buttonStyle(.borderedProminent)
+            }
+            Button("Tutup") { dismiss() }
+        }
+        .task {
+            canOfferReminders = await NotificationService.authorizationStatus() == .notDetermined
         }
     }
 

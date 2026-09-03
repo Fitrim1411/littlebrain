@@ -18,6 +18,18 @@ enum NotificationService {
         ReviewSettings.notificationsPerDayRange.map { "review-\($0)" }
     }
 
+    /// Registered once at launch. Without the category the banner falls back
+    /// to plain text and the content extension never runs.
+    static func registerCategory() {
+        let category = UNNotificationCategory(
+            identifier: NotificationPayload.categoryIdentifier,
+            actions: [],
+            intentIdentifiers: [],
+            options: [.customDismissAction]
+        )
+        UNUserNotificationCenter.current().setNotificationCategories([category])
+    }
+
     static func authorizationStatus() async -> UNAuthorizationStatus {
         await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
     }
@@ -64,10 +76,15 @@ enum NotificationService {
             }.count
             guard count > 0 else { continue }
 
+            let dueByThen = cards.filter {
+                $0.state == .active && LeitnerScheduler.isDue($0.nextReviewAt, at: date)
+            }
             let content = UNMutableNotificationContent()
             content.title = "me.boost"
             content.body = body(forDueCount: count)
             content.sound = .default
+            content.categoryIdentifier = NotificationPayload.categoryIdentifier
+            content.userInfo = payload(for: dueByThen).encoded()
 
             let trigger = UNTimeIntervalNotificationTrigger(
                 timeInterval: max(1, date.timeIntervalSince(now)),
@@ -91,7 +108,7 @@ enum NotificationService {
 #if DEBUG
     /// Delivery hours are hours away, and a reminder nobody can trigger is a
     /// reminder nobody can test (15I.1).
-    static func sendTestReminder() async -> String {
+    static func sendTestReminder(cards: [Card] = []) async -> String {
         var status = await authorizationStatus()
         if status == .notDetermined {
             _ = await requestAuthorization()
@@ -103,8 +120,10 @@ enum NotificationService {
 
         let content = UNMutableNotificationContent()
         content.title = "me.boost"
-        content.body = "Notifikasi uji. Tap untuk membuka sesi review."
+        content.body = "Notifikasi uji. Tekan lama untuk menjawab di sini."
         content.sound = .default
+        content.categoryIdentifier = NotificationPayload.categoryIdentifier
+        content.userInfo = payload(for: cards).encoded()
         let request = UNNotificationRequest(
             identifier: "review-test",
             content: content,
@@ -161,6 +180,26 @@ enum NotificationService {
             }
         }
         return slots.sorted()
+    }
+
+    /// Everything the banner needs travels with it, so the extension never
+    /// has to search for anything (15F). Capped by the user's session limit.
+    private static func payload(for cards: [Card]) -> NotificationPayload {
+        let limit = min(ReviewSettings.cardsPerSession, NotificationPayload.maxCards)
+        let session = cards
+            .sorted { ($0.nextReviewAt ?? .distantPast) < ($1.nextReviewAt ?? .distantPast) }
+            .prefix(limit)
+            .map {
+                NotificationCard(
+                    id: $0.id,
+                    format: $0.format,
+                    question: $0.question,
+                    answer: $0.answer,
+                    explanation: $0.explanation,
+                    options: $0.options.shuffled()
+                )
+            }
+        return NotificationPayload(cards: session)
     }
 
     /// 15E.4: a big number makes people give up before starting.

@@ -71,7 +71,7 @@ struct DebugPanelView: View {
 
             Section("Notifikasi") {
                 Button("Kirim notifikasi uji") {
-                    Task { finish(await NotificationService.sendTestReminder()) }
+                    Task { finish(await NotificationService.sendTestReminder(cards: dueCards)) }
                 }
             }
 
@@ -127,6 +127,10 @@ struct DebugPanelView: View {
             }
         }
         finish("\(cards.count) kartu kembali ke box 1.")
+    }
+
+    private var dueCards: [Card] {
+        cards.filter { $0.state == .active && LeitnerScheduler.isDue($0.nextReviewAt) }
     }
 
     private func count(inBox box: Int) -> Int {

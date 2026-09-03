@@ -19,6 +19,7 @@ struct meboostApp: App {
     init() {
         container = Result { try AppSchema.makeContainer() }
         UNUserNotificationCenter.current().delegate = notificationDelegate
+        NotificationService.registerCategory()
     }
 
     var body: some Scene {

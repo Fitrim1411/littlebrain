@@ -6,12 +6,6 @@
 import Foundation
 import SwiftData
 
-/// Card formats that can be answered inside a notification. See section 5.
-enum CardFormat: String, Codable, CaseIterable {
-    case flashcard
-    case multipleChoice
-}
-
 /// Explicit card state — never inferred from a combination of fields (15D.5).
 enum CardState: String, Codable, CaseIterable {
     case pending

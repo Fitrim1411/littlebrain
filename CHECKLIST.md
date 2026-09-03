@@ -179,16 +179,16 @@ Prompt: *"Kerjakan tahap 7: NotificationService, jadwalkan pengingat harian."*
 
 Prompt: *"Kerjakan tahap 8: Notification Content Extension, kartu dijawab di banner. Lihat 3E dan 3F.1."*
 
-- [ ] File > New > Target > Notification Content Extension
-- [ ] App Groups ditambahkan ke target
-- [ ] `UNNotificationCategory` dengan identifier
-- [ ] `UNNotificationAction` untuk tiap opsi
-- [ ] **Isi kartu dikirim di `userInfo`** — extension jangan cari sendiri
-- [ ] Jawaban ditulis ke `AnswerQueue`, bukan SwiftData
-- [ ] `.doNotDismiss` untuk sesi beruntun
-- [ ] Tombol Lanjut / Selesai
-- [ ] Maksimal 10 kartu per sesi banner
-- [ ] Tombol jawaban minimal 44x44 poin
+- [x] File > New > Target > Notification Content Extension
+- [x] App Groups ditambahkan ke target
+- [x] `UNNotificationCategory` dengan identifier
+- [x] `UNNotificationAction` untuk tiap opsi
+- [x] **Isi kartu dikirim di `userInfo`** — extension jangan cari sendiri
+- [x] Jawaban ditulis ke `AnswerQueue`, bukan SwiftData
+- [x] `.doNotDismiss` untuk sesi beruntun
+- [x] Tombol Lanjut / Selesai
+- [x] Maksimal 10 kartu per sesi banner
+- [x] Tombol jawaban minimal 44x44 poin
 
 Sisi app sudah dikerjakan lebih dulu supaya bagian yang tidak bisa dites
 otomatis sekecil mungkin: `Shared/AnswerQueue.swift`, `AnswerImporter`, dan

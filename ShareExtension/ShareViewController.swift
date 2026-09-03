@@ -13,10 +13,17 @@ final class ShareViewController: UIViewController {
     private let messageLabel = UILabel()
     private let closeButton = UIButton(type: .system)
 
+    private var didAppear = false
+
     override func viewDidLoad() {
         super.viewDidLoad()
         setUpLayout()
         Task { await handleShare() }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        didAppear = true
     }
 
     private func handleShare() async {
@@ -30,8 +37,17 @@ final class ShareViewController: UIViewController {
         AppLog.capture.notice("Share extension captured text, length \(text.count)")
         show("Tersimpan di me.boost", showClose: false)
 
-        try? await Task.sleep(for: .milliseconds(700))
+        // Count the confirmation from when the sheet is actually on screen,
+        // otherwise it is spent on the presentation animation.
+        await waitUntilVisible()
+        try? await Task.sleep(for: .milliseconds(900))
         extensionContext?.completeRequest(returningItems: nil)
+    }
+
+    private func waitUntilVisible() async {
+        while !didAppear {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
     }
 
     private func sharedText() async -> String? {

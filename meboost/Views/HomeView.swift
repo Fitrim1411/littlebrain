@@ -18,44 +18,17 @@ struct HomeView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                if dueCount > 0 {
-                    Section {
-                        Label(dueText, systemImage: "tray.full")
-                            .font(.headline)
-                    }
-                }
-
-                Section("Catatan") {
-                    ForEach(filteredNotes) { note in
-                        NavigationLink {
-                            NoteDetailView(note: note)
-                        } label: {
-                            NoteRow(note: note)
-                        }
-                        .swipeActions {
-                            Button(role: .destructive) {
-                                pendingDelete = note
-                            } label: {
-                                Label("Hapus", systemImage: "trash")
-                            }
-                        }
-                    }
-                }
-
-                if notes.contains(where: \.isSample) {
-                    Section {
-                        Button(role: .destructive, action: removeSamples) {
-                            Text("Hapus catatan contoh")
-                        }
-                    } footer: {
-                        Text("Catatan bertanda Contoh disiapkan otomatis supaya kamu bisa langsung mencoba.")
-                    }
+            // The empty state replaces the list instead of covering it —
+            // as an overlay it printed on top of the sections still showing.
+            Group {
+                if filteredNotes.isEmpty {
+                    emptyState
+                } else {
+                    noteList
                 }
             }
             .navigationTitle("me.boost")
             .searchable(text: $search, prompt: "Cari catatan")
-            .overlay { emptyState }
             .toolbar { DebugLink() }
             .task {
                 CaptureImporter.drain(context: context)
@@ -65,14 +38,56 @@ struct HomeView: View {
                 // Text shared while the app was backgrounded lands here.
                 if phase == .active { CaptureImporter.drain(context: context) }
             }
-            .confirmationDialog(
+            // An alert, not a confirmation dialog: iOS anchors the dialog to
+            // whatever is at the bottom of the screen, which lands it half
+            // behind the search field.
+            .alert(
                 "Hapus catatan ini?",
                 isPresented: deleteConfirmation,
                 presenting: pendingDelete
             ) { note in
                 Button("Hapus catatan", role: .destructive) { delete(note) }
+                Button("Batal", role: .cancel) {}
             } message: { note in
                 Text(deleteWarning(for: note))
+            }
+        }
+    }
+
+    private var noteList: some View {
+        List {
+            if dueCount > 0 {
+                Section {
+                    Label(dueText, systemImage: "tray.full")
+                        .font(.headline)
+                }
+            }
+
+            Section("Catatan") {
+                ForEach(filteredNotes) { note in
+                    NavigationLink {
+                        NoteDetailView(note: note)
+                    } label: {
+                        NoteRow(note: note)
+                    }
+                    .swipeActions {
+                        Button(role: .destructive) {
+                            pendingDelete = note
+                        } label: {
+                            Label("Hapus", systemImage: "trash")
+                        }
+                    }
+                }
+            }
+
+            if notes.contains(where: \.isSample) {
+                Section {
+                    Button(role: .destructive, action: removeSamples) {
+                        Text("Hapus catatan contoh")
+                    }
+                } footer: {
+                    Text("Catatan bertanda Contoh disiapkan otomatis supaya kamu bisa langsung mencoba.")
+                }
             }
         }
     }
@@ -95,15 +110,20 @@ struct HomeView: View {
 
     /// Filtered in memory: SwiftData predicates cannot reach into the tags
     /// array, and the note count here is in the thousands at most (3C).
+    /// Every word has to appear somewhere, but not next to each other —
+    /// "swift isolasi" should still find "Actor di Swift dan isolasi state".
     private var filteredNotes: [Note] {
-        let query = search.trimmingCharacters(in: .whitespaces)
-        guard !query.isEmpty else { return notes }
+        let terms = search.split(separator: " ").map(String.init)
+        guard !terms.isEmpty else { return notes }
         return notes.filter { note in
-            note.displayTitle.localizedStandardContains(query)
-                || note.summary.localizedStandardContains(query)
-                || note.rawText.localizedStandardContains(query)
-                || note.tags.contains { $0.localizedStandardContains(query) }
+            terms.allSatisfy { term in matches(note, term) }
         }
+    }
+
+    private func matches(_ note: Note, _ term: String) -> Bool {
+        note.summary.localizedStandardContains(term)
+            || note.rawText.localizedStandardContains(term)
+            || note.tags.contains { $0.localizedStandardContains(term) }
     }
 
     @ViewBuilder

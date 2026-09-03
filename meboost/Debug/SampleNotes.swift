@@ -43,6 +43,10 @@ enum SampleNotes {
     /// Debug panel entry: seeds the samples even when the store already has
     /// notes, so the first-run screen can be checked without reinstalling.
     static func insertForDebug(context: ModelContext) -> Int {
+        // Replace rather than append: pressing the button twice used to leave
+        // duplicate copies of every sample.
+        let stored = (try? context.fetch(FetchDescriptor<Note>())) ?? []
+        for note in stored where note.isSample { context.delete(note) }
         let notes = makeNotes()
         for note in notes { context.insert(note) }
         try? context.save()

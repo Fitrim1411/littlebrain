@@ -89,61 +89,67 @@ enum SampleNotes {
             Note(
                 sourceType: .text,
                 rawText: """
-                Actor adalah tipe referensi di Swift yang melindungi state-nya dari akses \
-                bersamaan. Hanya satu tugas yang boleh menyentuh isi sebuah actor pada satu \
-                waktu, sehingga data race tidak mungkin terjadi tanpa perlu mengunci sendiri. \
-                Karena aksesnya bisa menunggu giliran, pemanggilan dari luar actor harus memakai \
-                await. Ini berbeda dari class biasa yang membiarkan banyak thread menulis ke \
-                properti yang sama, berbeda dari Task yang menjalankan pekerjaan secara terpisah, \
-                dan berbeda pula dari queue yang mengurutkan eksekusi. MainActor adalah actor \
-                global khusus yang menjamin kodenya berjalan di thread utama, tempat seluruh \
-                pembaruan tampilan harus dilakukan.
+                WiFi mengirim data lewat gelombang radio, bukan lewat kabel. Router menerima \
+                data dari internet melalui kabel, lalu memancarkannya sebagai gelombang ke \
+                sekitarnya, dan perangkatmu menangkapnya dengan antena kecil di dalamnya. \
+                Gelombang itu bekerja di dua frekuensi utama. Frekuensi 2,4 GHz merambat lebih \
+                jauh dan lebih tahan menembus tembok, tetapi lebih lambat dan lebih ramai karena \
+                banyak alat lain memakainya. Frekuensi 5 GHz jauh lebih cepat, tetapi \
+                jangkauannya pendek dan mudah terhalang dinding. Itu sebabnya sinyal di kamar \
+                yang jauh dari router sering melemah: bukan kecepatan internetnya yang turun, \
+                melainkan gelombangnya yang tidak sampai dengan utuh.
                 """,
-                summary: "Actor di Swift dan isolasi state",
-                tags: [tag, "swift"],
+                summary: "Cara kerja WiFi",
+                tags: [tag, "wifi"],
                 cards: [
                     choice(
-                        question: "Apa itu actor di Swift?",
+                        question: "Kenapa sinyal WiFi melemah di ruangan yang jauh dari router?",
                         options: [
-                            "Tipe yang mengisolasi state dari akses bersamaan",
-                            "Fungsi yang menjalankan kode di thread terpisah",
-                            "Penanda agar fungsi dapat ditunggu hasilnya",
-                            "Antrian yang mengurutkan eksekusi tugas"
+                            "Gelombang radionya melemah karena jarak dan dinding",
+                            "Kecepatan internet dari provider ikut menurun",
+                            "Router membagi kuota ke tiap ruangan",
+                            "Perangkat yang jauh diberi prioritas lebih rendah"
                         ],
                         correct: 0,
-                        explanation: "Pilihan salahnya diambil dari konsep lain di materi yang sama: Task, await, dan queue."
+                        explanation: "Yang melemah gelombangnya, bukan kecepatan internetnya."
                     ),
                     flashcard(
-                        question: "Kenapa membaca properti actor dari luar harus pakai await?",
-                        answer: "Karena aksesnya menunggu giliran — hanya satu tugas boleh menyentuh state actor pada satu waktu.",
-                        explanation: "Menunggu giliran inilah yang membuat data race tidak mungkin terjadi."
+                        question: "Apa bedanya frekuensi 2,4 GHz dan 5 GHz pada WiFi?",
+                        answer: "2,4 GHz jangkauannya lebih jauh dan tahan menembus tembok, 5 GHz lebih cepat tapi jangkauannya pendek.",
+                        explanation: "Selalu ada pertukaran antara jarak dan kecepatan."
                     )
                 ]
             ),
             Note(
                 sourceType: .text,
                 rawText: """
-                SwiftData adalah pembungkus modern di atas Core Data yang memakai makro alih-alih \
-                file model visual. Entitas ditulis sebagai class Swift biasa yang ditandai @Model, \
-                sehingga skema dan kode tinggal di satu tempat. Relasi dideklarasikan dengan \
-                @Relationship berikut aturan hapusnya, dan pengambilan data dilakukan lewat @Query \
-                yang langsung memperbarui tampilan SwiftUI ketika datanya berubah. Core Data masih \
-                ada di bawahnya, jadi format penyimpanannya sama dan keduanya bisa dipakai \
-                berdampingan. Yang hilang adalah editor model grafis dan sebagian kendali tingkat \
-                rendah, misalnya menyusun fetch request yang rumit.
+                RAM dan penyimpanan sama-sama diukur dalam gigabyte, tetapi tugasnya berbeda. \
+                RAM itu meja kerja: tempat data yang sedang dipakai diletakkan supaya bisa \
+                diambil seketika, dan isinya hilang begitu perangkat dimatikan. Penyimpanan itu \
+                lemari arsip: tempat foto, aplikasi, dan berkas disimpan permanen, tetap ada \
+                meski perangkat mati. RAM jauh lebih cepat tetapi kapasitasnya kecil, sedangkan \
+                penyimpanan jauh lebih besar tetapi lebih lambat diakses. Karena itu HP dengan \
+                penyimpanan 512 GB tetap bisa terasa berat kalau RAM-nya kecil: lemarinya luas, \
+                tetapi mejanya sempit, sehingga aplikasi harus bergantian dimuat dan ditutup.
                 """,
-                summary: "Beda SwiftData dan Core Data",
-                tags: [tag, "swiftdata"],
+                summary: "Beda RAM dan penyimpanan",
+                tags: [tag, "perangkat"],
                 cards: [
-                    flashcard(
-                        question: "Apa yang menggantikan file .xcdatamodeld di SwiftData?",
-                        answer: "Class Swift bertanda @Model — skemanya ditulis langsung di kode.",
-                        explanation: "Skema dan kode jadi satu tempat, tidak lagi terpisah di editor visual."
+                    choice(
+                        question: "Kenapa HP dengan penyimpanan besar masih bisa terasa lambat?",
+                        options: [
+                            "RAM-nya kecil, jadi aplikasi harus bergantian dimuat",
+                            "Penyimpanannya terlalu penuh oleh foto",
+                            "Prosesor ikut melambat kalau penyimpanannya besar",
+                            "Data di penyimpanan hilang setiap HP dimatikan"
+                        ],
+                        correct: 0,
+                        explanation: "Penyimpanan itu lemarinya, RAM itu mejanya. Meja sempit bikin kerja bolak-balik."
                     ),
                     flashcard(
-                        question: "Apa fungsi @Query di SwiftData?",
-                        answer: "Mengambil data dan memperbarui tampilan SwiftUI otomatis saat datanya berubah.",
-                        explanation: "Tidak perlu memuat ulang sendiri setelah menyimpan."
+                        question: "Apa yang terjadi pada isi RAM saat perangkat dimatikan?",
+                        answer: "Hilang. RAM hanya menyimpan data selama perangkat menyala.",
+                        explanation: "Itu bedanya dengan penyimpanan, yang isinya bertahan."
                     )
                 ]
             )

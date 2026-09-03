@@ -1,0 +1,112 @@
+//
+//  DebugPanelView.swift
+//  meboost
+//
+
+import SwiftUI
+import SwiftData
+import OSLog
+
+#if DEBUG
+/// Debug tools (15B.2). Moves into SettingsView at stage 9; the remaining
+/// buttons are added as their stages land.
+struct DebugPanelView: View {
+    @Environment(\.modelContext) private var context
+    @Query private var cards: [Card]
+    @State private var lastAction: String?
+
+    /// Same UserDefaults key as TimeScale.current. A plain @State copy goes
+    /// stale — NavigationLink builds this view before the row is tapped —
+    /// and @AppStorage also redraws the view when the value changes.
+    @AppStorage(TimeScale.storageKey) private var scale: TimeScale = .production
+
+    var body: some View {
+        List {
+            Section("Skala waktu") {
+                Picker("Skala", selection: $scale) {
+                    ForEach(TimeScale.allCases, id: \.self) { option in
+                        Text(option.label).tag(option)
+                    }
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+                .onChange(of: scale) { _, newValue in
+                    AppLog.scheduler.notice("TimeScale set to \(newValue.rawValue, privacy: .public)")
+                }
+            }
+
+            Section("Interval per box") {
+                ForEach(LeitnerScheduler.firstBox...LeitnerScheduler.lastBox, id: \.self) { box in
+                    LabeledContent("Box \(box)") {
+                        Text(intervalText(forBox: box))
+                            .monospacedDigit()
+                    }
+                }
+            }
+
+            Section("Kartu") {
+                LabeledContent("Jumlah kartu", value: "\(cards.count)")
+                LabeledContent("Jatuh tempo", value: "\(dueCount)")
+                Button("Majukan waktu 1 hari", action: advanceOneDay)
+                Button("Reset semua ke box 1", action: resetToFirstBox)
+                    .foregroundStyle(.red)
+            }
+
+            if let lastAction {
+                Section {
+                    Text(lastAction)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .navigationTitle("Debug")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var dueCount: Int {
+        cards.filter { LeitnerScheduler.isDue($0.nextReviewAt) }.count
+    }
+
+    private func intervalText(forBox box: Int) -> String {
+        let days = LeitnerScheduler.days(forBox: box)
+        switch scale {
+        case .production: return "\(days) hari"
+        case .debug: return "\(days) menit"
+        }
+    }
+
+    /// Pulls every due date one unit closer instead of moving the clock,
+    /// which the app cannot do.
+    private func advanceOneDay() {
+        let unit = TimeScale.current.unit
+        for card in cards where card.nextReviewAt != nil {
+            card.nextReviewAt = card.nextReviewAt?.addingTimeInterval(-unit)
+        }
+        finish("Maju 1 hari. \(cards.count) kartu digeser.")
+    }
+
+    private func resetToFirstBox() {
+        for card in cards {
+            card.leitnerBox = LeitnerScheduler.firstBox
+            if card.state == .active {
+                card.nextReviewAt = LeitnerScheduler.nextReviewDate(forBox: LeitnerScheduler.firstBox)
+            }
+        }
+        finish("\(cards.count) kartu kembali ke box 1.")
+    }
+
+    private func finish(_ message: String) {
+        Invariants.assertInvariants(context: context)
+        AppLog.scheduler.notice("Debug action: \(message, privacy: .public)")
+        lastAction = message
+    }
+}
+
+#Preview {
+    NavigationStack {
+        DebugPanelView()
+    }
+    .modelContainer(for: [Note.self, Card.self, ReviewLog.self], inMemory: true)
+}
+#endif

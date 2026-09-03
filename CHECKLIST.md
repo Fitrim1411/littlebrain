@@ -66,12 +66,12 @@ Prompt: *"Kerjakan tahap 1 saja: model SwiftData Note, Card, ReviewLog sesuai ba
 
 Prompt: *"Kerjakan tahap 2: TimeScale dan panel debug sesuai bagian 15B."*
 
-- [ ] `TimeScale.swift` — enum production/debug, unit 86400 vs 60
-- [ ] `LeitnerScheduler.swift` — hitung interval, selalu kali `TimeScale.current.unit`
-- [ ] `DebugPanelView.swift` dengan `#if DEBUG`
-- [ ] Tombol: toggle TimeScale, majukan 1 hari, reset ke box 1
-- [ ] `Invariants.swift` — assertInvariants(), aktif hanya debug
-- [ ] `AppLog.swift` — kategori OSLog
+- [x] `TimeScale.swift` — enum production/debug, unit 86400 vs 60
+- [x] `LeitnerScheduler.swift` — hitung interval, selalu kali `TimeScale.current.unit`
+- [x] `DebugPanelView.swift` dengan `#if DEBUG`
+- [x] Tombol: toggle TimeScale, majukan 1 hari, reset ke box 1
+- [x] `Invariants.swift` — assertInvariants(), aktif hanya debug
+- [x] `AppLog.swift` — kategori OSLog
 
 **Selesai kalau:** bisa toggle TimeScale, interval berubah.
 

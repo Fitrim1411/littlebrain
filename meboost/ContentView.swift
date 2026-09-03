@@ -31,6 +31,13 @@ struct ContentView: View {
             .navigationTitle("me.boost")
             .toolbar {
                 Button("Tambah dummy", systemImage: "plus", action: addDummyNote)
+                #if DEBUG
+                NavigationLink {
+                    DebugPanelView()
+                } label: {
+                    Label("Debug", systemImage: "hammer")
+                }
+                #endif
             }
         }
     }

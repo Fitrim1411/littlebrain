@@ -42,16 +42,19 @@ final class Note {
 }
 
 extension Note {
-    /// The agent writes summaries at stage 11. Until then the first line of
-    /// the captured text stands in as the title.
+    /// The agent writes summaries at stage 11. Until then the first line that
+    /// reads like a sentence stands in as the title — OCR starts at the status
+    /// bar, so "10.07 4" and "AI Mode" would otherwise become the title. This
+    /// only picks what to show; `rawText` is never touched.
     var displayTitle: String {
-        let source = summary.isEmpty ? rawText : summary
-        let firstLine = source
+        guard summary.isEmpty else { return String(summary.prefix(80)) }
+        let lines = rawText
             .split(separator: "\n", omittingEmptySubsequences: true)
-            .first
-            .map(String.init)?
-            .trimmingCharacters(in: .whitespaces) ?? ""
-        return firstLine.isEmpty ? "Tanpa judul" : String(firstLine.prefix(80))
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        let sentence = lines.first { $0.count >= 25 && $0.contains(" ") }
+        guard let title = sentence ?? lines.first else { return "Tanpa judul" }
+        return String(title.prefix(80))
     }
 
     /// Seeded on first launch so the app is not empty on day one (15E.2).

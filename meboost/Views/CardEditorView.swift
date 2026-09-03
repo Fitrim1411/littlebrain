@@ -84,6 +84,15 @@ struct CardEditorView: View {
                 } footer: {
                     Text("Ditampilkan setelah kartu dijawab. Boleh dikosongkan.")
                 }
+
+                // A greyed-out Simpan with no reason is a dead end.
+                if let validationHint {
+                    Section {
+                        Label(validationHint, systemImage: "exclamationmark.circle")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
             }
             .navigationTitle(card == nil ? "Kartu baru" : "Edit kartu")
             .navigationBarTitleDisplayMode(.inline)
@@ -104,17 +113,23 @@ struct CardEditorView: View {
         options.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
     }
 
+    private var isValid: Bool { validationHint == nil }
+
     /// Mirrors the debug invariants (15D.7), so a hand-written card can never
-    /// break them: unique options mean the answer appears exactly once.
-    private var isValid: Bool {
-        guard !question.trimmed.isEmpty else { return false }
+    /// break them: unique options mean the answer appears exactly once. Says
+    /// what is missing rather than only disabling the button.
+    private var validationHint: String? {
+        guard !question.trimmed.isEmpty else { return "Isi pertanyaannya dulu." }
         switch format {
         case .flashcard:
-            return !answer.trimmed.isEmpty
+            return answer.trimmed.isEmpty ? "Isi jawabannya." : nil
         case .multipleChoice:
             let choices = trimmedOptions
-            guard choices.count >= 3, choices.allSatisfy({ !$0.isEmpty }) else { return false }
-            return Set(choices).count == choices.count && choices.indices.contains(correct)
+            guard choices.count >= 3 else { return "Butuh minimal 3 pilihan." }
+            guard choices.allSatisfy({ !$0.isEmpty }) else { return "Semua pilihan harus terisi." }
+            guard Set(choices).count == choices.count else { return "Ada dua pilihan yang sama persis." }
+            guard choices.indices.contains(correct) else { return "Tandai satu jawaban benar." }
+            return nil
         }
     }
 

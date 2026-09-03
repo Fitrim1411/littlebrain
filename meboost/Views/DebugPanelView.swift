@@ -53,6 +53,15 @@ struct DebugPanelView: View {
                     .foregroundStyle(.red)
             }
 
+            Section {
+                Button("Jawab semua jatuh tempo: Ingat") { answerAllDue(.remembered) }
+                Button("Jawab semua jatuh tempo: Lupa") { answerAllDue(.forgot) }
+            } header: {
+                Text("Jawab otomatis")
+            } footer: {
+                Text("Lewat ReviewService yang sama seperti sesi biasa, jadi box dan ReviewLog-nya sungguhan. Tercatat sebagai jawaban di dalam app.")
+            }
+
             Section("Catatan") {
                 Button("Muat catatan contoh", action: loadSamples)
             }
@@ -109,6 +118,24 @@ struct DebugPanelView: View {
             }
         }
         finish("\(cards.count) kartu kembali ke box 1.")
+    }
+
+    /// Walking six cards from box 1 to box 5 by hand is 24 taps. This goes
+    /// through ReviewService like any other surface, so nothing here is a
+    /// shortcut around the single answer path (15D.4).
+    private func answerAllDue(_ result: ReviewResult) {
+        let due = cards.filter { $0.state == .active && LeitnerScheduler.isDue($0.nextReviewAt) }
+        for card in due {
+            ReviewService.recordAnswer(
+                cardID: card.id,
+                result: result,
+                surface: .inApp,
+                isScheduled: true,
+                context: context
+            )
+        }
+        let label = result == .remembered ? "Ingat" : "Lupa"
+        finish("\(due.count) kartu dijawab \(label).")
     }
 
     private func loadSamples() {

@@ -195,8 +195,8 @@ otomatis sekecil mungkin: `Shared/AnswerQueue.swift`, `AnswerImporter`, dan
 7 tes. Extension nanti tinggal menambah satu entri ke antrian.
 
 ### Uji
-- [ ] Buka app lain, picu notifikasi dari panel debug
-- [ ] Long press banner, jawab, feedback muncul
+- [x] Buka app lain, picu notifikasi dari panel debug
+- [x] Long press banner, jawab, feedback muncul
 - [ ] Tap Lanjut, kartu berikutnya muncul
 - [ ] Buka app, jawaban terproses, box berubah
 

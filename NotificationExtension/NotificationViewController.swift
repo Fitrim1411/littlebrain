@@ -26,19 +26,14 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        // TEMPORARY, diagnostic: a visible colour answers the one question
-        // logs cannot reach on device — does this view controller ever load?
-        // Removed once the banner is confirmed working.
-        view.backgroundColor = .systemIndigo
-        progressLabel.textColor = .white
-        questionLabel.textColor = .white
-        feedbackLabel.textColor = .white
+        // The banner supplies its own material behind this view.
+        view.backgroundColor = .clear
         progressLabel.font = .preferredFont(forTextStyle: .caption1)
         progressLabel.textColor = .secondaryLabel
 
         questionLabel.font = .preferredFont(forTextStyle: .headline)
+        questionLabel.textColor = .label
         questionLabel.numberOfLines = 0
-        questionLabel.text = "me.boost siap"
 
         feedbackLabel.font = .preferredFont(forTextStyle: .footnote)
         feedbackLabel.textColor = .secondaryLabel

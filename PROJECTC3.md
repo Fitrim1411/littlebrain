@@ -711,21 +711,22 @@ dikarang bebas. Model kecil cenderung menghasilkan pilihan salah yang terlalu
 jelas salah.
 
 ```
-Buruk : "Apa itu actor di Swift?"
-        a) Mekanisme isolasi state  (benar)
-        b) Sejenis buah
-        c) Nama framework Apple
-        d) Bahasa pemrograman
+Buruk : "Kenapa HP dengan penyimpanan besar masih terasa lambat?"
+        a) RAM-nya kecil, aplikasi harus bergantian dimuat  (benar)
+        b) Warna casing-nya salah
+        c) HP-nya keluaran 2019
+        d) Penyimpanan itu sejenis layar
 
-Baik  : "Apa itu actor di Swift?"
-        a) Tipe yang mengisolasi state dari akses bersamaan  (benar)
-        b) Fungsi yang menjalankan kode di thread terpisah
-        c) Penanda agar fungsi dapat ditunggu hasilnya
-        d) Antrian yang mengurutkan eksekusi tugas
+Baik  : "Kenapa HP dengan penyimpanan besar masih terasa lambat?"
+        a) RAM-nya kecil, aplikasi harus bergantian dimuat  (benar)
+        b) Penyimpanannya hampir penuh oleh foto
+        c) Prosesor melambat kalau penyimpanannya besar
+        d) Data di penyimpanan hilang setiap HP dimatikan
 ```
 
-Pada contoh kedua, ketiga distraktor adalah konsep concurrency lain yang
-memang ada di materi. User harus benar-benar paham untuk memilih dengan tepat.
+Pada contoh kedua, ketiga distraktor adalah salah paham yang memang umum dan
+semuanya berasal dari materi yang sama. User harus benar-benar paham beda RAM
+dan penyimpanan untuk memilih dengan tepat.
 
 ### 5.3 Essay — opsional, tahap lanjut
 

@@ -57,21 +57,22 @@ A good wrong option is something a person who half-understands the topic would
 plausibly choose.
 
 BAD:
-  What is an actor in Swift?
-  a) A type that isolates state from concurrent access  (correct)
-  b) A kind of fruit
-  c) An Apple framework
-  d) A programming language
+  Why can a phone with plenty of storage still feel slow?
+  a) Its RAM is small, so apps keep being reloaded  (correct)
+  b) The case is the wrong colour
+  c) It was manufactured in 2019
+  d) Storage is a type of screen
 
 GOOD:
-  What is an actor in Swift?
-  a) A type that isolates state from concurrent access  (correct)
-  b) A function that runs code on a separate thread
-  c) A marker that lets a function be awaited
-  d) A queue that orders task execution
+  Why can a phone with plenty of storage still feel slow?
+  a) Its RAM is small, so apps keep being reloaded  (correct)
+  b) Its storage is nearly full of photos
+  c) The processor slows down when storage is large
+  d) Data in storage is lost every time the phone is switched off
 
-In the good example, every wrong option is a real concurrency concept that
-appears in the source. The user must actually understand the difference.
+In the good example every wrong option is a real idea from the same text, and
+each one is a mistake a person who half-understands would actually make. The
+user has to know the difference between RAM and storage to answer.
 
 Provide exactly 4 options. Exactly one is correct.
 
@@ -102,13 +103,12 @@ CRITICAL: Write everything in the SAME language as the source text.
 If the source is Indonesian, write in Indonesian. If English, write in English.
 Never translate.
 
-Keep technical terms in their original form. Do not translate terms like
-"race condition", "actor", "async/await", "stateless" into Indonesian.
+Keep established technical terms in their original form. Do not translate
+terms like "router", "RAM", "cache", "stateless" into Indonesian.
 
 Example of a correct Indonesian card:
-  question: "Apa yang dilakukan actor untuk mencegah race condition?"
-  answer: "Mengisolasi state sehingga hanya satu task dapat mengaksesnya
-           dalam satu waktu"
+  question: "Apa yang terjadi pada isi RAM saat perangkat dimatikan?"
+  answer: "Hilang. RAM hanya menyimpan data selama perangkat menyala."
 
 ## Connecting to existing notes
 
@@ -116,9 +116,10 @@ If findRelated returns a note the user has already mastered, and this new text
 builds on it, you may write ONE card that bridges them. Use the mastered
 concept as the starting point.
 
-Example: user knows "race condition", now reading about actors.
-  "Race condition terjadi saat dua proses berebut data yang sama.
-   Bagaimana actor mencegahnya?"
+Example: user already knows what RAM does, now reading about why phones slow
+down.
+  "RAM menyimpan data yang sedang dipakai.
+   Kenapa HP dengan penyimpanan besar tetap bisa terasa lambat?"
 
 Only do this when the connection is genuine. Do not force it.
 

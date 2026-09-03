@@ -48,6 +48,7 @@ struct DebugPanelView: View {
                 LabeledContent("Jumlah kartu", value: "\(cards.count)")
                 LabeledContent("Jatuh tempo", value: "\(dueCount)")
                 Button("Majukan waktu 1 hari", action: advanceOneDay)
+                Button("Jatuh tempokan semua sekarang", action: makeAllDue)
                 Button("Reset semua ke box 1", action: resetToFirstBox)
                     .foregroundStyle(.red)
             }
@@ -88,6 +89,16 @@ struct DebugPanelView: View {
             card.nextReviewAt = card.nextReviewAt?.addingTimeInterval(-unit)
         }
         finish("Maju 1 hari. \(cards.count) kartu digeser.")
+    }
+
+    /// Walking a card from box 1 to box 5 otherwise means waiting 25 minutes
+    /// even in debug scale (15I.1).
+    private func makeAllDue() {
+        let now = Date()
+        for card in cards where card.state == .active {
+            card.nextReviewAt = now
+        }
+        finish("\(cards.count) kartu dibuat jatuh tempo sekarang.")
     }
 
     private func resetToFirstBox() {

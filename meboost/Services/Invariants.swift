@@ -41,6 +41,12 @@ enum Invariants {
         }
     }
 
+    /// 15D.7, the one invariant that only makes sense right after a scheduled
+    /// answer: a card must never come back already due.
+    static func assertReviewed(_ card: Card, at date: Date) {
+        check(card.nextReviewAt.map { $0 >= date } ?? false, "reviewed card is already due", card)
+    }
+
     /// Logs the card ID only — never the question or answer text.
     private static func check(_ condition: Bool, _ message: String, _ card: Card) {
         guard !condition else { return }

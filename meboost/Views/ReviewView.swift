@@ -1,0 +1,214 @@
+//
+//  ReviewView.swift
+//  meboost
+//
+
+import SwiftUI
+import SwiftData
+
+/// A full review session inside the app (4.3). The card list is a snapshot
+/// taken when the session opens, so cards do not disappear from under the
+/// user as their due dates move.
+struct ReviewView: View {
+    let cards: [Card]
+
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var index = 0
+    @State private var revealed = false
+    @State private var chosen: String?
+    @State private var remembered = 0
+    @State private var forgot = 0
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if index < cards.count {
+                    question(cards[index])
+                } else {
+                    finished
+                }
+            }
+            .navigationTitle(index < cards.count ? "Kartu \(index + 1) dari \(cards.count)" : "Selesai")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    // Stopping early costs nothing: no streak, no penalty (16).
+                    Button("Tutup") { dismiss() }
+                }
+            }
+        }
+    }
+
+    // MARK: - Question
+
+    private func question(_ card: Card) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                Text(card.question)
+                    .font(.title3.weight(.semibold))
+
+                switch card.format {
+                case .flashcard:
+                    flashcard(card)
+                case .multipleChoice:
+                    multipleChoice(card)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+        }
+    }
+
+    @ViewBuilder
+    private func flashcard(_ card: Card) -> some View {
+        if revealed {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(card.answer)
+                    .font(.body)
+                if !card.explanation.isEmpty {
+                    Text(card.explanation)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Text("Tadi kamu ingat jawabannya?")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+
+            HStack(spacing: 12) {
+                Button {
+                    answer(card, .forgot)
+                    advance()
+                } label: {
+                    Label("Lupa", systemImage: "arrow.counterclockwise")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+
+                Button {
+                    answer(card, .remembered)
+                    advance()
+                } label: {
+                    Label("Ingat", systemImage: "checkmark")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            .controlSize(.large)
+        } else {
+            Button("Lihat jawaban") { revealed = true }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    @ViewBuilder
+    private func multipleChoice(_ card: Card) -> some View {
+        VStack(spacing: 10) {
+            ForEach(card.options, id: \.self) { option in
+                Button {
+                    choose(option, on: card)
+                } label: {
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: marker(for: option, on: card))
+                        Text(option)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(.vertical, 4)
+                }
+                .buttonStyle(.bordered)
+                .disabled(chosen != nil)
+            }
+        }
+
+        if let chosen {
+            let correct = chosen == card.answer
+            VStack(alignment: .leading, spacing: 12) {
+                // Icon and words, never colour alone (15J.3).
+                Label(
+                    correct ? "Benar" : "Belum tepat",
+                    systemImage: correct ? "checkmark.circle.fill" : "xmark.circle.fill"
+                )
+                .font(.headline)
+
+                if !correct {
+                    Text("Jawabannya: \(card.answer)")
+                }
+                if !card.explanation.isEmpty {
+                    Text(card.explanation)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+                Text("Kartu ini sekarang di kotak \(card.leitnerBox).")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Button("Lanjut", action: advance)
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .frame(maxWidth: .infinity)
+            }
+            .padding(.top, 8)
+        }
+    }
+
+    /// Marks the correct option and the one the user picked, so the feedback
+    /// reads without relying on colour.
+    private func marker(for option: String, on card: Card) -> String {
+        guard let chosen else { return "circle" }
+        if option == card.answer { return "checkmark.circle.fill" }
+        return option == chosen ? "xmark.circle.fill" : "circle"
+    }
+
+    // MARK: - Finished
+
+    private var finished: some View {
+        ContentUnavailableView {
+            Label("Sesi selesai", systemImage: "checkmark.circle")
+        } description: {
+            Text(summary)
+        } actions: {
+            Button("Tutup") { dismiss() }
+                .buttonStyle(.borderedProminent)
+        }
+    }
+
+    private var summary: String {
+        guard remembered + forgot > 0 else { return "Tidak ada kartu yang dijawab." }
+        guard forgot > 0 else { return "\(remembered) kartu diingat. Semuanya naik satu kotak." }
+        return "\(remembered) diingat, \(forgot) lupa. Yang lupa kembali ke kotak 1 dan muncul lagi besok."
+    }
+
+    // MARK: - Answering
+
+    private func choose(_ option: String, on card: Card) {
+        chosen = option
+        answer(card, option == card.answer ? .remembered : .forgot)
+    }
+
+    /// The counters move first so the screen updates before storage is
+    /// touched (15E.3).
+    private func answer(_ card: Card, _ result: ReviewResult) {
+        switch result {
+        case .remembered: remembered += 1
+        case .forgot: forgot += 1
+        }
+        ReviewService.recordAnswer(
+            cardID: card.id,
+            result: result,
+            surface: .inApp,
+            isScheduled: true,
+            context: context
+        )
+    }
+
+    private func advance() {
+        revealed = false
+        chosen = nil
+        index += 1
+    }
+}

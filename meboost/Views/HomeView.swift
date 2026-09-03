@@ -15,6 +15,7 @@ struct HomeView: View {
     @Query private var cards: [Card]
     @State private var search = ""
     @State private var pendingDelete: Note?
+    @State private var isReviewing = false
 
     var body: some View {
         NavigationStack {
@@ -41,6 +42,9 @@ struct HomeView: View {
             // An alert, not a confirmation dialog: iOS anchors the dialog to
             // whatever is at the bottom of the screen, which lands it half
             // behind the search field.
+            .sheet(isPresented: $isReviewing) {
+                ReviewView(cards: dueCards)
+            }
             .alert(
                 "Hapus catatan ini?",
                 isPresented: deleteConfirmation,
@@ -58,8 +62,13 @@ struct HomeView: View {
         List {
             if dueCount > 0 {
                 Section {
-                    Label(dueText, systemImage: "tray.full")
-                        .font(.headline)
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label(dueText, systemImage: "tray.full")
+                            .font(.headline)
+                        Button("Mulai") { isReviewing = true }
+                            .buttonStyle(.borderedProminent)
+                    }
+                    .padding(.vertical, 4)
                 }
             }
 
@@ -94,8 +103,11 @@ struct HomeView: View {
 
     // MARK: - Due
 
+    /// Most overdue first. The agent takes over the ordering at stage 15.
     private var dueCards: [Card] {
-        cards.filter { $0.state == .active && LeitnerScheduler.isDue($0.nextReviewAt) }
+        cards
+            .filter { $0.state == .active && LeitnerScheduler.isDue($0.nextReviewAt) }
+            .sorted { ($0.nextReviewAt ?? .distantPast) < ($1.nextReviewAt ?? .distantPast) }
     }
 
     private var dueCount: Int { dueCards.count }
@@ -135,7 +147,13 @@ struct HomeView: View {
                 description: Text("Blok teks di app lain, lalu bagikan ke me.boost.")
             )
         } else if filteredNotes.isEmpty {
-            ContentUnavailableView.search(text: search)
+            // Not ContentUnavailableView.search: its wording follows the device
+            // language, and the rest of this app is Indonesian.
+            ContentUnavailableView(
+                "Tidak ada hasil",
+                systemImage: "magnifyingglass",
+                description: Text("Tidak ada catatan yang cocok dengan \"\(search)\".")
+            )
         }
     }
 

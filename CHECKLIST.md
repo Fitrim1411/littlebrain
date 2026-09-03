@@ -139,13 +139,13 @@ Prompt: *"Kerjakan tahap 5: HomeView, NoteDetailView, dan pembuatan kartu manual
 
 Prompt: *"Kerjakan tahap 6: ReviewView, LeitnerBoxView, dan recordAnswer sesuai bagian 6."*
 
-- [ ] `ReviewView.swift` — tampilkan kartu, terima jawaban
-- [ ] Flashcard: lihat jawaban → tombol Ingat/Lupa
-- [ ] Multiple choice: 4 tombol → feedback + penjelasan
-- [ ] `recordAnswer(cardID:result:surface:isScheduled:)` — SATU fungsi untuk semua
-- [ ] Kartu naik/turun box sesuai aturan
-- [ ] `LeitnerBoxView.swift` — visualisasi 5 kotak
-- [ ] Feedback pakai ikon + teks, bukan warna saja
+- [x] `ReviewView.swift` — tampilkan kartu, terima jawaban
+- [x] Flashcard: lihat jawaban → tombol Ingat/Lupa
+- [x] Multiple choice: 4 tombol → feedback + penjelasan
+- [x] `recordAnswer(cardID:result:surface:isScheduled:)` — SATU fungsi untuk semua
+- [x] Kartu naik/turun box sesuai aturan
+- [x] `LeitnerBoxView.swift` — visualisasi 5 kotak
+- [x] Feedback pakai ikon + teks, bukan warna saja
 
 ### Uji dengan debug mode
 - [ ] TimeScale = debug

@@ -20,11 +20,23 @@ struct meboostApp: App {
         WindowGroup {
             switch container {
             case .success(let container):
-                HomeView()
+                RootView()
                     .modelContainer(container)
             case .failure(let error):
                 StorageErrorView(error: error)
             }
+        }
+    }
+}
+
+/// Notes and the Leitner boxes are the two top-level screens (3D).
+private struct RootView: View {
+    var body: some View {
+        TabView {
+            HomeView()
+                .tabItem { Label("Catatan", systemImage: "note.text") }
+            LeitnerBoxView()
+                .tabItem { Label("Leitner", systemImage: "square.stack.3d.up") }
         }
     }
 }

@@ -57,6 +57,12 @@ extension Note {
         return String(title.prefix(80))
     }
 
+    /// Groups review history so forgetting patterns show up across cards (13).
+    /// The sample marker is a label, not a topic.
+    var topic: String {
+        tags.first { $0 != SampleNotes.tag } ?? ""
+    }
+
     /// Seeded on first launch so the app is not empty on day one (15E.2).
     var isSample: Bool { tags.contains(SampleNotes.tag) }
 }

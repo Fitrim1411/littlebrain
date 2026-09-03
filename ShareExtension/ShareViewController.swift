@@ -12,6 +12,7 @@ import OSLog
 final class ShareViewController: UIViewController {
     private let messageLabel = UILabel()
     private let closeButton = UIButton(type: .system)
+    private let card = UIVisualEffectView(effect: UIBlurEffect(style: .systemThickMaterial))
 
     private var didAppear = false
 
@@ -40,7 +41,8 @@ final class ShareViewController: UIViewController {
         // Count the confirmation from when the sheet is actually on screen,
         // otherwise it is spent on the presentation animation.
         await waitUntilVisible()
-        try? await Task.sleep(for: .milliseconds(900))
+        try? await Task.sleep(for: .milliseconds(550))
+        await dismissCard()
         extensionContext?.completeRequest(returningItems: nil)
     }
 
@@ -87,13 +89,21 @@ final class ShareViewController: UIViewController {
         closeButton.isHidden = !showClose
     }
 
+    private func dismissCard() async {
+        await UIView.animate(withDuration: 0.2) { [card] in
+            card.alpha = 0
+        }
+    }
+
+    /// A share extension is always presented as a sheet, so the closest thing
+    /// to a HUD is a clear background with a small card in the middle.
     private func setUpLayout() {
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .clear
 
         messageLabel.text = "Menyimpan…"
         messageLabel.numberOfLines = 0
         messageLabel.textAlignment = .center
-        messageLabel.font = .preferredFont(forTextStyle: .body)
+        messageLabel.font = .preferredFont(forTextStyle: .callout)
         messageLabel.adjustsFontForContentSizeCategory = true
 
         closeButton.setTitle("Tutup", for: .normal)
@@ -107,14 +117,24 @@ final class ShareViewController: UIViewController {
 
         let stack = UIStackView(arrangedSubviews: [messageLabel, closeButton])
         stack.axis = .vertical
-        stack.spacing = 16
+        stack.spacing = 12
         stack.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(stack)
+
+        card.translatesAutoresizingMaskIntoConstraints = false
+        card.layer.cornerRadius = 20
+        card.layer.cornerCurve = .continuous
+        card.clipsToBounds = true
+        card.contentView.addSubview(stack)
+        view.addSubview(card)
 
         NSLayoutConstraint.activate([
-            stack.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 32),
-            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -32),
+            card.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            card.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            card.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, multiplier: 0.7),
+            stack.topAnchor.constraint(equalTo: card.contentView.topAnchor, constant: 20),
+            stack.bottomAnchor.constraint(equalTo: card.contentView.bottomAnchor, constant: -20),
+            stack.leadingAnchor.constraint(equalTo: card.contentView.leadingAnchor, constant: 24),
+            stack.trailingAnchor.constraint(equalTo: card.contentView.trailingAnchor, constant: -24),
             closeButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
         ])
     }

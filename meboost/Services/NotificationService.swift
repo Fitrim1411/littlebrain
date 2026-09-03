@@ -106,6 +106,33 @@ enum NotificationService {
     }
 
 #if DEBUG
+    /// A notification with no category at all, so no content extension can be
+    /// involved. If this one renders and the card one does not, the extension
+    /// is the difference; if both are blank, the fault is elsewhere.
+    static func sendPlainTestReminder() async -> String {
+        guard await authorizationStatus() == .authorized else {
+            return "Izin notifikasi belum diberikan."
+        }
+        let content = UNMutableNotificationContent()
+        content.title = "Uji polos"
+        content.body = "Kalau teks ini terbaca, notifikasi biasa tidak bermasalah."
+        content.sound = .default
+
+        let request = UNNotificationRequest(
+            identifier: "plain-test",
+            content: content,
+            trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)
+        )
+        do {
+            try await UNUserNotificationCenter.current().add(request)
+            return "Notifikasi polos dikirim. Muncul dalam 5 detik."
+        } catch {
+            return "Gagal mengirim notifikasi polos."
+        }
+    }
+#endif
+
+#if DEBUG
     /// Delivery hours are hours away, and a reminder nobody can trigger is a
     /// reminder nobody can test (15I.1).
     static func sendTestReminder(cards: [Card] = []) async -> String {

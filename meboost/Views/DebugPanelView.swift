@@ -69,10 +69,17 @@ struct DebugPanelView: View {
                 Button("Muat catatan contoh", action: loadSamples)
             }
 
-            Section("Notifikasi") {
+            Section {
                 Button("Kirim notifikasi uji") {
                     Task { finish(await NotificationService.sendTestReminder(cards: dueCards)) }
                 }
+                Button("Kirim notifikasi polos") {
+                    Task { finish(await NotificationService.sendPlainTestReminder()) }
+                }
+            } header: {
+                Text("Notifikasi")
+            } footer: {
+                Text("Yang polos tidak memakai kategori kartu sama sekali, jadi tidak melibatkan extension. Dipakai untuk memisahkan mana yang bermasalah.")
             }
 
             if let lastAction {

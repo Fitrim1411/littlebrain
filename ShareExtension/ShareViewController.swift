@@ -28,14 +28,25 @@ final class ShareViewController: UIViewController {
     }
 
     private func handleShare() async {
-        guard let text = await sharedText(), !text.isEmpty else {
-            // No dead ends: say what happened and offer a way out.
-            show("Tidak ada teks yang bisa disimpan.\nBlok teksnya dulu, lalu bagikan lagi.", showClose: true)
+        let capture: PendingCapture
+        do {
+            guard let found = try await extractCapture() else {
+                // No dead ends: say what happened and offer a way out.
+                show("Tidak ada teks yang bisa disimpan.\nBlok teksnya dulu, lalu bagikan lagi.", showClose: true)
+                return
+            }
+            capture = found
+        } catch is OCRService.Failure {
+            show("Tidak ada teks yang terbaca di gambar itu.\nCoba screenshot yang tulisannya lebih besar.", showClose: true)
+            return
+        } catch {
+            AppLog.capture.error("Share extension failed: \(error.localizedDescription)")
+            show("Gagal membaca yang kamu bagikan.\nCoba lagi, ya.", showClose: true)
             return
         }
 
-        CaptureQueue.enqueue(PendingCapture(rawText: text, sourceType: .text))
-        AppLog.capture.notice("Share extension captured text, length \(text.count)")
+        CaptureQueue.enqueue(capture)
+        let text = capture.rawText
         show("Tersimpan di me.boost", showClose: false)
 
         // Count the confirmation from when the sheet is actually on screen,
@@ -52,19 +63,52 @@ final class ShareViewController: UIViewController {
         }
     }
 
-    private func sharedText() async -> String? {
+    /// Text wins over images: if both are offered, the selection the user
+    /// made is always cleaner than OCR.
+    private func extractCapture() async throws -> PendingCapture? {
         let items = extensionContext?.inputItems.compactMap { $0 as? NSExtensionItem } ?? []
+        var imageProviders: [NSItemProvider] = []
+
         for item in items {
             for provider in item.attachments ?? [] {
-                if let text = await loadText(from: provider) {
-                    return text.trimmingCharacters(in: .whitespacesAndNewlines)
+                if let text = await loadText(from: provider), !text.isEmpty {
+                    return PendingCapture(rawText: clean(text), sourceType: .text)
+                }
+                if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
+                    imageProviders.append(provider)
                 }
             }
             if let text = item.attributedContentText?.string, !text.isEmpty {
-                return text.trimmingCharacters(in: .whitespacesAndNewlines)
+                return PendingCapture(rawText: clean(text), sourceType: .text)
             }
         }
+
+        for provider in imageProviders {
+            guard let data = await loadImageData(from: provider) else { continue }
+            // Only the recognised text is kept; the image is never stored.
+            let text = try await OCRService.text(from: data)
+            return PendingCapture(rawText: clean(text), sourceType: .screenshot)
+        }
         return nil
+    }
+
+    private func clean(_ text: String) -> String {
+        text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private func loadImageData(from provider: NSItemProvider) async -> Data? {
+        do {
+            let item = try await provider.loadItem(forTypeIdentifier: UTType.image.identifier)
+            switch item {
+            case let data as Data: return data
+            case let url as URL: return try? Data(contentsOf: url)
+            case let image as UIImage: return image.pngData()
+            default: return nil
+            }
+        } catch {
+            AppLog.capture.error("Share extension image load failed: \(error.localizedDescription)")
+            return nil
+        }
     }
 
     private func loadText(from provider: NSItemProvider) async -> String? {
@@ -100,7 +144,7 @@ final class ShareViewController: UIViewController {
     private func setUpLayout() {
         view.backgroundColor = .clear
 
-        messageLabel.text = "Menyimpan…"
+        messageLabel.text = "Membaca…"
         messageLabel.numberOfLines = 0
         messageLabel.textAlignment = .center
         messageLabel.font = .preferredFont(forTextStyle: .callout)

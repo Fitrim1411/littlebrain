@@ -102,11 +102,11 @@ Prompt: *"Kerjakan tahap 3: Share Extension yang menerima teks terpilih, tulis k
 
 Prompt: *"Kerjakan tahap 4: OCRService pakai Vision, terima gambar dari Share Extension."*
 
-- [ ] `OCRService.swift` — `VNRecognizeTextRequest`
-- [ ] `recognitionLevel = .accurate`
-- [ ] `recognitionLanguages = ["id-ID", "en-US"]`
-- [ ] Share Extension juga menerima gambar
-- [ ] **Gambar tidak disimpan**, hanya teksnya
+- [x] `OCRService.swift` — `VNRecognizeTextRequest`
+- [x] `recognitionLevel = .accurate`
+- [x] `recognitionLanguages = ["id-ID", "en-US"]`
+- [x] Share Extension juga menerima gambar
+- [x] **Gambar tidak disimpan**, hanya teksnya
 
 ### Uji
 - [ ] Screenshot Google AI Mode

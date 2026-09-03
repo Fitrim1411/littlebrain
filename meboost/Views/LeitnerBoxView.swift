@@ -13,24 +13,31 @@ struct LeitnerBoxView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    ForEach(LeitnerScheduler.firstBox...LeitnerScheduler.lastBox, id: \.self) { box in
-                        row(for: box)
-                    }
-                } footer: {
-                    Text("Kartu naik satu kotak setiap kamu mengingatnya, dan kembali ke kotak 1 kalau lupa. Kartu tidak pernah dibuang.")
-                }
-            }
-            .navigationTitle("Leitner")
-            .overlay {
+            // Replaces the boxes rather than covering them; as an overlay it
+            // printed on top of the five rows.
+            Group {
                 if active.isEmpty {
                     ContentUnavailableView(
                         "Belum ada kartu",
                         systemImage: "square.stack.3d.up",
                         description: Text("Buat kartu dari salah satu catatanmu dulu.")
                     )
+                } else {
+                    boxes
                 }
+            }
+            .navigationTitle("Leitner")
+        }
+    }
+
+    private var boxes: some View {
+        List {
+            Section {
+                ForEach(LeitnerScheduler.firstBox...LeitnerScheduler.lastBox, id: \.self) { box in
+                    row(for: box)
+                }
+            } footer: {
+                Text("Kartu naik satu kotak setiap kamu mengingatnya, dan kembali ke kotak 1 kalau lupa. Kartu tidak pernah dibuang.")
             }
         }
     }

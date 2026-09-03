@@ -117,6 +117,9 @@ struct DebugPanelView: View {
     }
 
     private func finish(_ message: String) {
+        // Explicit, so a debug action lands immediately instead of waiting on
+        // autosave — otherwise "kenapa tidak berubah" is the first suspect.
+        try? context.save()
         Invariants.assertInvariants(context: context)
         AppLog.scheduler.notice("Debug action: \(message, privacy: .public)")
         lastAction = message

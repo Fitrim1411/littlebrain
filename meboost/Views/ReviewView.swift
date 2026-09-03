@@ -6,14 +6,20 @@
 import SwiftUI
 import SwiftData
 
-/// A full review session inside the app (4.3). The card list is a snapshot
-/// taken when the session opens, so cards do not disappear from under the
-/// user as their due dates move.
+/// A full review session inside the app (4.3).
 struct ReviewView: View {
-    let cards: [Card]
+    /// Held in @State, not a plain `let`: the parent recomputes its due list
+    /// on every answer, and a plain property would hand this view a shorter
+    /// array mid-session — cards would be skipped and the session would end
+    /// early. @State keeps the list the session started with.
+    @State private var cards: [Card]
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+
+    init(cards: [Card]) {
+        _cards = State(initialValue: cards)
+    }
 
     @State private var index = 0
     @State private var revealed = false

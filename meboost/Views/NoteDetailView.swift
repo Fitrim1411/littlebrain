@@ -25,7 +25,7 @@ struct NoteDetailView: View {
             }
 
             Section("Kartu") {
-                ForEach(note.cards) { card in
+                ForEach(sortedCards) { card in
                     Button {
                         editor = CardEdit(card: card)
                     } label: {
@@ -69,6 +69,12 @@ struct NoteDetailView: View {
         .sheet(item: $editor) { edit in
             CardEditorView(note: note, card: edit.card)
         }
+    }
+
+    /// SwiftData does not promise an order for a to-many relationship, so
+    /// without this the cards reshuffle between launches.
+    private var sortedCards: [Card] {
+        note.cards.sorted { ($0.leitnerBox, $0.question) < ($1.leitnerBox, $1.question) }
     }
 
     private var sourceLabel: String {

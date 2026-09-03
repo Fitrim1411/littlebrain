@@ -109,9 +109,9 @@ Prompt: *"Kerjakan tahap 4: OCRService pakai Vision, terima gambar dari Share Ex
 - [x] **Gambar tidak disimpan**, hanya teksnya
 
 ### Uji
-- [ ] Screenshot Google AI Mode
-- [ ] Share ke app
-- [ ] Teks terbaca dengan benar
+- [x] Screenshot Google AI Mode
+- [x] Share ke app
+- [x] Teks terbaca dengan benar
 
 **Selesai kalau:** screenshot jadi teks di app.
 

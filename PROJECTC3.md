@@ -311,15 +311,15 @@ CRITICAL: Write all questions, answers, options, and explanations in
 the SAME language as the source text. If the source is Indonesian,
 write in Indonesian. Do not translate.
 
-Keep technical terms in their original form. Do not translate terms
-like "race condition", "actor", "async/await" into Indonesian.
+Keep established technical terms in their original form. Do not translate
+terms like "router", "RAM", "cache" into Indonesian.
 ```
 
 ### 3B.3 Istilah teknis dipertahankan
 
 ```
-Benar : "Apa yang dilakukan actor untuk mencegah race condition?"
-Salah : "Apa yang dilakukan pelaku untuk mencegah kondisi balapan?"
+Benar : "Apa yang terjadi pada isi RAM saat perangkat dimatikan?"
+Salah : "Apa yang terjadi pada isi ingatan-acak saat perangkat dimatikan?"
 ```
 
 Istilah teknis justru bagian yang perlu diingat. Menerjemahkannya
@@ -510,7 +510,7 @@ menekan action akan menutup notifikasi. Dengan mengembalikan `.doNotDismiss`,
 banner tetap terbuka dan isinya dapat diganti dengan kartu berikutnya.
 
 ```
-Banner: "Apa itu race condition?"
+Banner: "Apa itu bandwidth?"
    |
 User tap jawaban
    |
@@ -848,7 +848,7 @@ sama, atau ketiganya materi yang sudah dikuasai user.
 ```
 Planning   -> perlu tahu apa yang due
 Tool       -> getReviewDue()
-Observe    -> 12 kartu: 5 SwiftData, 3 Foundation Models,
+Observe    -> 12 kartu: 5 perangkat, 3 fotosintesis,
               2 spaced repetition, 2 Leitner
 
 Reflection -> "12 terlalu banyak, batas 3. Belum tahu mana yang
@@ -856,21 +856,21 @@ Reflection -> "12 terlalu banyak, batas 3. Belum tahu mana yang
 
 Planning   -> cek pola lupa
 Tool       -> getRecallHistory(days: 30)
-Observe    -> concurrency: salah 4 dari 5
-              SwiftData: benar 8 dari 9
+Observe    -> jaringan: salah 4 dari 5
+              perangkat: benar 8 dari 9
               Leitner: belum pernah direview
 
-Reflection -> "SwiftData mendominasi jumlah, tapi user sudah
-               menguasainya. Mengirim 3 kartu SwiftData berarti
+Reflection -> "Perangkat mendominasi jumlah, tapi user sudah
+               menguasainya. Mengirim 3 kartu perangkat berarti
                mengulang yang sudah dia tahu.
 
-               Yang perlu perhatian: concurrency. Tapi kartunya
+               Yang perlu perhatian: jaringan. Tapi kartunya
                tidak due hari ini.
 
                Keputusan:
-               1 concurrency - tarik maju meski belum due
-               1 Leitner     - belum pernah direview, perlu pijakan
-               1 SwiftData   - ambil box terendah, sisanya tunda
+               1 jaringan  - tarik maju meski belum due
+               1 Leitner   - belum pernah direview, perlu pijakan
+               1 perangkat - ambil box terendah, sisanya tunda
 
                Alasan komposisi: jangan tiga-tiganya sulit,
                user bisa frustrasi lalu berhenti."
@@ -883,7 +883,7 @@ lemah, kesulitan vs ketahanan user.
 
 ### 8B.2 Merespons jawaban salah
 
-**Situasi:** user salah menjawab kartu "apa itu actor di Swift".
+**Situasi:** user salah menjawab kartu "apa itu bandwidth".
 
 **Yang otomatis di kode:** kartu turun ke box 1, muncul besok. Ini rumus.
 
@@ -891,16 +891,16 @@ lemah, kesulitan vs ketahanan user.
 
 ```
 Planning   -> "sekali salah, atau pola?"
-Tool       -> getRecallHistory(topic: "concurrency")
-Observe    -> "apa itu async/await" - salah, 5 hari lalu
-              "kapan pakai Task"    - salah, 3 hari lalu
-              "apa itu actor"       - salah, hari ini
+Tool       -> getRecallHistory(topic: "jaringan")
+Observe    -> "beda 2,4 GHz dan 5 GHz"  - salah, 5 hari lalu
+              "kenapa sinyal melemah"   - salah, 3 hari lalu
+              "apa itu bandwidth"       - salah, hari ini
 
 Reflection -> "Tiga kali salah di topik sama, dari tiga catatan
                berbeda. Bukan kartunya yang sulit - pemahaman
-               konsep concurrency yang belum terbentuk.
+               konsep jaringan yang belum terbentuk.
 
-               Tindakan: turunkan SELURUH kartu concurrency ke
+               Tindakan: turunkan SELURUH kartu jaringan ke
                box 1, termasuk yang belum due dan yang sudah di
                box 3. Yang pernah dijawab benar pun diturunkan,
                karena kemungkinan itu kebetulan."
@@ -908,7 +908,8 @@ Reflection -> "Tiga kali salah di topik sama, dari tiga catatan
 
 **Kenapa butuh agent:** Leitner standar hanya menurunkan kartu yang barusan
 salah. Agent menyimpulkan masalahnya di konsep, bukan di kartu — dan itu butuh
-pemahaman bahwa "actor", "async/await", dan "Task" adalah satu keluarga konsep.
+pemahaman bahwa "bandwidth", "frekuensi", dan "jangkauan sinyal" adalah satu
+keluarga konsep.
 Tidak bisa dicocokkan lewat tag.
 
 ---
@@ -920,16 +921,15 @@ Tidak bisa dicocokkan lewat tag.
 **Reasoning agent:**
 
 ```
-Reflection -> "Pertanyaan 'Apa itu actor di Swift?' sudah gagal
+Reflection -> "Pertanyaan 'Apa itu bandwidth?' sudah gagal
                tiga kali. Mengulanginya lagi tidak menolong.
                Mungkin bukan konsepnya yang sulit, tapi cara
                bertanyanya terlalu abstrak.
 
                Susun ulang dengan konteks situasi konkret."
 
-Kartu baru -> "Kalau dua thread mengakses variabel yang sama
-               secara bersamaan, apa yang dilakukan actor untuk
-               mencegah masalah?"
+Kartu baru -> "Kalau dua HP mengunduh film bersamaan lewat satu
+               WiFi, kenapa keduanya jadi lebih lambat?"
 ```
 
 **Aturan pembatas:**
@@ -946,13 +946,14 @@ Kartu baru -> "Kalau dua thread mengakses variabel yang sama
 **Reasoning agent:**
 
 ```
-Reflection -> "User lemah di concurrency. Tapi dia pernah simpan
-               catatan 'race condition' bulan lalu dan menjawabnya
-               benar konsisten. Gunakan yang sudah dikuasai sebagai
-               pijakan menuju yang belum."
+Reflection -> "User lemah di jaringan. Tapi dia pernah simpan
+               catatan 'RAM dan penyimpanan' bulan lalu dan
+               menjawabnya benar konsisten. Gunakan yang sudah
+               dikuasai sebagai pijakan menuju yang belum."
 
-Kartu baru -> "Race condition terjadi saat dua proses berebut data
-               yang sama. Bagaimana actor mencegah hal itu?"
+Kartu baru -> "Penyimpanan penuh membuat HP tidak bisa menyimpan
+               file baru. Kalau video terus buffering padahal
+               penyimpanan masih lega, apa yang sebenarnya kurang?"
 ```
 
 Kartu ini **tidak ada di catatan mana pun**. Agent menyusunnya dari hubungan
@@ -1074,7 +1075,7 @@ di multiple choice topik yang sama.
 **Reasoning agent:**
 
 ```
-Observe    -> Topik "SwiftData":
+Observe    -> Topik "perangkat":
               flashcard       - benar 6 dari 6
               multiple choice - salah 4 dari 5
 
@@ -1555,11 +1556,11 @@ didemonstrasikan:
 6 catatan, 24 kartu, ~60 ReviewLog
 
 Pola yang sengaja dibangun:
-- Topik "concurrency"  -> sering salah (untuk skenario 8B.2)
-- Topik "SwiftData"    -> hampir selalu benar (untuk 8B.1)
-- Topik "Leitner"      -> belum pernah direview
-- Satu kartu           -> salah 3x berturut (untuk 8B.3)
-- Topik "race condition" -> dikuasai, sebagai pijakan (untuk 8B.4)
+- Topik "jaringan"   -> sering salah (untuk skenario 8B.2)
+- Topik "perangkat"  -> hampir selalu benar (untuk 8B.1)
+- Topik "Leitner"    -> belum pernah direview
+- Satu kartu         -> salah 3x berturut (untuk 8B.3)
+- Topik "RAM"        -> dikuasai, sebagai pijakan (untuk 8B.4)
 - Satu topik           -> flashcard benar, MC salah (untuk 8B.9)
 - Satu topik           -> tidak disentuh 40 hari (untuk 8B.10)
 ```

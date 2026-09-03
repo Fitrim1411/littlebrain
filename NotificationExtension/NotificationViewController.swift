@@ -26,6 +26,12 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
     override func viewDidLoad() {
         super.viewDidLoad()
 
+        // Explicit colours: the banner supplies its own material behind this
+        // view, and an unstyled label there is easy to lose.
+        view.backgroundColor = .clear
+        questionLabel.textColor = .label
+        feedbackLabel.textColor = .secondaryLabel
+
         progressLabel.font = .preferredFont(forTextStyle: .caption1)
         progressLabel.textColor = .secondaryLabel
 
@@ -53,6 +59,10 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
             stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 16),
             stack.bottomAnchor.constraint(lessThanOrEqualTo: view.bottomAnchor, constant: -16)
         ])
+
+        // didReceive is what fills this in, but rendering something first
+        // means the banner is never blank while waiting for it.
+        showCurrentCard()
     }
 
     func didReceive(_ notification: UNNotification) {
@@ -70,7 +80,7 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
         guard let card = cards[safe: index] else {
             progressLabel.text = nil
             questionLabel.text = cards.isEmpty
-                ? "Tidak ada kartu di notifikasi ini."
+                ? "Tidak ada kartu di notifikasi ini. Buka me.boost untuk review."
                 : "Selesai. Jawabanmu tersimpan."
             resize()
             return

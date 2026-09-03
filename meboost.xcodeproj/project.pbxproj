@@ -154,6 +154,7 @@
 			isa = PBXGroup;
 			children = (
 				44F46D033048DEF4008EDC41 /* meboostTests */,
+				44F46E033048DEF4008EDC41 /* NotificationExtension */,
 			);
 			name = "Recovered References";
 			sourceTree = "<group>";
@@ -268,8 +269,8 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				44F46E033048DEF4008EDC41 /* NotificationExtension */,
 				44F46C043048DEF4008EDC41 /* Shared */,
+				44F46E033048DEF4008EDC41 /* NotificationExtension */,
 			);
 			name = NotificationExtension;
 			packageProductDependencies = (
@@ -294,12 +295,12 @@
 					44F46C023048DEF4008EDC41 = {
 						CreatedOnToolsVersion = 26.4;
 					};
-					44F46E023048DEF4008EDC41 = {
-						CreatedOnToolsVersion = 26.4;
-					};
 					44F46D023048DEF4008EDC41 = {
 						CreatedOnToolsVersion = 26.4;
 						TestTargetID = 44F46B7F3048DEF4008EDC41;
+					};
+					44F46E023048DEF4008EDC41 = {
+						CreatedOnToolsVersion = 26.4;
 					};
 				};
 			};

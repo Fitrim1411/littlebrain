@@ -52,6 +52,10 @@ struct DebugPanelView: View {
                     .foregroundStyle(.red)
             }
 
+            Section("Catatan") {
+                Button("Muat catatan contoh", action: loadSamples)
+            }
+
             if let lastAction {
                 Section {
                     Text(lastAction)
@@ -94,6 +98,11 @@ struct DebugPanelView: View {
             }
         }
         finish("\(cards.count) kartu kembali ke box 1.")
+    }
+
+    private func loadSamples() {
+        let count = SampleNotes.insertForDebug(context: context)
+        finish("\(count) catatan contoh dimuat.")
     }
 
     private func finish(_ message: String) {

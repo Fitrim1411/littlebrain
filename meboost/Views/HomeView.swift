@@ -1,0 +1,214 @@
+//
+//  HomeView.swift
+//  meboost
+//
+
+import SwiftUI
+import SwiftData
+import OSLog
+
+/// Main screen (3D): what is due on top, notes below, search over everything.
+struct HomeView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
+    @Query(sort: \Note.createdAt, order: .reverse) private var notes: [Note]
+    @Query private var cards: [Card]
+    @State private var search = ""
+    @State private var pendingDelete: Note?
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if dueCount > 0 {
+                    Section {
+                        Label(dueText, systemImage: "tray.full")
+                            .font(.headline)
+                    }
+                }
+
+                Section("Catatan") {
+                    ForEach(filteredNotes) { note in
+                        NavigationLink {
+                            NoteDetailView(note: note)
+                        } label: {
+                            NoteRow(note: note)
+                        }
+                        .swipeActions {
+                            Button(role: .destructive) {
+                                pendingDelete = note
+                            } label: {
+                                Label("Hapus", systemImage: "trash")
+                            }
+                        }
+                    }
+                }
+
+                if notes.contains(where: \.isSample) {
+                    Section {
+                        Button(role: .destructive, action: removeSamples) {
+                            Text("Hapus catatan contoh")
+                        }
+                    } footer: {
+                        Text("Catatan bertanda Contoh disiapkan otomatis supaya kamu bisa langsung mencoba.")
+                    }
+                }
+            }
+            .navigationTitle("me.boost")
+            .searchable(text: $search, prompt: "Cari catatan")
+            .overlay { emptyState }
+            .toolbar { DebugLink() }
+            .task {
+                CaptureImporter.drain(context: context)
+                SampleNotes.insertIfNeeded(context: context)
+            }
+            .onChange(of: scenePhase) { _, phase in
+                // Text shared while the app was backgrounded lands here.
+                if phase == .active { CaptureImporter.drain(context: context) }
+            }
+            .confirmationDialog(
+                "Hapus catatan ini?",
+                isPresented: deleteConfirmation,
+                presenting: pendingDelete
+            ) { note in
+                Button("Hapus catatan", role: .destructive) { delete(note) }
+            } message: { note in
+                Text(deleteWarning(for: note))
+            }
+        }
+    }
+
+    // MARK: - Due
+
+    private var dueCards: [Card] {
+        cards.filter { $0.state == .active && LeitnerScheduler.isDue($0.nextReviewAt) }
+    }
+
+    private var dueCount: Int { dueCards.count }
+
+    /// A big number makes people give up before starting, so past 20 the
+    /// count is hidden (15E.4).
+    private var dueText: String {
+        dueCount > 20 ? "Beberapa kartu siap direview" : "\(dueCount) kartu siap direview"
+    }
+
+    // MARK: - Search
+
+    /// Filtered in memory: SwiftData predicates cannot reach into the tags
+    /// array, and the note count here is in the thousands at most (3C).
+    private var filteredNotes: [Note] {
+        let query = search.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else { return notes }
+        return notes.filter { note in
+            note.displayTitle.localizedStandardContains(query)
+                || note.summary.localizedStandardContains(query)
+                || note.rawText.localizedStandardContains(query)
+                || note.tags.contains { $0.localizedStandardContains(query) }
+        }
+    }
+
+    @ViewBuilder
+    private var emptyState: some View {
+        if notes.isEmpty {
+            ContentUnavailableView(
+                "Belum ada catatan",
+                systemImage: "tray",
+                description: Text("Blok teks di app lain, lalu bagikan ke me.boost.")
+            )
+        } else if filteredNotes.isEmpty {
+            ContentUnavailableView.search(text: search)
+        }
+    }
+
+    // MARK: - Delete
+
+    private var deleteConfirmation: Binding<Bool> {
+        Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })
+    }
+
+    private func deleteWarning(for note: Note) -> String {
+        let count = note.cards.count
+        guard count > 0 else { return "Catatan ini belum punya kartu." }
+        return "\(count) kartunya ikut terhapus. Riwayat review tetap disimpan."
+    }
+
+    /// Cards cascade, review logs do not — they lose their card and stay as
+    /// history for the agent (15D.6).
+    private func delete(_ note: Note) {
+        context.delete(note)
+        save()
+    }
+
+    private func removeSamples() {
+        for note in notes where note.isSample {
+            context.delete(note)
+        }
+        save()
+    }
+
+    private func save() {
+        do {
+            try context.save()
+        } catch {
+            AppLog.queue.error("Delete failed: \(error.localizedDescription)")
+        }
+        #if DEBUG
+        Invariants.assertInvariants(context: context)
+        #endif
+    }
+}
+
+private struct NoteRow: View {
+    let note: Note
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text(note.displayTitle)
+                    .lineLimit(1)
+                if note.isSample {
+                    Text("Contoh")
+                        .font(.caption2)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(.quaternary, in: Capsule())
+                }
+            }
+            Text(subtitle)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var subtitle: String {
+        // Pinned to Indonesian: the rest of the UI is hardcoded Indonesian,
+        // so the device locale must not turn this into "2 days ago".
+        let age = note.createdAt.formatted(
+            .relative(presentation: .named).locale(Locale(identifier: "id_ID"))
+        )
+        guard !note.cards.isEmpty else { return "Belum ada kartu · \(age)" }
+        let boxes = note.cards.map(\.leitnerBox)
+        guard let low = boxes.min(), let high = boxes.max() else { return age }
+        let box = low == high ? "box \(low)" : "box \(low)-\(high)"
+        return "\(note.cards.count) kartu · \(box) · \(age)"
+    }
+}
+
+/// Debug entry point. Compiles to nothing in release builds.
+private struct DebugLink: View {
+    var body: some View {
+        #if DEBUG
+        NavigationLink {
+            DebugPanelView()
+        } label: {
+            Label("Debug", systemImage: "hammer")
+        }
+        #else
+        EmptyView()
+        #endif
+    }
+}
+
+#Preview {
+    HomeView()
+        .modelContainer(for: [Note.self, Card.self, ReviewLog.self], inMemory: true)
+}

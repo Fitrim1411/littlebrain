@@ -42,6 +42,10 @@ enum LeitnerScheduler {
         }
     }
 
+    /// A new card is due immediately — the first review is what earns it a
+    /// box. Kept here so no view computes a review date on its own (15D.3).
+    static func firstReviewDate(from date: Date = Date()) -> Date { date }
+
     static func isDue(_ date: Date?, at now: Date = Date()) -> Bool {
         guard let date else { return false }
         return date <= now

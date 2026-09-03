@@ -7,7 +7,9 @@ import OSLog
 
 /// Technical logs (15H.1). Never log note content or card text — IDs, counts
 /// and lengths only.
-enum AppLog {
+/// `nonisolated` because logging happens off the main actor too: OCR, the
+/// share extension, and later the agent.
+nonisolated enum AppLog {
     private static let subsystem = "com.fitrimaharani.meboost"
 
     static let capture = Logger(subsystem: subsystem, category: "capture")

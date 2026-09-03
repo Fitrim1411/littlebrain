@@ -121,13 +121,13 @@ Prompt: *"Kerjakan tahap 4: OCRService pakai Vision, terima gambar dari Share Ex
 
 Prompt: *"Kerjakan tahap 5: HomeView, NoteDetailView, dan pembuatan kartu manual sesuai bagian 3D."*
 
-- [ ] `HomeView.swift` — daftar catatan, jumlah kartu due di atas
-- [ ] `NoteDetailView.swift` — teks asli, ringkasan, daftar kartu
-- [ ] Buat kartu manual (flashcard dan multiple choice)
-- [ ] Edit dan hapus kartu
-- [ ] Hapus catatan (kartu ikut, ReviewLog tidak — lihat 15D.6)
-- [ ] Pencarian catatan
-- [ ] `SampleNotes.swift` — 3-4 contoh untuk hari pertama
+- [x] `HomeView.swift` — daftar catatan, jumlah kartu due di atas
+- [x] `NoteDetailView.swift` — teks asli, ringkasan, daftar kartu
+- [x] Buat kartu manual (flashcard dan multiple choice)
+- [x] Edit dan hapus kartu
+- [x] Hapus catatan (kartu ikut, ReviewLog tidak — lihat 15D.6)
+- [x] Pencarian catatan
+- [x] `SampleNotes.swift` — 3-4 contoh untuk hari pertama
 
 **Selesai kalau:** app berguna sebagai penyimpan catatan + flashcard manual, TANPA AI sama sekali.
 

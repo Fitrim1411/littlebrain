@@ -40,3 +40,20 @@ final class Note {
         self.cards = cards
     }
 }
+
+extension Note {
+    /// The agent writes summaries at stage 11. Until then the first line of
+    /// the captured text stands in as the title.
+    var displayTitle: String {
+        let source = summary.isEmpty ? rawText : summary
+        let firstLine = source
+            .split(separator: "\n", omittingEmptySubsequences: true)
+            .first
+            .map(String.init)?
+            .trimmingCharacters(in: .whitespaces) ?? ""
+        return firstLine.isEmpty ? "Tanpa judul" : String(firstLine.prefix(80))
+    }
+
+    /// Seeded on first launch so the app is not empty on day one (15E.2).
+    var isSample: Bool { tags.contains(SampleNotes.tag) }
+}

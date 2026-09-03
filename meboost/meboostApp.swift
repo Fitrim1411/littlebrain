@@ -20,7 +20,7 @@ struct meboostApp: App {
         WindowGroup {
             switch container {
             case .success(let container):
-                ContentView()
+                HomeView()
                     .modelContainer(container)
             case .failure(let error):
                 StorageErrorView(error: error)

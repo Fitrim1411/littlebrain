@@ -1,0 +1,124 @@
+//
+//  NoteDetailView.swift
+//  meboost
+//
+
+import SwiftUI
+import SwiftData
+import OSLog
+
+/// One note: editable summary, its cards, and the text it came from (3D).
+struct NoteDetailView: View {
+    @Bindable var note: Note
+    @Environment(\.modelContext) private var context
+    @State private var editor: CardEdit?
+
+    var body: some View {
+        List {
+            Section("Ringkasan") {
+                TextField(
+                    "Belum ada ringkasan",
+                    text: $note.summary,
+                    axis: .vertical
+                )
+                .lineLimit(1...6)
+            }
+
+            Section("Kartu") {
+                ForEach(note.cards) { card in
+                    Button {
+                        editor = CardEdit(card: card)
+                    } label: {
+                        CardRow(card: card)
+                    }
+                    .buttonStyle(.plain)
+                    .swipeActions {
+                        Button(role: .destructive) {
+                            delete(card)
+                        } label: {
+                            Label("Hapus", systemImage: "trash")
+                        }
+                    }
+                }
+                Button {
+                    editor = CardEdit(card: nil)
+                } label: {
+                    Label("Tambah kartu", systemImage: "plus")
+                }
+            }
+
+            Section("Teks asli") {
+                Text(note.rawText)
+                    .font(.callout)
+                    .textSelection(.enabled)
+            }
+
+            Section("Sumber") {
+                LabeledContent("Asal", value: sourceLabel)
+                LabeledContent("Disimpan", value: note.createdAt.formatted(date: .abbreviated, time: .shortened))
+                if let url = note.sourceURL {
+                    Link(destination: url) {
+                        Text(url.absoluteString)
+                            .lineLimit(1)
+                    }
+                }
+            }
+        }
+        .navigationTitle(note.displayTitle)
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $editor) { edit in
+            CardEditorView(note: note, card: edit.card)
+        }
+    }
+
+    private var sourceLabel: String {
+        switch note.sourceType {
+        case .safariExtension: return "Safari"
+        case .screenshot: return "Screenshot"
+        case .text: return "Teks dibagikan"
+        case .url: return "Tautan"
+        }
+    }
+
+    /// One card at a time, without touching the note (15D.6).
+    private func delete(_ card: Card) {
+        context.delete(card)
+        do {
+            try context.save()
+        } catch {
+            AppLog.queue.error("Card delete failed: \(error.localizedDescription)")
+        }
+        #if DEBUG
+        Invariants.assertInvariants(context: context)
+        #endif
+    }
+}
+
+/// Wraps the sheet target so one sheet handles both new and existing cards.
+struct CardEdit: Identifiable {
+    let id = UUID()
+    let card: Card?
+}
+
+private struct CardRow: View {
+    let card: Card
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(card.question)
+                .lineLimit(2)
+            Label(subtitle, systemImage: icon)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var icon: String {
+        card.format == .flashcard ? "rectangle.on.rectangle" : "list.bullet"
+    }
+
+    private var subtitle: String {
+        let format = card.format == .flashcard ? "Flashcard" : "Pilihan ganda"
+        return "\(format) · box \(card.leitnerBox)"
+    }
+}

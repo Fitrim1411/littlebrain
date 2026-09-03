@@ -57,10 +57,18 @@ struct ReviewView: View {
     private func question(_ card: Card) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
+                if let source = card.note?.displayTitle {
+                    // Every card points back at where it came from (16).
+                    Label(source, systemImage: "note.text")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+
                 Text(card.question)
                     .font(.title3.weight(.semibold))
 
-                switch card.format {
+                switch displayFormat(of: card) {
                 case .flashcard:
                     flashcard(card)
                 case .multipleChoice:
@@ -70,6 +78,13 @@ struct ReviewView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
+    }
+
+    /// A multiple choice card with nothing to choose from cannot be answered,
+    /// and a screen with no way forward is a dead end (16). Until the Verifier
+    /// lands at stage 14, fall back to the flashcard flow.
+    private func displayFormat(of card: Card) -> CardFormat {
+        card.format == .multipleChoice && card.options.count < 2 ? .flashcard : card.format
     }
 
     @ViewBuilder
@@ -97,7 +112,8 @@ struct ReviewView: View {
                     Label("Lupa", systemImage: "arrow.counterclockwise")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedProminent)
+                .tint(.secondary)
 
                 Button {
                     answer(card, .remembered)

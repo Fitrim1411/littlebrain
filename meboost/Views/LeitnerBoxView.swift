@@ -39,7 +39,31 @@ struct LeitnerBoxView: View {
             } footer: {
                 Text("Kartu naik satu kotak setiap kamu mengingatnya, dan kembali ke kotak 1 kalau lupa. Kartu tidak pernah dibuang.")
             }
+
+            // 3D asks this screen to show which topics are still stuck, not
+            // just how many cards sit in each box.
+            if !stuckInFirstBox.isEmpty {
+                Section {
+                    ForEach(stuckInFirstBox, id: \.title) { entry in
+                        LabeledContent(entry.title, value: "\(entry.count) kartu")
+                    }
+                } header: {
+                    Text("Masih di kotak 1")
+                } footer: {
+                    Text("Yang bertahan di sini adalah yang paling perlu kamu ulang.")
+                }
+            }
         }
+    }
+
+    /// Grouped by note, most stuck first.
+    private var stuckInFirstBox: [(title: String, count: Int)] {
+        let grouped = Dictionary(grouping: active.filter { $0.leitnerBox == LeitnerScheduler.firstBox }) {
+            $0.note?.displayTitle ?? "Tanpa catatan"
+        }
+        return grouped
+            .map { (title: $0.key, count: $0.value.count) }
+            .sorted { $0.count == $1.count ? $0.title < $1.title : $0.count > $1.count }
     }
 
     private func row(for box: Int) -> some View {

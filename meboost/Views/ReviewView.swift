@@ -19,11 +19,16 @@ struct ReviewView: View {
 
     init(cards: [Card]) {
         _cards = State(initialValue: cards)
+        _options = State(initialValue: cards.first?.options.shuffled() ?? [])
     }
 
     @State private var index = 0
     @State private var revealed = false
     @State private var chosen: String?
+    /// Shuffled per card. Both sample cards happen to keep the right answer
+    /// first, and the agent will have its own habits — position must never
+    /// be a clue.
+    @State private var options: [String] = []
     @State private var remembered = 0
     @State private var forgot = 0
 
@@ -115,7 +120,7 @@ struct ReviewView: View {
     @ViewBuilder
     private func multipleChoice(_ card: Card) -> some View {
         VStack(spacing: 10) {
-            ForEach(card.options, id: \.self) { option in
+            ForEach(options, id: \.self) { option in
                 Button {
                     choose(option, on: card)
                 } label: {
@@ -216,5 +221,6 @@ struct ReviewView: View {
         revealed = false
         chosen = nil
         index += 1
+        options = index < cards.count ? cards[index].options.shuffled() : []
     }
 }

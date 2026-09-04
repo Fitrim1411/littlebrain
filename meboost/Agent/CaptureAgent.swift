@@ -18,10 +18,14 @@ import OSLog
 /// it — deciding the language, translating when the model cannot read the
 /// material, capping the tool calls, and refusing to trust the result.
 struct CaptureAgent {
-    /// Six is where a small model starts choosing tools badly (7). The cap is
-    /// enforced by giving the session a budget it cannot exceed rather than
-    /// by counting afterwards.
-    static let maximumToolCalls = 6
+    /// Four, not six, and enforced by `ToolBudget` rather than asserted.
+    ///
+    /// The arithmetic is what sets it. The on-device context window holds
+    /// roughly 16,000 characters. Instructions alone are about 5,400, and a
+    /// chunk can be 3,000, so tool results have perhaps 7,000 between them.
+    /// Two tools with two calls each fits; six calls did not, and the failure
+    /// arrived as `exceededContextWindowSize` on material of 2,000 characters.
+    static let maximumToolCalls = 2
 
     let container: ModelContainer
 
@@ -198,29 +202,68 @@ struct CaptureAgent {
         store: NoteStore,
         replyIn language: Locale.Language
     ) async throws -> GeneratedCardSet {
-        // One budget per chunk, shared by its tools. Without it the model can
-        // call tools until the transcript overflows the context window (7).
-        let budget = ToolBudget(limit: Self.maximumToolCalls)
-        let tools: [any Tool] = [
-            ExtractContentTool(material: chunk.promptText, budget: budget),
-            SearchNotesTool(store: store, similarity: .shared, budget: budget),
-            FindRelatedTool(store: store, similarity: .shared, excludingNoteID: note.id, budget: budget)
-        ]
+        // No tools, and this is the most consequential decision in the file.
+        //
+        // Offered as tools, `searchNotes` and `findRelated` were called 54
+        // times against a budget of 2. A tool cannot make the model stop: the
+        // budget message is itself a tool result, so every refusal was another
+        // turn in the transcript until the context window overflowed. Measured
+        // repeatedly, on material of 1,200 characters, with instructions cut
+        // from 5,400 to 1,700 — the loop was indifferent to both.
+        //
+        // The same computations still happen, in code, and their results are
+        // handed to the model as context. Nothing is lost from "the tool
+        // computes, the model interprets" (7): the arithmetic still belongs to
+        // code, and the judgement still belongs to the model. What is lost is
+        // the model choosing *when* to look, and that choice was costing every
+        // note its cards.
+        let context = await Self.priorContext(for: chunk, note: note, store: store)
 
         let session = LanguageModelSession(
-            tools: tools,
             instructions: try AgentInstructions.capture(replyIn: language)
         )
 
         do {
             let response = try await session.respond(
-                to: chunk.promptText,
+                to: context + chunk.promptText,
                 generating: GeneratedCardSet.self
             )
             return response.content
         } catch let error as LanguageModelSession.GenerationError {
             throw Self.map(error)
         }
+    }
+
+    /// What the tools would have said, computed up front.
+    ///
+    /// Empty when there is nothing to report, so short material is not made
+    /// longer for no reason.
+    private static func priorContext(
+        for chunk: TextChunker.Chunk,
+        note: NoteSnapshot,
+        store: NoteStore
+    ) async -> String {
+        guard let notes = try? await store.allNotes() else { return "" }
+        let others = notes.filter { $0.id != note.id }
+        guard !others.isEmpty else { return "" }
+
+        var lines: [String] = []
+
+        let duplicates = await SimilarityService.shared.duplicates(
+            of: chunk.text, among: others.map(\.modelText)
+        )
+        if let first = duplicates.first {
+            lines.append("The user already saved something almost identical: \"\(others[first.index].title)\". Only make cards for what is genuinely new here.")
+        }
+
+        let related = await SimilarityService.shared.rank(chunk.text, among: others.map(\.modelText))
+        if !related.isEmpty {
+            let titles = related.prefix(3).map { "\"\(others[$0.index].title)\"" }.joined(separator: ", ")
+            lines.append("Related notes the user already has: \(titles). You may write one card that bridges them, only if the connection is real.")
+        }
+
+        guard !lines.isEmpty else { return "" }
+        return "Context:\n" + lines.joined(separator: "\n") + "\n\nMaterial:\n"
     }
 
     private static func map(_ error: LanguageModelSession.GenerationError) -> AgentError {

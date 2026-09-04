@@ -11,10 +11,12 @@ import Foundation
 /// characters came back as `exceededContextWindowSize`. This keeps chunks far
 /// under that, because the prompt also carries instructions and tool results.
 nonisolated enum TextChunker {
-    /// Chosen well below the measured ceiling. A chunk this size still costs
-    /// only a couple of seconds, and leaves the window room for instructions,
-    /// the schema, and up to six tool results.
-    static let maximumChunkLength = 6_000
+    /// Sized against the window, not chosen for roundness. The on-device
+    /// context holds roughly 16,000 characters and the instructions take about
+    /// 5,400 of them before the material arrives. At 6,000 a chunk left too
+    /// little for tool results and the run failed with
+    /// `exceededContextWindowSize`; 3,000 leaves room for four of them.
+    static let maximumChunkLength = 3_000
 
     /// More than this and the cards stop being about one thing (15G.2).
     static let maximumChunks = 3

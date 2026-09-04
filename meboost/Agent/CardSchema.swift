@@ -16,10 +16,14 @@ import Foundation
 /// can get wrong, and another thing to check.
 @Generable
 struct GeneratedCardSet {
-    @Guide(description: "One or two sentences describing what the material covers.")
+    /// The language rule lives here, not only in the instructions. Measured:
+    /// with the rule stated only in the instructions the model wrote perfect
+    /// Indonesian cards and then an English summary — the field-level guide is
+    /// what it reads while filling this field.
+    @Guide(description: "ONE OR TWO SENTENCES, in the same language as the questions below. In your own words — never copy the material back.")
     var summary: String
 
-    @Guide(description: "Two to five lowercase topic tags a person would search for.", .count(2...5))
+    @Guide(description: "Two to five topic tags, all lowercase, in the same language as the questions below.", .count(2...5))
     var tags: [String]
 
     @Guide(description: "The cards. May be empty when the material is not worth remembering.", .count(0...5))
@@ -28,7 +32,7 @@ struct GeneratedCardSet {
     /// Why the list is empty, when it is. The instructions ask for an empty
     /// list plus a reason rather than weak cards, and without somewhere to
     /// put the reason the model tends to invent cards instead.
-    @Guide(description: "If there are no cards, why not. Otherwise empty.")
+    @Guide(description: "If there are no cards, why not, in the same language as the summary. Otherwise empty.")
     var skipReason: String
 }
 

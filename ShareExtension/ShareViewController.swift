@@ -46,7 +46,6 @@ final class ShareViewController: UIViewController {
         }
 
         CaptureQueue.enqueue(capture)
-        let text = capture.rawText
         show("Tersimpan di me.boost", showClose: false)
 
         // Count the confirmation from when the sheet is actually on screen,
@@ -57,8 +56,13 @@ final class ShareViewController: UIViewController {
         extensionContext?.completeRequest(returningItems: nil)
     }
 
+    /// Bounded: if `viewDidAppear` never arrives — the sheet is dismissed
+    /// early, or the system never presents it — an unbounded loop would mean
+    /// `completeRequest` is never called and the share sheet hangs until the
+    /// user force-quits. Waiting is a nicety; finishing is not.
     private func waitUntilVisible() async {
-        while !didAppear {
+        let deadline = ContinuousClock().now + .seconds(1)
+        while !didAppear, ContinuousClock().now < deadline {
             try? await Task.sleep(for: .milliseconds(50))
         }
     }
@@ -71,15 +75,15 @@ final class ShareViewController: UIViewController {
 
         for item in items {
             for provider in item.attachments ?? [] {
-                if let text = await loadText(from: provider), !text.isEmpty {
-                    return PendingCapture(rawText: clean(text), sourceType: .text)
+                if let capture = textCapture(await loadText(from: provider)) {
+                    return capture
                 }
                 if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
                     imageProviders.append(provider)
                 }
             }
-            if let text = item.attributedContentText?.string, !text.isEmpty {
-                return PendingCapture(rawText: clean(text), sourceType: .text)
+            if let capture = textCapture(item.attributedContentText?.string) {
+                return capture
             }
         }
 
@@ -90,6 +94,15 @@ final class ShareViewController: UIViewController {
             return PendingCapture(rawText: clean(text), sourceType: .screenshot)
         }
         return nil
+    }
+
+    /// Emptiness is judged *after* trimming. Checking first let a selection
+    /// of pure whitespace through: it saved a blank note and still told the
+    /// user "Tersimpan".
+    private func textCapture(_ text: String?) -> PendingCapture? {
+        guard let cleaned = text?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !cleaned.isEmpty else { return nil }
+        return PendingCapture(rawText: cleaned, sourceType: .text)
     }
 
     private func clean(_ text: String) -> String {
@@ -133,9 +146,17 @@ final class ShareViewController: UIViewController {
         closeButton.isHidden = !showClose
     }
 
+    /// Actually waits for the fade. The previous `await UIView.animate(...)`
+    /// bound to the synchronous overload, so it returned immediately and
+    /// `completeRequest` tore the sheet down mid-animation — the fade never
+    /// showed.
     private func dismissCard() async {
-        await UIView.animate(withDuration: 0.2) { [card] in
-            card.alpha = 0
+        await withCheckedContinuation { continuation in
+            UIView.animate(withDuration: 0.2) { [card] in
+                card.alpha = 0
+            } completion: { _ in
+                continuation.resume()
+            }
         }
     }
 

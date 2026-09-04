@@ -2355,9 +2355,36 @@ yang dibaca model"**, bukan "ada di teks yang dibaca user". Kesalahan
 terjemahan tidak akan tertangkap di lapisan ini. Itu risiko terjemahan, bukan
 risiko halusinasi, dan penjaganya berbeda (3B.8).
 
-### 17.2 Yang wajib dicek di kode, bukan oleh model
+### 17.2 Bukti kenapa aturan nomor 1 diperlukan
 
-1. **Jawaban kartu harus ada di teks sumber** (`modelText`, lihat 17.1),
+Diuji di perangkat pada tahap 11. Materi yang diberikan ke model hanya satu
+kata:
+
+```
+Masukan  : "Router."                                    (7 huruf)
+Keluaran : "Router adalah perangkat yang memindahkan paket data antara
+            jaringan yang berbeda. Ia menggunakan alamat IP untuk
+            menentukan jalur terbaik dan memungkinkan komunikasi antar
+            jaringan. Router juga menyediakan layanan tambahan seperti
+            firewall, proxy, dan DNS."                  (258 huruf)
+```
+
+Tidak ada satu pun fakta itu berasal dari materinya. Alamat IP, jalur
+terbaik, firewall, proxy, DNS — semuanya dikarang. Isinya kebetulan benar
+secara umum, dan justru itu yang berbahaya: keluarannya terbaca meyakinkan.
+
+Aturan "jawaban harus ada di teks sumber" akan membuang seluruh kartu dari
+materi ini, dan itu perilaku yang benar. Catatannya tetap tersimpan, kartunya
+dibuat manual (20).
+
+Perhatikan juga bahwa model **tidak menolak** materi sependek itu. Ia selalu
+menjawab. Karena itu penjaganya harus di kode, bukan berupa harapan bahwa
+model akan tahu diri.
+
+### 17.3 Yang wajib dicek di kode, bukan oleh model
+
+1. **Jawaban kartu harus ada di teks sumber** (`modelText`, lihat 17.1;
+   buktinya di 17.2),
    kalau tidak buang kartunya
 2. **Ringkasan tidak memuat entitas atau angka di luar teks**
 3. **Multiple choice punya tepat satu jawaban benar** dan minimal 3 opsi

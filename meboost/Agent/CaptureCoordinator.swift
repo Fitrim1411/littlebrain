@@ -1,0 +1,104 @@
+//
+//  CaptureCoordinator.swift
+//  meboost
+//
+
+import SwiftData
+import Foundation
+import Observation
+import OSLog
+
+/// Runs the capture agent behind the user's back (15E.1).
+///
+/// The note is saved and on screen before this starts. Card generation takes
+/// seconds — measured at 2 to 4 for a summary alone — which is far too long to
+/// hold someone at a spinner for something they did not ask to wait for.
+///
+/// `@Observable` so the note list can show which notes are still in flight
+/// without polling.
+@MainActor
+@Observable
+final class CaptureCoordinator {
+    static let shared = CaptureCoordinator()
+
+    /// Notes currently being processed. The UI reads this to mark rows.
+    private(set) var inFlight: Set<UUID> = []
+
+    /// The last thing that happened, for the one note it happened to. Cleared
+    /// once shown, so a failure is reported exactly once (20).
+    private(set) var lastOutcome: [UUID: CaptureAgent.Outcome] = [:]
+
+    private var tasks: [UUID: Task<Void, Never>] = [:]
+
+    private init() {}
+
+    func isProcessing(_ noteID: UUID) -> Bool { inFlight.contains(noteID) }
+
+    /// Starts generation for a note, unless it is already running.
+    func process(noteID: UUID, container: ModelContainer) {
+        guard tasks[noteID] == nil else { return }
+        inFlight.insert(noteID)
+
+        tasks[noteID] = Task { [weak self] in
+            let outcome = await CaptureAgent(container: container).run(noteID: noteID)
+            guard let self, !Task.isCancelled else { return }
+            self.finish(noteID: noteID, outcome: outcome)
+        }
+    }
+
+    /// Picks up notes that have no cards and were never processed — after a
+    /// crash, or a capture that arrived while the app was closed.
+    func processPending(context: ModelContext) {
+        let descriptor = FetchDescriptor<Note>()
+        guard let notes = try? context.fetch(descriptor) else { return }
+
+        let pending = notes.filter { $0.cards.isEmpty && $0.modelText.isEmpty && !$0.isSample }
+        for note in pending {
+            process(noteID: note.id, container: context.container)
+        }
+        if !pending.isEmpty {
+            AppLog.agent.notice("Resuming capture for \(pending.count) note(s)")
+        }
+    }
+
+    func acknowledge(_ noteID: UUID) {
+        lastOutcome[noteID] = nil
+    }
+
+    private func finish(noteID: UUID, outcome: CaptureAgent.Outcome) {
+        inFlight.remove(noteID)
+        tasks[noteID] = nil
+        lastOutcome[noteID] = outcome
+
+        switch outcome {
+        case .created(let cards):
+            AppLog.agent.notice("Capture created \(cards) card(s) for note=\(noteID)")
+        case .skipped:
+            AppLog.agent.notice("Capture skipped note=\(noteID)")
+        case .failed(let error):
+            AppLog.agent.error("Capture failed note=\(noteID): \(error.logLabel, privacy: .public)")
+        }
+    }
+}
+
+extension CaptureAgent.Outcome {
+    /// What the user is told. Never a bare failure — each names what they can
+    /// do next (20).
+    var message: String {
+        switch self {
+        case .created(let cards):
+            return "\(cards) kartu siap."
+        case .skipped(let reason):
+            return reason
+        case .failed(let error):
+            return error.errorDescription ?? "Belum berhasil membuat kartu."
+        }
+    }
+
+    /// Whether the user needs to do something. A skipped note is a decision,
+    /// not a problem.
+    var needsAttention: Bool {
+        if case .created = self { return false }
+        return true
+    }
+}

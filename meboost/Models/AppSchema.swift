@@ -12,10 +12,22 @@ enum SchemaV1: VersionedSchema {
     static var versionIdentifier: Schema.Version { Schema.Version(1, 0, 0) }
 
     static var models: [any PersistentModel.Type] {
-        [Note.self, Card.self, ReviewLog.self]
+        [Note.self, Card.self, ReviewLog.self, AgentTrace.self]
     }
 }
 
+/// One version, deliberately.
+///
+/// A second `VersionedSchema` listing the same model types fails at launch
+/// with "Duplicate version checksums detected" — versions are distinguished by
+/// their models, so a real second version means duplicating every `@Model`
+/// definition. That is the right cost for a change that renames or removes a
+/// field, and far too much for one that only adds.
+///
+/// Additive changes migrate on their own, provided each new property has a
+/// default in its declaration. `Note.modelText` and `Note.modelLanguage` (17.1)
+/// were added this way. Adding a stage here is for the first change that
+/// cannot be additive.
 enum AppMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] { [SchemaV1.self] }
     static var stages: [MigrationStage] { [] }

@@ -13,6 +13,20 @@ final class Note {
     var sourceType: SourceType
     var sourceURL: URL?
     var rawText: String
+
+    /// The text the model actually read, English (3B.2). Empty until the
+    /// capture agent has run.
+    ///
+    /// The Verifier matches card answers against this, not `rawText`: cards
+    /// made from a translation cannot be checked against the original, and
+    /// checking against the original would reject correct cards (17.1).
+    /// Similarity anchors here too, since `NLEmbedding` has no Indonesian.
+    var modelText: String = ""
+
+    /// Language of `rawText`, as detected at capture. Decides whether the
+    /// material needed translating, and which language the cards come back in.
+    var modelLanguage: String = ""
+
     var summary: String
     var tags: [String]
 
@@ -26,6 +40,8 @@ final class Note {
         sourceType: SourceType,
         sourceURL: URL? = nil,
         rawText: String,
+        modelText: String = "",
+        modelLanguage: String = "",
         summary: String = "",
         tags: [String] = [],
         cards: [Card] = []
@@ -35,6 +51,8 @@ final class Note {
         self.sourceType = sourceType
         self.sourceURL = sourceURL
         self.rawText = rawText
+        self.modelText = modelText
+        self.modelLanguage = modelLanguage
         self.summary = summary
         self.tags = tags
         self.cards = cards

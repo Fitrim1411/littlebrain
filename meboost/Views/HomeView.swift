@@ -43,6 +43,9 @@ struct HomeView: View {
                 AnswerImporter.drain(context: context)
                 ReviewService.wakeSnoozedCards(context: context)
                 SampleNotes.insertIfNeeded(context: context)
+                // Notes that arrived while the app was closed, or whose
+                // generation was interrupted, are picked up here (15E.1).
+                CaptureCoordinator.shared.processPending(context: context)
                 await NotificationService.reschedule(for: cards)
             }
             .onChange(of: scenePhase) { _, phase in
@@ -240,12 +243,17 @@ struct HomeView: View {
 
 private struct NoteRow: View {
     let note: Note
+    /// Read so the row redraws the moment generation finishes.
+    private var coordinator: CaptureCoordinator { CaptureCoordinator.shared }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Text(note.displayTitle)
                     .lineLimit(1)
+                if coordinator.isProcessing(note.id) {
+                    ProgressView().controlSize(.mini)
+                }
                 if note.isSample {
                     Text("Contoh")
                         .font(.caption2)
@@ -266,6 +274,10 @@ private struct NoteRow: View {
         let age = note.createdAt.formatted(
             .relative(presentation: .named).locale(Locale(identifier: "id_ID"))
         )
+        if coordinator.isProcessing(note.id) { return "Sedang membuat kartu · \(age)" }
+        if let outcome = coordinator.lastOutcome[note.id], outcome.needsAttention {
+            return "\(outcome.message) · \(age)"
+        }
         guard !note.cards.isEmpty else { return "Belum ada kartu · \(age)" }
         let boxes = note.cards.map(\.leitnerBox)
         guard let low = boxes.min(), let high = boxes.max() else { return age }

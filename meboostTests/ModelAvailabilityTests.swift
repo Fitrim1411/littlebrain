@@ -17,6 +17,21 @@ struct ModelAvailabilityTests {
         .ready, .deviceNotEligible, .notEnabled, .downloading, .unknown
     ]
 
+    /// The simulator reports `.ready` and then fails every request: its model
+    /// assets are absent (`com.apple.modelcatalog` has no underlying assets).
+    /// So availability alone cannot gate these — the platform has to.
+    ///
+    /// Worth knowing beyond the tests: `.ready` is a claim, not a guarantee,
+    /// which is why every call site still handles failure (20).
+    private static var canActuallyRunTheModel: Bool {
+        #if targetEnvironment(simulator)
+        print("Dilewati — simulator melaporkan siap tetapi asetnya tidak ada.")
+        return false
+        #else
+        return true
+        #endif
+    }
+
     @Test func everyStateExplainsItself() {
         for state in Self.allStates {
             #expect(!state.title.isEmpty, "\(state) has no title")
@@ -65,8 +80,8 @@ struct ModelAvailabilityTests {
     /// see `indonesianMaterialIsRejected`.
     @Test @MainActor func theModelActuallyAnswers() async throws {
         let provider = FoundationModelsProvider()
-        guard provider.availability.isReady else {
-            print("Dilewati — model tidak tersedia di mesin ini.")
+        guard Self.canActuallyRunTheModel, provider.availability.isReady else {
+            print("Dilewati — model tidak bisa dijalankan di mesin ini.")
             return
         }
 
@@ -95,8 +110,8 @@ struct ModelAvailabilityTests {
     /// adds Indonesian — that would be good news worth acting on.
     @Test @MainActor func indonesianMaterialIsRejected() async {
         let provider = FoundationModelsProvider()
-        guard provider.availability.isReady else {
-            print("Dilewati — model tidak tersedia di mesin ini.")
+        guard Self.canActuallyRunTheModel, provider.availability.isReady else {
+            print("Dilewati — model tidak bisa dijalankan di mesin ini.")
             return
         }
 

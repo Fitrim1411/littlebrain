@@ -120,10 +120,10 @@ actor NoteStore {
             createdAt: note.createdAt,
             tags: note.tags,
             cardCount: note.cards.count,
-            // Stage 13 fills `modelText` during capture. Until then the raw
-            // text stands in, and SimilarityService refuses it when it is not
-            // English — which is the safe outcome, not a silent wrong answer.
-            modelText: note.rawText,
+            // Falls back to the raw text for notes captured before the agent
+            // existed. SimilarityService refuses that when it is not English,
+            // which is the safe outcome rather than a silently wrong score.
+            modelText: note.modelText.isEmpty ? note.rawText : note.modelText,
             rawText: note.rawText
         )
     }

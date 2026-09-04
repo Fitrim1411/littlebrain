@@ -40,7 +40,7 @@ struct FoundationModelsProvider: AgentProvider {
     /// ever returns the wrong name the cards come back in English and nothing
     /// else fails, so it is tested directly rather than only through the
     /// pipeline (which skips when the language pack is absent).
-    static func englishName(of language: Locale.Language) -> String {
+    nonisolated static func englishName(of language: Locale.Language) -> String {
         guard let code = language.languageCode?.identifier,
               let name = Locale(identifier: "en_US").localizedString(forLanguageCode: code)
         else {

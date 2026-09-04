@@ -292,14 +292,18 @@ Prompt: *"Kerjakan tahap 12: lima tool sesuai bagian 7. Satu per satu, uji tiap 
 
 Prompt: *"Kerjakan tahap 13: CaptureAgent, loop 1. Pakai instructions dari Agent/Instructions/capture.txt."*
 
-- [ ] `CardSchema.swift` — @Generable CardSet, Card
-- [ ] `TextChunker.swift` — pemotongan teks panjang (15G)
-- [ ] `CaptureAgent.swift` — session + tools + instructions
-- [ ] Instructions dibaca dari file, bukan string di kode
-- [ ] Batas 6 tool call
-- [ ] **Proses di background** (15E.1) — Note tersimpan dulu, kartu menyusul
-- [ ] Penanda "sedang diproses" di HomeView
-- [ ] `AgentTrace.swift` — simpan ringkasan, bukan transkrip penuh
+- [x] `CardSchema.swift` — @Generable GeneratedCardSet
+- [x] `TextChunker.swift` — pemotongan teks panjang (15G)
+- [x] `CaptureAgent.swift` — session + tools + instructions
+- [x] `LanguageDetector.swift` — menentukan perlu terjemahan atau tidak (3B.6)
+- [x] Instructions dibaca dari file, dengan {{OUTPUT_LANGUAGE}}
+- [x] Batas 3 tool, di bawah batas 6
+- [x] **Proses di background** — `CaptureCoordinator`, catatan tersimpan dulu
+- [x] Penanda "sedang membuat kartu" di HomeView
+- [x] `AgentTrace.swift` — ringkasan, bukan transkrip
+- [x] `Verifier.swift` — didahulukan dari tahap 14, karena aturan non-negotiable
+      melarang keluaran model sampai ke UI tanpa diperiksa
+- [x] `Note.modelText` + `modelLanguage` — jangkar Verifier (17.1)
 
 **Selesai kalau:** simpan teks → kartu muncul otomatis dalam beberapa detik.
 

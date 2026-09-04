@@ -37,10 +37,16 @@ enum Verifier {
 
     /// Returns the cards worth keeping, already built as models.
     ///
-    /// `sourceText` must be the text the model actually read — `modelText`,
-    /// not `rawText`. Cards made from a translation cannot be matched against
-    /// the original, and matching against the original would reject correct
-    /// cards (17.1).
+    /// `sourceText` must be the material in **every language it exists in** —
+    /// the translation the model read, the user's original, and a translation
+    /// back into the language the cards are written in (see
+    /// `CaptureAgent.groundingText`).
+    ///
+    /// Rule 1 below matches words, and words do not survive translation. Given
+    /// only the English text, a correct Indonesian card answer shares nothing
+    /// with it and is rejected; measured on device, 0 of 3 correct Indonesian
+    /// cards survived. The rule is sound — it was being asked the question in
+    /// the wrong language (17.1).
     static func accept(
         _ generated: [GeneratedCard],
         sourceText: String,

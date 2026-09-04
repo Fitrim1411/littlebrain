@@ -35,6 +35,58 @@ struct VerifierTests {
         )
     }
 
+    // MARK: - The anchor language (17.1)
+
+    /// The bug that made the app look monolingual, kept as a test.
+    ///
+    /// The cards are written in the user's language; the material the model
+    /// read is the English translation. Rule 1 matches words, and words do not
+    /// survive translation — so every correct Indonesian card was thrown away
+    /// as unsupported, and the only ones that got through were the ones the
+    /// model happened to write in English. From the outside it looked like the
+    /// model ignoring the language instruction. It was the guard, not the model.
+    ///
+    /// These two tests are the before and after. Neither needs the model or a
+    /// language pack, so the guarantee holds on any machine.
+    private var indonesianCard: GeneratedCard {
+        card(
+            "Apa yang terjadi pada isi RAM saat perangkat dimatikan?",
+            answer: "Isinya hilang saat perangkat dimatikan.",
+            explanation: "RAM hanya menyimpan data selama ada daya."
+        )
+    }
+
+    /// The same material, translated back the way the app now does it.
+    private var bilingualSource: String {
+        source + """
+
+        RAM menyimpan data sementara saat aplikasi berjalan, dan isinya hilang \
+        saat perangkat dimatikan. Penyimpanan menyimpan data secara permanen, \
+        bahkan setelah perangkat dimatikan.
+        """
+    }
+
+    @Test func anIndonesianCardIsRejectedByAnEnglishOnlyAnchor() {
+        let kept = Verifier.accept([indonesianCard], sourceText: source, existing: [])
+        #expect(kept.isEmpty, "Kalau ini lolos, bug-nya sudah berubah bentuk")
+    }
+
+    @Test func anIndonesianCardSurvivesWhenTheMaterialIsThereInItsOwnLanguage() {
+        let kept = Verifier.accept([indonesianCard], sourceText: bilingualSource, existing: [])
+        #expect(kept.count == 1, "Kartu Indonesia yang benar harus lolos")
+    }
+
+    /// The fix must not have bought its permissiveness by lowering the guard:
+    /// an invented Indonesian card still has to be rejected.
+    @Test func anInventedIndonesianCardIsStillRejected() {
+        let invented = card(
+            "Siapa yang merancang protokol DNS?",
+            answer: "Paul Mockapetris pada tahun seribu sembilan ratus delapan puluh tiga.",
+            explanation: "Bagian dari sejarah internet."
+        )
+        #expect(Verifier.accept([invented], sourceText: bilingualSource, existing: []).isEmpty)
+    }
+
     // MARK: - Rule 1: grounding
 
     @Test func aGroundedAnswerIsKept() {

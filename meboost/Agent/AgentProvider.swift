@@ -57,7 +57,7 @@ enum AgentError: LocalizedError, Equatable {
         case .languageNotSupported:
             return "Model belum bisa membaca bahasa materi ini. Simpan catatannya, lalu buat kartunya sendiri."
         case .translationUnavailable:
-            return "Paket bahasa belum diunduh. Buka Pengaturan me.boost untuk mengunduhnya sekali, setelah itu jalan offline."
+            return "Paket bahasa belum diunduh. Buka Pengaturan → Paket bahasa, unduh sekali, lalu coba lagi."
         case .refused:
             return "Materi ini ditolak filter keamanan Apple. Kartu manual tetap bisa dipakai."
         case .busy:

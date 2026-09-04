@@ -6,6 +6,7 @@
 import Testing
 import Foundation
 import Translation
+import SwiftData
 @testable import meboost
 
 /// The app's central promise: Indonesian material produces Indonesian cards.
@@ -66,6 +67,47 @@ struct IndonesianPipelineTests {
         let markers = ["yang", "dan", "adalah", "untuk", "data"]
         #expect(markers.contains { summary.lowercased().contains($0) },
                 "Jawabannya tidak terbaca sebagai Bahasa Indonesia: \(summary)")
+    }
+
+    /// The test that was missing, and the reason the bug survived so long.
+    ///
+    /// Everything above checks a piece: the translator, the summariser, the
+    /// language name. Each passed while the app produced English cards,
+    /// because the failure was in the seam between them — the Verifier
+    /// matching Indonesian cards against English material and rejecting them
+    /// all (17.1). Only running the whole thing catches that.
+    @Test func indonesianMaterialProducesIndonesianCards() async throws {
+        guard await requirePack() else { return }
+        guard FoundationModelsProvider().availability.isReady else {
+            print("Dilewati — model tidak tersedia."); return
+        }
+
+        let container = try ModelContainer(
+            for: Note.self, Card.self, ReviewLog.self, AgentTrace.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = ModelContext(container)
+        let note = Note(sourceType: .text, rawText: SampleNotes.shortMaterial)
+        context.insert(note)
+        try context.save()
+
+        let outcome = await CaptureAgent(container: container).run(noteID: note.id)
+
+        guard case .created = outcome else {
+            Issue.record("Tidak ada kartu yang dibuat: \(outcome.message)")
+            return
+        }
+
+        let cards = try context.fetch(FetchDescriptor<Card>())
+        #expect(!cards.isEmpty)
+
+        // Every card has to read as Indonesian. Detection needs a bit of text,
+        // so the whole card is judged at once rather than the question alone.
+        for card in cards {
+            let text = "\(card.question) \(card.answer) \(card.explanation)"
+            let detected = LanguageDetector.language(of: text).languageCode?.identifier
+            #expect(detected == "id", "Kartu ini bukan Bahasa Indonesia: \(card.question)")
+        }
     }
 
     /// Translation has to keep working with no network, because the capture

@@ -98,6 +98,26 @@ enum TranslationService {
         }
     }
 
+    /// Translates model output back into the user's language.
+    ///
+    /// The mirror of `toModelLanguage`. Needed because the model writes the
+    /// cards in the language it can actually reason in, which is not always
+    /// the language the user reads.
+    static func fromModelLanguage(_ text: String, to language: Locale.Language) async throws -> String {
+        guard language.languageCode != modelLanguage.languageCode else { return text }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return text }
+
+        let session = TranslationSession(installedSource: modelLanguage, target: language)
+        do {
+            return try await session.translate(trimmed).targetText
+        } catch {
+            let mapped = Self.map(error)
+            AppLog.agent.error("Back-translation failed: \(mapped.logLabel, privacy: .public)")
+            throw mapped
+        }
+    }
+
     /// Eight causes reach us here and they do not mean the same thing to the
     /// user. Reporting them all as "download the language pack" sends people
     /// to a screen that cannot help.

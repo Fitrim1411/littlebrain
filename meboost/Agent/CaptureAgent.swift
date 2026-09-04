@@ -171,15 +171,18 @@ struct CaptureAgent {
             AppLog.agent.notice("Capture produced no cards for note=\(noteID)")
             // Still saved: the translation and summary are worth keeping even
             // when no card survived, and the note must not look unprocessed.
-            _ = await save(noteID: noteID, modelText: modelText, language: language,
-                           summary: summary, tags: tags, cards: [])
+            _ = await save(noteID: noteID, modelText: modelText, grounding: modelText,
+                           language: language, summary: summary, tags: tags, cards: [])
             return .skipped(reason: skipReason.isEmpty ? "Materinya belum cukup untuk dijadikan kartu." : skipReason)
         }
 
         await report(.checking)
+        let grounding = await Self.groundingText(
+            modelText: modelText, rawText: note.rawText, cardLanguage: language
+        )
         let saved = await save(
-            noteID: noteID, modelText: modelText, language: language,
-            summary: summary, tags: tags, cards: collected
+            noteID: noteID, modelText: modelText, grounding: grounding,
+            language: language, summary: summary, tags: tags, cards: collected
         )
         await report(.done)
         AppLog.agent.notice("Capture done note=\(noteID) proposed=\(collected.count) saved=\(saved)")
@@ -266,6 +269,49 @@ struct CaptureAgent {
         return "Context:\n" + lines.joined(separator: "\n") + "\n\nMaterial:\n"
     }
 
+    /// The material in every language we hold it in, for the Verifier to
+    /// match card answers against (17.1).
+    ///
+    /// This is the fix for the bug that made the app look monolingual. The
+    /// Verifier grounds a card by looking for the answer's words in the
+    /// material — but the cards are written in the user's language while
+    /// `modelText` is the English translation the model read. An Indonesian
+    /// answer shares no words with English material, so every correct
+    /// Indonesian card was rejected as unsupported, and the only cards that
+    /// survived were the ones the model happened to slip into English. The
+    /// guard was quietly selecting for the one language the user did not want.
+    ///
+    /// Measured on device, three correct Indonesian cards and two invented
+    /// ones: against `modelText` alone 0 of 3 correct cards survived; against
+    /// the material in both languages 3 of 3 survived and both invented cards
+    /// were still rejected. One translation per note, about 0.35 seconds.
+    ///
+    /// `rawText` is included because it is the same material, in the user's
+    /// own words — a card grounded in what they actually saved is grounded.
+    @MainActor
+    private static func groundingText(
+        modelText: String,
+        rawText: String,
+        cardLanguage: Locale.Language
+    ) async -> String {
+        var parts = [modelText]
+        if rawText != modelText { parts.append(rawText) }
+
+        if cardLanguage.languageCode != TranslationService.modelLanguage.languageCode {
+            if let translated = try? await TranslationService.fromModelLanguage(
+                modelText, to: cardLanguage
+            ) {
+                parts.append(translated)
+            } else {
+                // Not fatal: `rawText` is still in the card's language, so the
+                // Verifier keeps a same-language anchor. Fewer cards survive,
+                // which is why this is worth a log.
+                AppLog.agent.error("Verification back-translation failed; expect more rejections")
+            }
+        }
+        return parts.joined(separator: "\n")
+    }
+
     private static func map(_ error: LanguageModelSession.GenerationError) -> AgentError {
         switch error {
         case .exceededContextWindowSize: return .textTooLong
@@ -312,6 +358,10 @@ struct CaptureAgent {
     private func save(
         noteID: UUID,
         modelText: String,
+        /// The material in every language available, not just the model's —
+        /// see `groundingText`. Kept separate from `modelText`, which stays
+        /// English because similarity scoring needs it that way (7.2).
+        grounding: String,
         language: Locale.Language,
         summary: String,
         tags: [String],
@@ -331,7 +381,7 @@ struct CaptureAgent {
             note.tags = existing + Array(Set(tags.map { $0.lowercased() })).sorted()
         }
 
-        let accepted = Verifier.accept(cards, sourceText: modelText, existing: note.cards)
+        let accepted = Verifier.accept(cards, sourceText: grounding, existing: note.cards)
         for card in accepted {
             // Setting one side is enough: SwiftData maintains the inverse, so
             // appending to `note.cards` and inserting separately were both

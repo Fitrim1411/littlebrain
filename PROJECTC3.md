@@ -2444,19 +2444,51 @@ menyisakan layar tanpa langkah berikutnya.
 Aturan nomor 1 di bawah mencocokkan jawaban kartu ke teks sumber. Sejak materi
 Indonesia diterjemahkan lebih dulu (3B.2), "teks sumber" perlu ditegaskan:
 
-**Yang dicocokkan adalah `modelText`, bukan `rawText`.**
+**Yang dicocokkan adalah materi dalam semua bahasa yang kita punya**:
+`modelText` (terjemahan Inggris yang dibaca model), `rawText` (tulisan asli
+user), dan terjemahan `modelText` kembali ke bahasa kartu.
 
-Kartu lahir dari teks yang dibaca model. Bila materi aslinya Indonesia dan
-model membaca terjemahan Inggrisnya, mencocokkan ke `rawText` akan menolak
-kartu yang sebenarnya benar — kata-katanya memang tidak akan sama.
+Versi pertama aturan ini hanya memakai `modelText`, dengan alasan yang
+kedengaran benar: kartu lahir dari teks yang dibaca model, jadi ke situlah
+kartu dicocokkan. Alasannya salah arah. **Kartu ditulis dalam bahasa user,
+bukan bahasa model.** Aturan nomor 1 mencocokkan kata, dan kata tidak selamat
+melewati terjemahan.
 
-Karena itu `modelText` disimpan, bukan dibuang setelah dipakai. Untuk materi
-berbahasa Inggris, `modelText` sama dengan `rawText` dan tidak ada bedanya.
+Akibatnya persis kebalikan dari yang dimaksud: setiap kartu Indonesia yang
+benar dibuang karena tidak satu pun katanya ada di teks Inggris, dan satu-
+satunya kartu yang lolos adalah kartu yang kebetulan ditulis model dalam
+bahasa Inggris. **Verifier menyaring justru ke arah bahasa yang tidak
+diinginkan user.** Dari luar ini terlihat seperti model mengabaikan perintah
+bahasa — padahal modelnya benar sejak awal.
 
-Konsekuensi yang harus diterima: jaminannya menjadi **"jawaban ada di teks
-yang dibaca model"**, bukan "ada di teks yang dibaca user". Kesalahan
-terjemahan tidak akan tertangkap di lapisan ini. Itu risiko terjemahan, bukan
-risiko halusinasi, dan penjaganya berbeda (3B.8).
+Diukur di perangkat, tiga kartu Indonesia yang benar dan dua kartu karangan:
+
+| Jangkar | Kartu benar lolos | Kartu karangan lolos |
+|---|---|---|
+| `modelText` saja (versi lama) | **0 dari 3** | 0 dari 2 |
+| `rawText` saja | 1 dari 3 | 0 dari 2 |
+| `modelText` + `rawText` | 1 dari 3 | 0 dari 2 |
+| **Materi dalam kedua bahasa** | **3 dari 3** | **0 dari 2** |
+
+`rawText` saja tidak cukup, dan alasannya menarik: user menulis "Reference
+type seperti class", sementara model menulis "Jenis referensi seperti kelas".
+Istilah teknis di tulisan user tetap Inggris, sedangkan model
+menerjemahkannya. Terjemahan balik `modelText` memakai penerjemah yang sama
+untuk kedua arah, jadi kosakatanya cocok.
+
+Biayanya satu terjemahan per catatan, sekitar 0,35 detik.
+
+Konsekuensi yang harus diterima: jaminannya menjadi **"jawaban ada di materi,
+dalam salah satu bahasanya"**. Kesalahan terjemahan tidak tertangkap di
+lapisan ini. Itu risiko terjemahan, bukan risiko halusinasi, dan penjaganya
+berbeda (3B.8).
+
+Pelajaran yang lebih umum, dan yang paling mahal di proyek ini: **guardrail
+yang salah kalibrasi tidak terlihat seperti guardrail yang rusak — ia terlihat
+seperti model yang bodoh.** Tiga tes terpisah (penerjemah, peringkas, nama
+bahasa) semuanya hijau sementara app mengeluarkan kartu Inggris, karena
+kegagalannya ada di sambungan antar bagian. Satu tes ujung-ke-ujung
+(`indonesianMaterialProducesIndonesianCards`) menangkapnya langsung.
 
 ### 17.2 Bukti kenapa aturan nomor 1 diperlukan
 

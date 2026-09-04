@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import Translation
 
 /// What the user gets to decide (3F.3). The agent works inside these limits
 /// and may suggest changing them, but never changes them itself (3F.2).
@@ -12,6 +13,17 @@ struct SettingsView: View {
     @State private var cardsPerSession = ReviewSettings.cardsPerSession
     @State private var deliveryHours = ReviewSettings.deliveryHours
     @State private var isPaused = ReviewSettings.isPaused
+
+    // The language pack. Indonesian material is translated before the model
+    // reads it, so without this nothing gets cards at all — and the pack is
+    // authorised per install, so a reinstall silently switches it back off.
+    @State private var translationReadiness: TranslationService.Readiness?
+    @State private var showTranslator = false
+    private let materialLanguage = Locale.Language(identifier: "id")
+
+    /// Apple's sheet needs something to show. A sentence about the app rather
+    /// than a lorem line, since the user reads it.
+    private let sampleText = "Paket bahasa ini dipakai untuk membaca materi berbahasa Indonesia."
 
     var body: some View {
         List {
@@ -68,6 +80,34 @@ struct SettingsView: View {
                 Text("Berlaku untuk kartu yang dikirim lewat notifikasi dan untuk latihan bebas. Di dalam app kamu tetap bisa menghabiskan semuanya.")
             }
 
+            Section {
+                LabeledContent("Bahasa Indonesia") {
+                    switch translationReadiness {
+                    case .installed:
+                        Text("Terpasang").foregroundStyle(.green)
+                    case .needsDownload:
+                        Text("Belum diunduh").foregroundStyle(.orange)
+                    case .unsupported:
+                        Text("Tidak didukung").foregroundStyle(.secondary)
+                    case nil:
+                        ProgressView()
+                    }
+                }
+
+                if translationReadiness == .needsDownload {
+                    // Only Apple's own sheet installs the pack. `prepareTranslation()`
+                    // returns without error and downloads nothing — a silent no-op,
+                    // measured on device (3B).
+                    Button("Unduh paket bahasa") { showTranslator = true }
+                }
+            } header: {
+                Text("Paket bahasa")
+            } footer: {
+                Text(translationReadiness == .installed
+                     ? "Materi Bahasa Indonesia diterjemahkan di perangkat sebelum dibaca model, lalu kartunya kembali ke Bahasa Indonesia. Semuanya offline."
+                     : "Model belum bisa membaca Bahasa Indonesia langsung, jadi materinya diterjemahkan dulu di perangkat. Tanpa paket ini, catatan Bahasa Indonesia tidak menghasilkan kartu. Cukup diunduh sekali.")
+            }
+
             #if DEBUG
             Section("Pengembangan") {
                 NavigationLink {
@@ -79,6 +119,14 @@ struct SettingsView: View {
             #endif
         }
         .navigationTitle("Pengaturan")
+        .task { translationReadiness = await TranslationService.readiness(for: materialLanguage) }
+        .translationPresentation(isPresented: $showTranslator, text: sampleText)
+        .onChange(of: showTranslator) { _, shown in
+            // Apple's sheet carries the download button. Re-check once it
+            // closes rather than assuming the user went through with it.
+            guard !shown else { return }
+            Task { translationReadiness = await TranslationService.readiness(for: materialLanguage) }
+        }
     }
 
     private func hourBinding(_ slot: Int) -> Binding<Int> {

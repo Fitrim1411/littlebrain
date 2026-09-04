@@ -241,9 +241,11 @@ struct CaptureAgent {
 
         let accepted = Verifier.accept(cards, sourceText: modelText, existing: note.cards)
         for card in accepted {
+            // Setting one side is enough: SwiftData maintains the inverse, so
+            // appending to `note.cards` and inserting separately were both
+            // redundant. Verified rather than assumed — the store ends with
+            // one card either way.
             card.note = note
-            note.cards.append(card)
-            context.insert(card)
         }
 
         do {

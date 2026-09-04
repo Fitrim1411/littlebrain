@@ -272,15 +272,17 @@ Prompt: *"Kerjakan tahap 12: lima tool sesuai bagian 7. Satu per satu, uji tiap 
 
 - [x] `SimilarityService.swift` — NLEmbedding, hitung kemiripan
 - [x] **Kalibrasi ambang** — diukur di perangkat, lihat 7.1
-- [ ] Layar debug kalibrasi — tampilkan skor antar catatan
-- [ ] `ExtractContentTool.swift`
-- [ ] `SearchNotesTool.swift` — ambang 0.80 (terbukti benar)
-- [ ] `FindRelatedTool.swift` — 5 teratas, lantai 0.45 (bukan 0.55, lihat 7.1)
-- [ ] `ReviewDueTool.swift`
-- [ ] `RecallHistoryTool.swift`
-- [ ] Tiap tool bisa dipanggil sendiri dari panel debug
+- [x] `CalibrationView.swift` — skor antar catatan + panggil tiap tool
+- [x] `NoteStore.swift` — @ModelActor, baca saja, kembalikan snapshot Sendable
+- [x] `ExtractContentTool` — di `AgentTools.swift`
+- [x] `SearchNotesTool` — ambang 0.80 (terbukti benar)
+- [x] `FindRelatedTool` — 5 teratas, lantai 0.45 (bukan 0.55, lihat 7.1)
+- [x] `ReviewDueTool`
+- [x] `RecallHistoryTool`
+- [x] Tiap tool bisa dipanggil sendiri dari panel debug
 
 **Selesai kalau:** tiap tool mengembalikan data yang benar saat diuji terpisah.
+**Terbukti:** 15 tes tool, tiap tool diuji sendiri termasuk masukan ngawur.
 
 **Kalibrasi ambang sekarang**, jangan tunggu nanti.
 

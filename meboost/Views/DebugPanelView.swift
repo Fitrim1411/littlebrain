@@ -190,6 +190,11 @@ struct DebugPanelView: View {
 
             Section("Catatan") {
                 Button("Muat catatan contoh", action: loadSamples)
+                NavigationLink {
+                    CalibrationView()
+                } label: {
+                    Label("Kalibrasi & tool", systemImage: "slider.horizontal.3")
+                }
             }
 
             Section {

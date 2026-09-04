@@ -881,6 +881,19 @@ kartu individual.
 Lima. Tambah hanya kalau ada kebutuhan nyata — model kecil mulai keliru memilih
 di atas enam tool.
 
+**Batasan protokol yang menentukan bentuk semuanya.** `Tool` wajib `Sendable`
+dan `call` bertanda `@concurrent`, sehingga tool berjalan **di luar main
+actor**. `ModelContext` dan `@Model` tidak `Sendable`, jadi tool tidak mungkin
+memegang keduanya.
+
+Karena itu ada `NoteStore`, sebuah `@ModelActor` yang membaca dan
+mengembalikan snapshot berupa struct `Sendable`. Tool memegang `NoteStore`,
+bukan `ModelContext`. Ini bukan kerapian, melainkan syarat agar tool bisa
+membaca SwiftData sama sekali.
+
+Aturan "hanya app utama yang menulis SwiftData" (15D.1) tetap utuh:
+`NoteStore` hanya membaca.
+
 | Tool | Menjawab | Sumber |
 |---|---|---|
 | `extractContent` | Isi materi ini apa? | Teks dari extension, OCR, atau share |

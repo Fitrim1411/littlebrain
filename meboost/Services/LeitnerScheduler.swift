@@ -7,7 +7,10 @@ import Foundation
 
 /// The only place review dates are computed (15D.3). No view, extension or
 /// other service calculates `nextReviewAt` on its own.
-enum LeitnerScheduler {
+/// `nonisolated`: this is arithmetic over dates, and the agent's tools read it
+/// off the main actor. Nothing here touches shared mutable state — the scale
+/// it multiplies by lives in UserDefaults, which is thread-safe.
+nonisolated enum LeitnerScheduler {
     static let firstBox = 1
     static let lastBox = 5
 

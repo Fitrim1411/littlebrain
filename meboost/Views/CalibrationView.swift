@@ -76,15 +76,15 @@ struct CalibrationView: View {
 
             Section {
                 toolButton("extractContent") { _ in
-                    try await ExtractContentTool(material: firstNoteText)
+                    try await ExtractContentTool(material: firstNoteText, budget: ToolBudget(limit: 6))
                         .call(arguments: .init(confirm: true))
                 }
                 toolButton("searchNotes") { store in
-                    try await SearchNotesTool(store: store, similarity: .shared)
+                    try await SearchNotesTool(store: store, similarity: .shared, budget: ToolBudget(limit: 6))
                         .call(arguments: .init(text: firstNoteText))
                 }
                 toolButton("findRelated") { store in
-                    try await FindRelatedTool(store: store, similarity: .shared, excludingNoteID: nil)
+                    try await FindRelatedTool(store: store, similarity: .shared, excludingNoteID: nil, budget: ToolBudget(limit: 6))
                         .call(arguments: .init(text: firstNoteText))
                 }
                 toolButton("getReviewDue") { store in

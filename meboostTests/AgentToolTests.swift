@@ -47,13 +47,13 @@ struct AgentToolTests {
     // MARK: - extractContent
 
     @Test func extractContentHandsBackTheMaterial() async throws {
-        let tool = ExtractContentTool(material: wifi)
+        let tool = ExtractContentTool(material: wifi, budget: ToolBudget(limit: 6))
         let output = try await tool.call(arguments: .init(confirm: true))
         #expect(output == wifi)
     }
 
     @Test func extractContentSaysSoWhenThereIsNothing() async throws {
-        let tool = ExtractContentTool(material: "")
+        let tool = ExtractContentTool(material: "", budget: ToolBudget(limit: 6))
         let output = try await tool.call(arguments: .init(confirm: true))
         #expect(output.contains("empty"))
     }
@@ -62,7 +62,7 @@ struct AgentToolTests {
 
     @Test func searchNotesFindsANearIdenticalNote() async throws {
         let (store, _) = try await makeStore([("WiFi", wifi), ("Rendang", rendang)])
-        let tool = SearchNotesTool(store: store, similarity: SimilarityService.shared)
+        let tool = SearchNotesTool(store: store, similarity: SimilarityService.shared, budget: ToolBudget(limit: 6))
 
         let output = try await tool.call(arguments: .init(text: wifiEcho))
         #expect(output.contains("Already saved"))
@@ -74,7 +74,7 @@ struct AgentToolTests {
     /// Measured at 0.656, under the 0.80 cut (7.1).
     @Test func searchNotesIgnoresMerelyRelatedNotes() async throws {
         let (store, _) = try await makeStore([("Router", router)])
-        let tool = SearchNotesTool(store: store, similarity: SimilarityService.shared)
+        let tool = SearchNotesTool(store: store, similarity: SimilarityService.shared, budget: ToolBudget(limit: 6))
 
         let output = try await tool.call(arguments: .init(text: wifi))
         #expect(output.contains("Nothing like this"))
@@ -82,7 +82,7 @@ struct AgentToolTests {
 
     @Test func searchNotesOnAnEmptyStoreSaysSo() async throws {
         let (store, _) = try await makeStore([])
-        let tool = SearchNotesTool(store: store, similarity: SimilarityService.shared)
+        let tool = SearchNotesTool(store: store, similarity: SimilarityService.shared, budget: ToolBudget(limit: 6))
         let output = try await tool.call(arguments: .init(text: wifi))
         #expect(output.contains("No notes saved yet"))
     }
@@ -91,7 +91,7 @@ struct AgentToolTests {
 
     @Test func findRelatedRanksTheClosestFirst() async throws {
         let (store, _) = try await makeStore([("Rendang", rendang), ("Router", router)])
-        let tool = FindRelatedTool(store: store, similarity: SimilarityService.shared, excludingNoteID: nil)
+        let tool = FindRelatedTool(store: store, similarity: SimilarityService.shared, excludingNoteID: nil, budget: ToolBudget(limit: 6))
 
         let output = try await tool.call(arguments: .init(text: wifi))
         #expect(output.contains("Router"), "Catatan setopik harus muncul")
@@ -118,7 +118,7 @@ struct AgentToolTests {
         let store = NoteStore(modelContainer: container)
         let onlyNote = try #require(try await store.allNotes().first)
 
-        let tool = FindRelatedTool(store: store, similarity: SimilarityService.shared, excludingNoteID: onlyNote.id)
+        let tool = FindRelatedTool(store: store, similarity: SimilarityService.shared, excludingNoteID: onlyNote.id, budget: ToolBudget(limit: 6))
         let output = try await tool.call(arguments: .init(text: wifi))
         #expect(output.contains("No other notes"))
     }
@@ -228,9 +228,9 @@ struct AgentToolTests {
         let (store, _) = try await makeStore([])
         let similarity = SimilarityService.shared
         let names = [
-            ExtractContentTool(material: "").name,
-            SearchNotesTool(store: store, similarity: similarity).name,
-            FindRelatedTool(store: store, similarity: similarity, excludingNoteID: nil).name,
+            ExtractContentTool(material: "", budget: ToolBudget(limit: 6)).name,
+            SearchNotesTool(store: store, similarity: similarity, budget: ToolBudget(limit: 6)).name,
+            FindRelatedTool(store: store, similarity: similarity, excludingNoteID: nil, budget: ToolBudget(limit: 6)).name,
             ReviewDueTool(store: store).name,
             RecallHistoryTool(store: store).name
         ]

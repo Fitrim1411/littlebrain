@@ -24,6 +24,10 @@ final class CaptureCoordinator {
     /// Notes currently being processed. The UI reads this to mark rows.
     private(set) var inFlight: Set<UUID> = []
 
+    /// Where each in-flight note has got to, so the row can say which step is
+    /// running rather than spinning silently for half a minute.
+    private(set) var stage: [UUID: CaptureAgent.Stage] = [:]
+
     /// The last thing that happened, for the one note it happened to. Cleared
     /// once shown, so a failure is reported exactly once (20).
     private(set) var lastOutcome: [UUID: CaptureAgent.Outcome] = [:]
@@ -53,8 +57,12 @@ final class CaptureCoordinator {
         attempted.insert(noteID)
         inFlight.insert(noteID)
 
+        stage[noteID] = .detectingLanguage
+
         tasks[noteID] = Task { [weak self] in
-            let outcome = await CaptureAgent(container: container).run(noteID: noteID)
+            let outcome = await CaptureAgent(container: container).run(noteID: noteID) { step in
+                CaptureCoordinator.shared.stage[noteID] = step
+            }
             guard let self, !Task.isCancelled else { return }
             self.finish(noteID: noteID, outcome: outcome)
         }
@@ -91,6 +99,7 @@ final class CaptureCoordinator {
 #if DEBUG
     /// Tests need a coordinator that has not seen anything yet.
     func resetForTesting() {
+        stage.removeAll()
         attempted.removeAll()
         lastOutcome.removeAll()
         inFlight.removeAll()
@@ -99,8 +108,15 @@ final class CaptureCoordinator {
     }
 #endif
 
+    /// Readable label and rough progress for one note, or nil when idle.
+    func progress(for noteID: UUID) -> (label: String, fraction: Double)? {
+        guard let step = stage[noteID] else { return nil }
+        return (step.label, step.fraction)
+    }
+
     private func finish(noteID: UUID, outcome: CaptureAgent.Outcome) {
         inFlight.remove(noteID)
+        stage[noteID] = nil
         tasks[noteID] = nil
         lastOutcome[noteID] = outcome
 

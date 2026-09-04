@@ -24,6 +24,34 @@ import OSLog
 ///   model can read. Compact, and never the full text of a note — that would
 ///   spend the context window on material the model already has.
 
+/// A tool-call budget shared by one session's tools.
+///
+/// `GenerationOptions` has no tool-call limit, so nothing stops a model that
+/// keeps calling tools until the transcript fills the context window. Measured
+/// on device: the single word "Router." took 53 seconds and came back as
+/// `exceededContextWindowSize`. Seven characters cannot overflow a context —
+/// the loop did.
+///
+/// An actor because tools are `Sendable` and `call` is `@concurrent`, so the
+/// counter is genuinely shared across concurrent calls.
+actor ToolBudget {
+    private var remaining: Int
+    private(set) var callsMade: [String] = []
+
+    init(limit: Int) { remaining = limit }
+
+    /// Returns false once the budget is gone, so the tool can tell the model
+    /// to stop asking and answer with what it has.
+    func consume(_ toolName: String) -> Bool {
+        callsMade.append(toolName)
+        guard remaining > 0 else { return false }
+        remaining -= 1
+        return true
+    }
+
+    static let exhausted = "Tool budget spent. Do not call any more tools; answer with what you already have."
+}
+
 // MARK: - extractContent
 
 /// "Isi materi ini apa?" — the one tool with no store behind it.
@@ -34,6 +62,7 @@ struct ExtractContentTool: Tool {
     /// The text is already in hand; the tool exists so the model asks for it
     /// deliberately rather than having it prepended to every prompt.
     let material: String
+    let budget: ToolBudget
 
     @Generable
     struct Arguments {
@@ -42,6 +71,7 @@ struct ExtractContentTool: Tool {
     }
 
     func call(arguments: Arguments) async throws -> String {
+        guard await budget.consume(name) else { return ToolBudget.exhausted }
         AppLog.agent.notice("Tool extractContent, chars=\(material.count)")
         guard !material.isEmpty else { return "The material is empty." }
         return material
@@ -60,6 +90,7 @@ struct SearchNotesTool: Tool {
 
     let store: NoteStore
     let similarity: SimilarityService
+    let budget: ToolBudget
 
     @Generable
     struct Arguments {
@@ -68,6 +99,7 @@ struct SearchNotesTool: Tool {
     }
 
     func call(arguments: Arguments) async throws -> String {
+        guard await budget.consume(name) else { return ToolBudget.exhausted }
         let notes = try await store.allNotes()
         guard !notes.isEmpty else { return "No notes saved yet." }
 
@@ -113,6 +145,7 @@ struct FindRelatedTool: Tool {
     let similarity: SimilarityService
     /// Excluded from its own results when the note is already saved.
     let excludingNoteID: UUID?
+    let budget: ToolBudget
 
     @Generable
     struct Arguments {
@@ -121,6 +154,7 @@ struct FindRelatedTool: Tool {
     }
 
     func call(arguments: Arguments) async throws -> String {
+        guard await budget.consume(name) else { return ToolBudget.exhausted }
         let notes = try await store.allNotes().filter { $0.id != excludingNoteID }
         guard !notes.isEmpty else { return "No other notes to compare against." }
 

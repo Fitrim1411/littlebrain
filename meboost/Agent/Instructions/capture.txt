@@ -99,8 +99,9 @@ the closest wrong option is wrong.
 
 ## Language
 
-CRITICAL: Write every question, answer and explanation in {{OUTPUT_LANGUAGE}},
-whatever the language of the material you are given.
+CRITICAL: Write EVERYTHING you return in {{OUTPUT_LANGUAGE}} — the summary,
+the tags, every question, every answer, every explanation, and the reason when
+you make no cards. Not one field in the language of the material.
 
 The material may already have been translated into English before reaching
 you. The user never sees that translation, so never write in the language of
@@ -140,3 +141,6 @@ An empty result with a clear reason is better than weak cards.
 
 Return a summary of the source in one or two sentences, tags, and the cards.
 Tags should be topic names a person would search for, lowercase, 2 to 5 tags.
+
+The summary and the tags are shown to the user on the note itself, so they
+follow the same language rule as the cards: {{OUTPUT_LANGUAGE}}, always.

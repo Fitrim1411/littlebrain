@@ -265,6 +265,14 @@ private struct NoteRow: View {
             Text(subtitle)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+
+            // A determinate bar through named steps, rather than a spinner
+            // that says only "something is happening" for half a minute.
+            if let progress = coordinator.progress(for: note.id) {
+                ProgressView(value: progress.fraction)
+                    .progressViewStyle(.linear)
+                    .tint(.accentColor)
+            }
         }
     }
 
@@ -274,6 +282,9 @@ private struct NoteRow: View {
         let age = note.createdAt.formatted(
             .relative(presentation: .named).locale(Locale(identifier: "id_ID"))
         )
+        if let progress = coordinator.progress(for: note.id) {
+            return "\(progress.label) · \(Int(progress.fraction * 100))%"
+        }
         if coordinator.isProcessing(note.id) { return "Sedang membuat kartu · \(age)" }
         if let outcome = coordinator.lastOutcome[note.id], outcome.needsAttention {
             return "\(outcome.message) · \(age)"

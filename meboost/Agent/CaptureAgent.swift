@@ -35,6 +35,43 @@ struct CaptureAgent {
         self.container = container
     }
 
+    /// Where the work has got to. Reported as it happens, because generation
+    /// takes tens of seconds and a spinner alone tells the user nothing about
+    /// whether anything is wrong (20).
+    enum Stage: Sendable, Equatable {
+        case detectingLanguage
+        case translating
+        case reading(chunk: Int, of: Int)
+        case checking
+        case done
+
+        var label: String {
+            switch self {
+            case .detectingLanguage: return "Membaca bahasa materi"
+            case .translating: return "Menerjemahkan untuk model"
+            case .reading(let chunk, let total):
+                return total > 1 ? "Membuat kartu, bagian \(chunk) dari \(total)" : "Membuat kartu"
+            case .checking: return "Memeriksa kartu"
+            case .done: return "Selesai"
+            }
+        }
+
+        /// Rough, and honestly so: the model step has no progress to report,
+        /// only a start and an end. Showing a bar that moves through known
+        /// steps beats one that pretends to measure the unmeasurable.
+        var fraction: Double {
+            switch self {
+            case .detectingLanguage: return 0.05
+            case .translating: return 0.2
+            case .reading(let chunk, let total):
+                let span = 0.65 / Double(max(total, 1))
+                return 0.3 + span * Double(chunk - 1)
+            case .checking: return 0.95
+            case .done: return 1
+            }
+        }
+    }
+
     /// What happened, in terms the UI can act on. Never a bare failure: each
     /// case names something the user can still do (20).
     enum Outcome: Sendable, Equatable {
@@ -49,7 +86,11 @@ struct CaptureAgent {
         case failed(AgentError)
     }
 
-    func run(noteID: UUID) async -> Outcome {
+    func run(noteID: UUID, onStage: @MainActor @Sendable @escaping (Stage) -> Void = { _ in }) async -> Outcome {
+        @Sendable func report(_ stage: Stage) async {
+            await MainActor.run { onStage(stage) }
+        }
+
         let clock = ContinuousClock()
         let started = clock.now
         var toolsUsed: [String] = []
@@ -62,6 +103,7 @@ struct CaptureAgent {
         let availability = await MainActor.run { provider.availability }
         guard availability.isReady else { return .failed(.unavailable(availability)) }
 
+        await report(.detectingLanguage)
         let language = LanguageDetector.language(of: note.rawText)
         AppLog.agent.notice("Capture start note=\(noteID) chars=\(note.rawText.count) lang=\(language.languageCode?.identifier ?? "?", privacy: .public)")
 
@@ -71,6 +113,7 @@ struct CaptureAgent {
         if LanguageDetector.isReadableByModel(language) {
             modelText = note.rawText
         } else {
+            await report(.translating)
             do {
                 modelText = try await TranslationService.toModelLanguage(note.rawText, from: language)
             } catch let error as AgentError {
@@ -99,6 +142,7 @@ struct CaptureAgent {
         var skipReason = ""
 
         for chunk in chunks {
+            await report(.reading(chunk: chunk.index + 1, of: chunks.count))
             do {
                 let set = try await generate(
                     chunk: chunk,
@@ -128,10 +172,12 @@ struct CaptureAgent {
             return .skipped(reason: skipReason.isEmpty ? "Materinya belum cukup untuk dijadikan kartu." : skipReason)
         }
 
+        await report(.checking)
         let saved = await save(
             noteID: noteID, modelText: modelText, language: language,
             summary: summary, tags: tags, cards: collected
         )
+        await report(.done)
         AppLog.agent.notice("Capture done note=\(noteID) proposed=\(collected.count) saved=\(saved)")
         await MainActor.run {
             trace(
@@ -152,10 +198,13 @@ struct CaptureAgent {
         store: NoteStore,
         replyIn language: Locale.Language
     ) async throws -> GeneratedCardSet {
+        // One budget per chunk, shared by its tools. Without it the model can
+        // call tools until the transcript overflows the context window (7).
+        let budget = ToolBudget(limit: Self.maximumToolCalls)
         let tools: [any Tool] = [
-            ExtractContentTool(material: chunk.promptText),
-            SearchNotesTool(store: store, similarity: .shared),
-            FindRelatedTool(store: store, similarity: .shared, excludingNoteID: note.id)
+            ExtractContentTool(material: chunk.promptText, budget: budget),
+            SearchNotesTool(store: store, similarity: .shared, budget: budget),
+            FindRelatedTool(store: store, similarity: .shared, excludingNoteID: note.id, budget: budget)
         ]
 
         let session = LanguageModelSession(

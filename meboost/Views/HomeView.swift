@@ -48,6 +48,17 @@ struct HomeView: View {
                 CaptureCoordinator.shared.processPending(context: context)
                 await NotificationService.reschedule(for: cards)
             }
+            // Deleting a note removes its cards from the store, but the
+            // reminders already handed to iOS keep their copy of the card text
+            // in `userInfo` and fire anyway — a notification asking about a
+            // card that no longer exists. Rescheduling belongs to any change
+            // in the card set, not only to the screen appearing, which is why
+            // this watches the cards rather than the delete button: a card
+            // removed from the note detail, or moved by a review, goes stale
+            // in exactly the same way.
+            .onChange(of: scheduleSignature) { _, _ in
+                Task { await NotificationService.reschedule(for: cards) }
+            }
             .onChange(of: scenePhase) { _, phase in
                 // Text shared while the app was backgrounded lands here.
                 guard phase == .active else { return }
@@ -109,6 +120,20 @@ struct HomeView: View {
                             pendingDelete = note
                         } label: {
                             Label("Hapus", systemImage: "trash")
+                        }
+                        // A note whose generation failed had no way back: the
+                        // coordinator has always had `retry`, and nothing in
+                        // the UI ever called it. The row said what went wrong
+                        // and then offered nothing to do about it (20).
+                        if canRetry(note) {
+                            Button {
+                                CaptureCoordinator.shared.retry(
+                                    noteID: note.id, container: context.container
+                                )
+                            } label: {
+                                Label("Coba lagi", systemImage: "arrow.clockwise")
+                            }
+                            .tint(.accentColor)
                         }
                     }
                 }
@@ -201,6 +226,26 @@ struct HomeView: View {
                 description: Text("Tidak ada catatan yang cocok dengan \"\(search)\".")
             )
         }
+    }
+
+    /// Offered when the last attempt ended in something the user can act on
+    /// — a missing language pack, a service that was not ready, a model that
+    /// was busy. Not for notes the agent read and judged not worth cards:
+    /// those succeeded, and retrying would only spend the model again.
+    private func canRetry(_ note: Note) -> Bool {
+        guard !CaptureCoordinator.shared.isProcessing(note.id) else { return false }
+        guard case .failed = CaptureCoordinator.shared.lastOutcome[note.id] else { return false }
+        return true
+    }
+
+    /// What the scheduled reminders depend on: which cards are active, and
+    /// when each is next due. A `Set` so a reordered query does not read as a
+    /// change, and cheap enough to recompute — this is one person's cards.
+    private var scheduleSignature: Set<String> {
+        Set(
+            cards.filter { $0.state == .active }
+                .map { "\($0.id)@\($0.nextReviewAt?.timeIntervalSince1970 ?? -1)" }
+        )
     }
 
     // MARK: - Delete

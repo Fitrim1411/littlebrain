@@ -99,13 +99,17 @@ enum TranslationService {
         }
     }
 
-    /// How many times a `notInstalled` is retried before it is believed.
+    /// How many times a `notInstalled` is retried before it is believed, and
+    /// how long to wait between tries.
     ///
-    /// Three at half a second covers the gap measured after a reinstall, and
-    /// costs a second and a half in the case where the pack really is missing
-    /// — which ends in a screen the user has to read anyway.
-    private static let maximumAttempts = 3
-    private static let retryDelay = Duration.milliseconds(500)
+    /// Backing off rather than a fixed delay, because the first version was
+    /// too impatient: three tries half a second apart, and the pack was still
+    /// reported missing. Four tries at 0.5s, 1s and 2s spans three and a half
+    /// seconds, which is nothing beside the ten-odd seconds a capture takes
+    /// anyway.
+    private static let retryDelays: [Duration] = [
+        .milliseconds(500), .seconds(1), .seconds(2)
+    ]
 
     /// Translates into the model's language. Requires the pack to be installed
     /// already — this runs where no view exists.
@@ -116,11 +120,11 @@ enum TranslationService {
         // no work at all (3B.2).
         guard language.languageCode != modelLanguage.languageCode else { return text }
 
-        for attempt in 1...maximumAttempts {
+        for attempt in 0...retryDelays.count {
             do {
                 let session = TranslationSession(installedSource: language, target: modelLanguage)
                 let response = try await session.translate(text)
-                AppLog.agent.notice("Translated \(text.count) chars to \(response.targetText.count), attempt \(attempt)")
+                AppLog.agent.notice("Translated \(text.count) chars to \(response.targetText.count), attempt \(attempt + 1)")
                 return response.targetText
             } catch {
                 let mapped = Self.map(error)
@@ -132,25 +136,27 @@ enum TranslationService {
                     throw mapped
                 }
 
-                // `notInstalled` is not always the truth. On the first run
-                // after a reinstall the service throws it while the pack sits
-                // on the device, then works seconds later untouched. So the
-                // pack itself is asked, and its answer decides which of the
-                // two very different messages the user gets.
-                guard await isPackPresent(language) else {
-                    AppLog.agent.error("Translation failed: pack missing")
-                    throw mapped
-                }
-                guard attempt < maximumAttempts else {
-                    AppLog.agent.error("Translation service never became ready after \(maximumAttempts) attempts")
-                    throw AgentError.translationNotReady
-                }
-
-                AppLog.agent.notice("Translation not ready, retrying (\(attempt))")
-                try? await Task.sleep(for: retryDelay)
+                // Retry unconditionally, and this is the correction to the
+                // first attempt at this fix. That version only retried when
+                // `isPackPresent` said yes — but when the service has not woken
+                // up, *every* question it is asked comes back wrong, that one
+                // included. The guard meant to protect the retry was skipping
+                // it in exactly the case the retry exists for.
+                guard attempt < retryDelays.count else { break }
+                AppLog.agent.notice("Translation not ready, retrying (\(attempt + 1))")
+                try? await Task.sleep(for: retryDelays[attempt])
             }
         }
-        throw AgentError.translationNotReady
+
+        // Out of tries. Only now is it worth asking which of the two very
+        // different messages the user should get, because by this point the
+        // service has had three and a half seconds to answer honestly.
+        if await isPackPresent(language) {
+            AppLog.agent.error("Translation service never became ready, pack is present")
+            throw AgentError.translationNotReady
+        }
+        AppLog.agent.error("Translation failed: pack missing")
+        throw AgentError.translationUnavailable
     }
 
     /// Translates model output back into the user's language.

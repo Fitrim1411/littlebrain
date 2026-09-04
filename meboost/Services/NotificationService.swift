@@ -55,6 +55,11 @@ enum NotificationService {
     static func reschedule(for cards: [Card]) async {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: identifiers)
+        // Delivered ones too. A banner already sitting in Notification Center
+        // carries its cards in `userInfo`, so after a note is deleted it will
+        // still ask about cards that no longer exist — and answering it writes
+        // to the queue for a card the importer can never find.
+        center.removeDeliveredNotifications(withIdentifiers: identifiers)
 
         guard !ReviewSettings.isPaused else {
             AppLog.notif.notice("Reminders paused by the user")
@@ -167,7 +172,9 @@ enum NotificationService {
 #endif
 
     static func cancelAll() {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: identifiers)
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: identifiers)
+        center.removeDeliveredNotifications(withIdentifiers: identifiers)
     }
 
     /// Internal, and the scale is a parameter, so the slot arithmetic can be

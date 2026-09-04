@@ -30,6 +30,19 @@ final class CaptureCoordinator {
 
     private var tasks: [UUID: Task<Void, Never>] = [:]
 
+    /// Notes already attempted this launch, successfully or not.
+    ///
+    /// Without this, a note that cannot be processed — Indonesian material
+    /// with no language pack, say — is retried every single time the note
+    /// list appears, not merely at launch. `HomeView.task` runs on every
+    /// appearance, so returning to the list from any screen would spend
+    /// another model call and show the same error again.
+    ///
+    /// Cleared by relaunching, which is the right moment to try again: that
+    /// is when a missing language pack or a disabled Apple Intelligence may
+    /// have been fixed.
+    private var attempted: Set<UUID> = []
+
     private init() {}
 
     func isProcessing(_ noteID: UUID) -> Bool { inFlight.contains(noteID) }
@@ -37,6 +50,7 @@ final class CaptureCoordinator {
     /// Starts generation for a note, unless it is already running.
     func process(noteID: UUID, container: ModelContainer) {
         guard tasks[noteID] == nil else { return }
+        attempted.insert(noteID)
         inFlight.insert(noteID)
 
         tasks[noteID] = Task { [weak self] in
@@ -52,7 +66,9 @@ final class CaptureCoordinator {
         let descriptor = FetchDescriptor<Note>()
         guard let notes = try? context.fetch(descriptor) else { return }
 
-        let pending = notes.filter { $0.cards.isEmpty && $0.modelText.isEmpty && !$0.isSample }
+        let pending = notes.filter {
+            $0.cards.isEmpty && $0.modelText.isEmpty && !$0.isSample && !attempted.contains($0.id)
+        }
         for note in pending {
             process(noteID: note.id, container: context.container)
         }
@@ -64,6 +80,24 @@ final class CaptureCoordinator {
     func acknowledge(_ noteID: UUID) {
         lastOutcome[noteID] = nil
     }
+
+    /// Deliberate retry, from a button rather than from appearing on screen.
+    func retry(noteID: UUID, container: ModelContainer) {
+        attempted.remove(noteID)
+        lastOutcome[noteID] = nil
+        process(noteID: noteID, container: container)
+    }
+
+#if DEBUG
+    /// Tests need a coordinator that has not seen anything yet.
+    func resetForTesting() {
+        attempted.removeAll()
+        lastOutcome.removeAll()
+        inFlight.removeAll()
+        for task in tasks.values { task.cancel() }
+        tasks.removeAll()
+    }
+#endif
 
     private func finish(noteID: UUID, outcome: CaptureAgent.Outcome) {
         inFlight.remove(noteID)

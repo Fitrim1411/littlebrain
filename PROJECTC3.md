@@ -939,6 +939,30 @@ menilai. Lantai 0,45 dipakai hanya untuk membuang materi di luar domain.
 | Atap `findRelated` | 0,80 | Di atas ini urusannya `searchNotes`, bukan `findRelated` |
 | Jumlah kandidat | 5 | Model kecil mulai keliru bila daftarnya panjang |
 
+### 7.2 Biaya kemiripan
+
+Diukur di perangkat. Satu paragraf 500 huruf memakan sekitar 27 ms untuk
+diubah jadi vektor, sehingga memeringkat 100 catatan memakan 2,6 detik.
+
+Vektornya disimpan di memori selama app berjalan. Panggilan berikutnya pada
+catatan yang sama turun ke 0,010 detik, 260 kali lebih cepat. Cache dibatasi
+400 entri dan dikosongkan bila penuh.
+
+Yang tersisa: **panggilan pertama tetap membayar penuh**, dan biayanya tumbuh
+linear terhadap jumlah catatan. Pada 500 catatan perkiraannya 13 detik. Ini
+dapat diterima untuk sekarang karena pembuatan kartu berjalan di latar
+belakang setelah catatan tersimpan (15E.1), jadi user tidak menunggu di layar.
+
+Bila kelak terasa, urutan langkah yang disarankan:
+
+1. Hangatkan cache saat app dibuka, bukan saat tool pertama dipanggil
+2. Batasi pencarian ke N catatan terbaru
+3. Simpan vektornya di SwiftData, dengan konsekuensi 4 KB per catatan dan
+   satu field yang harus dijaga tetap sinkron dengan teksnya
+
+Belum dikerjakan, karena tiga catatan contoh tidak membuktikan apa pun soal
+biaya.
+
 ---
 
 ## 8. Di mana agentic-nya

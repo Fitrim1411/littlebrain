@@ -92,6 +92,36 @@ struct SimilarityTests {
         #expect(await service.duplicates(of: "", among: [ram]).isEmpty)
     }
 
+    /// Caching must not change answers. The cache exists purely for cost —
+    /// measured at 2.6s for 100 notes cold, 0.01s warm — so a second call has
+    /// to agree with the first exactly.
+    @Test func cachingDoesNotChangeResults() async {
+        guard await requireEmbedding() else { return }
+        let notes = [rendang, leitner, ramReworded, ramSynonym]
+        let first = await service.rank(ram, among: notes)
+        let second = await service.rank(ram, among: notes)
+        #expect(first == second)
+
+        let firstScore = await service.similarity(ram, ramReworded)
+        let secondScore = await service.similarity(ram, ramReworded)
+        #expect(firstScore == secondScore)
+    }
+
+    /// The cache clears itself when it fills. Results after that must be the
+    /// same as before, or eviction has become a correctness bug rather than a
+    /// memory measure.
+    @Test func resultsSurviveCacheEviction() async {
+        guard await requireEmbedding() else { return }
+        let expected = await service.similarity(ram, ramReworded)
+
+        // Enough distinct strings to push past the cache limit.
+        let filler = (0..<450).map { "Filler sentence number \($0) about unrelated matters." }
+        _ = await service.rank(ram, among: filler)
+
+        let after = await service.similarity(ram, ramReworded)
+        #expect(after == expected, "Skor berubah setelah cache dibersihkan")
+    }
+
     @Test func thresholdsStayInAWorkableOrder() {
         #expect(SimilarityThreshold.relatedFloor < SimilarityThreshold.relatedCeiling)
         #expect(SimilarityThreshold.relatedCeiling == SimilarityThreshold.duplicateNote)

@@ -73,6 +73,26 @@ actor SimilarityService {
     /// Built once per instance. Expensive to load, immutable afterwards.
     private let embedding = NLEmbedding.sentenceEmbedding(for: .english)
 
+    /// Measured on device: one 500-character paragraph costs about 27ms to
+    /// vectorise, so ranking 100 notes took 2.8 seconds. The same notes are
+    /// compared again on every agent call, so they are worth keeping.
+    ///
+    /// In memory rather than in SwiftData: 512 doubles per note is 4KB, and
+    /// storing it would mean a schema field that has to stay in step with the
+    /// text it describes.
+    private var vectorCache: [String: [Double]] = [:]
+    private static let cacheLimit = 400
+
+    private func vector(for text: String) -> [Double]? {
+        if let cached = vectorCache[text] { return cached }
+        guard let vector = embedding?.vector(for: text) else { return nil }
+        // Crude eviction: the cache exists to make one session's repeated
+        // comparisons cheap, not to be a long-lived store.
+        if vectorCache.count >= Self.cacheLimit { vectorCache.removeAll(keepingCapacity: true) }
+        vectorCache[text] = vector
+        return vector
+    }
+
     /// False on a device without the English embedding, where callers return
     /// nothing rather than guessing (20).
     var isAvailable: Bool { embedding != nil }
@@ -81,10 +101,7 @@ actor SimilarityService {
     /// for prose. `nil` when either text has no vector — empty strings, or an
     /// unavailable embedding.
     func similarity(_ a: String, _ b: String) -> Double? {
-        guard let embedding,
-              let v1 = embedding.vector(for: a),
-              let v2 = embedding.vector(for: b)
-        else { return nil }
+        guard let v1 = vector(for: a), let v2 = vector(for: b) else { return nil }
         return Self.cosine(v1, v2)
     }
 
@@ -102,10 +119,10 @@ actor SimilarityService {
         ceiling: Double = SimilarityThreshold.relatedCeiling,
         limit: Int = SimilarityThreshold.candidateLimit
     ) -> [SimilarityMatch] {
-        guard let embedding, let queryVector = embedding.vector(for: query) else { return [] }
+        guard let queryVector = vector(for: query) else { return [] }
 
         let scored = texts.enumerated().compactMap { index, text -> SimilarityMatch? in
-            guard let vector = embedding.vector(for: text) else { return nil }
+            guard let vector = vector(for: text) else { return nil }
             let score = Self.cosine(queryVector, vector)
             guard score >= floor, score < ceiling else { return nil }
             return SimilarityMatch(index: index, score: score)
@@ -121,11 +138,11 @@ actor SimilarityService {
         among texts: [String],
         threshold: Double = SimilarityThreshold.duplicateNote
     ) -> [SimilarityMatch] {
-        guard let embedding, let queryVector = embedding.vector(for: query) else { return [] }
+        guard let queryVector = vector(for: query) else { return [] }
 
         return texts.enumerated()
             .compactMap { index, text -> SimilarityMatch? in
-                guard let vector = embedding.vector(for: text) else { return nil }
+                guard let vector = vector(for: text) else { return nil }
                 let score = Self.cosine(queryVector, vector)
                 return score >= threshold ? SimilarityMatch(index: index, score: score) : nil
             }

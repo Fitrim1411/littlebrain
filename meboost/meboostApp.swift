@@ -8,6 +8,7 @@
 import SwiftUI
 import SwiftData
 import UserNotifications
+import OSLog
 
 @main
 struct meboostApp: App {
@@ -20,6 +21,10 @@ struct meboostApp: App {
         container = Result { try AppSchema.makeContainer() }
         UNUserNotificationCenter.current().delegate = notificationDelegate
         NotificationService.registerCategory()
+        // Checked once at launch (11): the reason the model is unavailable
+        // decides what the capture path can offer, and it does not change
+        // while the app is running.
+        AppLog.agent.notice("Apple Intelligence: \(ModelAvailability.current.logLabel, privacy: .public)")
     }
 
     var body: some Scene {

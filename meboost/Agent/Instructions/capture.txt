@@ -99,12 +99,15 @@ the closest wrong option is wrong.
 
 ## Language
 
-CRITICAL: Write everything in the SAME language as the source text.
-If the source is Indonesian, write in Indonesian. If English, write in English.
-Never translate.
+CRITICAL: Write every question, answer and explanation in {{OUTPUT_LANGUAGE}},
+whatever the language of the material you are given.
+
+The material may already have been translated into English before reaching
+you. The user never sees that translation, so never write in the language of
+the material — write in {{OUTPUT_LANGUAGE}} only. See 3B.2 and 3B.4.
 
 Keep established technical terms in their original form. Do not translate
-terms like "router", "RAM", "cache", "stateless" into Indonesian.
+terms like "router", "RAM", "cache", "stateless".
 
 Example of a correct Indonesian card:
   question: "Apa yang terjadi pada isi RAM saat perangkat dimatikan?"

@@ -15,6 +15,31 @@ enum SampleNotes {
     nonisolated static let tag = "contoh"
     private static let seededKey = "didSeedSampleNotes"
 
+#if DEBUG
+    /// Prefilled material for the stage 11 model check. Short on purpose:
+    /// long enough to have a main idea worth summarising, short enough that
+    /// a slow first run is not mistaken for a hang.
+    static let shortMaterial = """
+        RAM dan penyimpanan sering tertukar padahal fungsinya berbeda. RAM menyimpan \
+        data sementara selama aplikasi berjalan, dan isinya hilang begitu perangkat \
+        dimatikan. Penyimpanan menahan data secara permanen, bahkan setelah perangkat \
+        mati. Itu sebabnya menambah RAM membuat perangkat sanggup menjalankan lebih \
+        banyak aplikasi sekaligus, sedangkan menambah penyimpanan hanya membuatnya \
+        muat menyimpan lebih banyak berkas.
+        """
+
+    /// The same material in English. Foundation Models supports 23 languages
+    /// and Indonesian is not among them, so this is the version the model can
+    /// actually read (3B).
+    static let englishMaterial = """
+        RAM and storage are often confused even though they do different jobs. RAM \
+        holds data temporarily while an app is running, and its contents disappear \
+        the moment the device is switched off. Storage keeps data permanently, even \
+        after the device powers down. That is why adding RAM lets a device run more \
+        apps at once, while adding storage only lets it hold more files.
+        """
+#endif
+
     /// Seeded once, and only into a genuinely empty store — a real capture
     /// should never find sample notes sitting next to it.
     static func insertIfNeeded(context: ModelContext) {

@@ -79,10 +79,8 @@ struct NoteDetailView: View {
 
     private var sourceLabel: String {
         switch note.sourceType {
-        case .safariExtension: return "Safari"
         case .screenshot: return "Screenshot"
         case .text: return "Teks dibagikan"
-        case .url: return "Tautan"
         }
     }
 

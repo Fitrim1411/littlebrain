@@ -40,7 +40,7 @@ Dua loop terpisah.
 ### Loop 1 — Reactive (saat menyimpan)
 
 ```
-Capture (Safari Extension / screenshot / share)
+Capture (share teks terpilih / screenshot)
   |
 +--- Planning -> Tool use -> Reflection ---+   max 6 tool call
 |      (LanguageModelSession)              |   "result not ok" -> ulang
@@ -80,102 +80,31 @@ Loop 2 adalah bukti agentic terkuat: agent bertindak tanpa diminta.
 
 ## 3. Input capture
 
-Tiga jalur masuk. **Safari Extension adalah jalur utama**, karena kasus
-penggunaan utama adalah membaca Google AI Mode di Safari.
+Tiga jalur masuk. **Share Sheet teks terpilih adalah jalur utama**, karena
+seleksi user adalah sinyal yang tidak bisa dihasilkan parsing otomatis.
 
-### 3.1 Safari Extension — jalur utama
-
-Ikon di toolbar Safari. Tap saat sedang membaca, extension membaca DOM halaman
-yang sudah dirender, lalu kirim teksnya ke app.
-
-**Cara kerjanya — penting untuk dipahami:**
-
-Extension **tidak merekam apa pun secara otomatis**. Ia hanya aktif saat user
-menekan ikonnya.
-
-```
-User browsing biasa        -> extension diam, tidak tahu apa-apa
-User membuka AI Mode       -> extension masih diam
-User tap ikon extension    -> baru membaca halaman saat itu
-```
-
-Bukan perekam, melainkan tombol "ambil halaman ini".
-
-**Kenapa ini jalur utama:**
-- **Google AI Mode terbaca** langsung dari DOM yang sudah dirender
-- Teks lebih akurat daripada hasil OCR
-- Bisa selektif: hanya konten utama, bukan iklan dan navigasi
-- Tidak perlu keluar dari Safari
-- Tidak membanjiri album foto dengan screenshot
-
-**Distribusi: satu paket dengan app**
-
-Safari Extension adalah target tambahan yang terbungkus di dalam app. User
-mengunduh me.boost sekali, extension ikut terpasang. Tidak ada instalasi
-terpisah.
-
-**Namun user harus mengaktifkannya secara manual:**
-
-```
-Install me.boost
-   |
-Settings > Apps > Safari > Extensions
-   |
-Aktifkan me.boost
-   |
-Beri izin akses situs
-   |
-Ikon muncul di toolbar Safari
-```
-
-Ini friksi nyata. Banyak user tidak akan menemukan langkah ini sendiri.
-
-**Onboarding wajib disediakan:** layar panduan di dalam app yang menjelaskan
-langkah di atas, dengan tombol yang membuka Settings secara langsung
-(`UIApplication.openSettingsURLString`).
-
-**Soal izin akses situs:** user dapat memilih "Allow for One Day" atau
-"Always Allow". Pilihan harian mengharuskan pengulangan setiap hari dan cukup
-mengganggu. Onboarding sebaiknya menyarankan "Always Allow" khusus untuk
-google.com.
-
-**Risiko yang harus disadari:**
-
-| Aspek | Konsekuensi |
-|---|---|
-| JavaScript + manifest.json | Bentuknya berbeda dari sisa project yang murni Swift |
-| Debug lewat Safari Web Inspector | Bukan lewat Xcode seperti target lain |
-| Dua lapis (JS dan Swift) | Komunikasi antar lapis harus dirancang |
-| Struktur HTML Google tidak terdokumentasi | Selector ditemukan lewat inspeksi manual |
-| Google dapat mengubah halamannya | Selector bisa rusak sewaktu-waktu |
-
-**Strategi mitigasi:**
-
-1. **Selector berlapis.** Jangan bergantung pada satu selector. Coba beberapa
-   secara berurutan, dan bila semuanya gagal, ambil seluruh teks halaman
-   sebagai cadangan terakhir.
-2. **Screenshot + OCR tetap tersedia** sebagai jalur cadangan. Bila extension
-   gagal membaca halaman, user masih punya cara menyimpan.
-3. **Batas waktu pengerjaan.** Bila tahap ini memakan waktu berlebihan,
-   lanjutkan ke tahap berikutnya dan kembali nanti.
-
-### 3.2 Screenshot + OCR — cadangan dan pelengkap
-
-Screenshot apa pun, tap preview yang muncul di pojok, Share, masuk ke app.
-Vision framework membaca teksnya.
-
-Berguna untuk:
-- Konten di luar Safari: app lain, PDF, gambar berisi teks
-- Cadangan bila Safari Extension gagal membaca halaman
-- Situasi di mana user sudah terbiasa screenshot
-
-**Peningkatan opsional:** pantau album Screenshots. Saat app dibuka, tawarkan
-memproses screenshot baru.
-
-### 3.3 Share Sheet teks terpilih — universal
+### 3.1 Share Sheet teks terpilih — jalur utama
 
 User memblok teks di app mana pun, tap Share, pilih me.boost. Teks masuk apa
 adanya.
+
+**Kenapa ini jalur utama:**
+
+Kualitas kartu sepenuhnya ditentukan kualitas teks masuk. Teks kotor
+menghasilkan kartu tentang footer dan navigasi, dan kartu itu **lolos
+Verifier** — karena teksnya memang benar ada di sumber. Verifier menangkap
+karangan model, bukan sampah input.
+
+Saat user memblok teks, ia sedang menyatakan bagian mana yang penting. Itu
+kurasi gratis yang tidak dimiliki jalur otomatis mana pun.
+
+| Kelebihan | Sebab |
+|---|---|
+| Tidak ada iklan, navigasi, atau footer | User yang memilih teksnya |
+| Bekerja di app apa pun | Bukan hanya Safari |
+| Tidak ada yang bisa rusak | Tidak bergantung struktur HTML siapa pun |
+| Nol perawatan | Tidak ada selector untuk dijaga |
+| Nol friksi pemasangan | Tidak perlu diaktifkan di Settings |
 
 **Keputusan: hanya menerima teks, tidak menerima URL.**
 
@@ -189,42 +118,90 @@ Menghapus jalur URL menghilangkan satu kelas masalah utuh:
 | Latensi jaringan | Tidak ada network call |
 | `ContentExtractor.swift` | Tidak diperlukan sama sekali |
 
-Teks yang dipilih user selalu lebih bersih daripada hasil parsing otomatis,
-karena user tahu bagian mana yang penting.
-
 **Yang hilang:** menyimpan artikel panjang dengan satu tap. Untuk kasus utama
-(jawaban AI Mode) hal ini tidak relevan, dan Safari Extension sudah menangani
-halaman penuh bila diperlukan.
+(jawaban AI Mode) hal ini tidak relevan — user memblok bagian intinya, dan
+bagian inti itulah yang layak jadi kartu.
+
+### 3.2 Screenshot + OCR — untuk yang bukan teks
+
+Screenshot apa pun, tap preview yang muncul di pojok, Share, masuk ke app.
+Vision framework membaca teksnya.
+
+Berguna untuk:
+- Konten yang tidak bisa diblok: gambar berisi teks, PDF hasil scan
+- App yang tidak mengizinkan seleksi teks
+- Situasi di mana user sudah terbiasa screenshot
+
+**Kelemahannya nyata:** OCR menebak dari piksel, dan hanya membaca yang terlihat
+di layar. Untuk teks yang bisa diblok, 3.1 selalu lebih baik.
+
+### 3.3 Safari Extension — opsional, ditunda
+
+Ikon di toolbar Safari. Tap saat sedang membaca, extension membaca DOM halaman
+yang sudah dirender, lalu kirim teksnya ke app. Bukan perekam: ia hanya aktif
+saat user menekan ikonnya.
+
+**Keputusan: tidak dikerjakan untuk versi ini.**
+
+Alasannya bukan biaya dua hari pengerjaan, melainkan tiga hal berikut.
+
+**1. Menyelesaikan masalah yang sudah selesai.** Yang ditawarkan extension
+dibanding 3.1 hanyalah satu tap alih-alih blok-lalu-share. Itu kenyamanan,
+bukan kemampuan baru.
+
+**2. Menghasilkan teks yang lebih kotor, bukan lebih bersih.** Halaman AI Mode
+memuat kotak pencarian, daftar sumber, "People also ask", penelusuran terkait,
+disclaimer, dan footer. Selector yang tepat bisa menghindarinya — selama
+selector-nya masih benar.
+
+**3. Gagalnya diam-diam.** Struktur HTML Google tidak terdokumentasi dan dapat
+berubah kapan saja. Mitigasi yang wajar untuk selector rusak adalah mengambil
+seluruh teks halaman sebagai cadangan. Artinya extension tidak mati dengan
+jelas — ia mulai menyuapi agent teks navigasi, dan kartu yang dihasilkan lolos
+Verifier. **Gagal diam-diam lebih berbahaya daripada gagal terang-terangan.**
+
+Ditambah beban tetap: target JavaScript di project yang seluruhnya Swift, debug
+lewat Safari Web Inspector alih-alih Xcode, dan friksi pemasangan (user harus
+mengaktifkan sendiri lewat Settings > Apps > Safari > Extensions, lalu memberi
+izin per-situs) yang menuntut layar onboarding tersendiri.
+
+**Satu-satunya kasus di mana extension benar-benar menang:** percakapan
+multi-turn panjang, di mana seluruh Q&A ada di DOM dan bisa diambil sekali tap.
+Penanganannya tanpa extension dijelaskan di 3.5.
+
+**Bila kelak dikerjakan,** dua hal yang wajib ada: selector berlapis dengan
+cadangan terakhir, dan `OnboardingView.swift` dengan tombol yang membuka
+Settings langsung (`UIApplication.openSettingsURLString`).
 
 **Konsekuensi arsitektur:** ketiga jalur masuk menghasilkan teks siap pakai.
 Tidak ada tahap fetch, tidak ada parsing HTML di app utama.
 
 ```
-Safari Extension  -> teks dari DOM
+Share Sheet       -> teks yang diblok user      (jalur utama)
 Screenshot        -> teks dari OCR
-Share Sheet       -> teks yang diblok user
+Safari Extension  -> teks dari DOM              (opsional, belum dibuat)
 ```
 
-URL sumber tetap disimpan sebagai metadata bila tersedia (dari Safari
-Extension), tetapi hanya untuk rujukan — tidak pernah diambil isinya.
+URL sumber tetap disimpan sebagai metadata bila tersedia, tetapi hanya untuk
+rujukan — tidak pernah diambil isinya.
 
-### 3.4 Aturan satu tap sama dengan satu catatan
+### 3.4 Aturan satu share sama dengan satu catatan
 
 Yang menentukan apa yang tersimpan bukan isi Safari, melainkan **kapan user
-menekan tombol capture**.
+menekan Share**.
 
 ```
-Cari "router tuh apa"      -> baca -> TAP -> Note #1
+Cari "router tuh apa"      -> baca -> blok -> SHARE -> Note #1
 Hapus, ganti pertanyaan
-Cari "wifi cara kerjanya"  -> baca -> TAP -> Note #2
+Cari "wifi cara kerjanya"  -> baca -> blok -> SHARE -> Note #2
 ```
 
 Dua catatan terpisah. Menghapus pertanyaan di Safari tidak berpengaruh pada
 data yang sudah tersimpan, karena teksnya sudah disalin ke database app.
 
-**Bila user lupa menekan tombol sebelum berpindah, materi itu hilang.** App
-tidak memiliki akses ke history Safari, sehingga tidak ada cara memulihkannya.
-Ini konsekuensi dari batasan platform, bukan kekurangan yang bisa diperbaiki.
+**Bila user lupa menyimpan sebelum berpindah, materi itu hilang.** App tidak
+memiliki akses ke history Safari, sehingga tidak ada cara memulihkannya. Ini
+konsekuensi dari batasan platform, bukan kekurangan yang bisa diperbaiki.
 
 **Nilai tambah dari pencarian berurutan:** karena "router" dan "wifi" bertema
 sama, `findRelated` akan mendeteksi keterkaitannya saat catatan kedua disimpan.
@@ -235,10 +212,31 @@ kaya daripada pencarian terpisah.
 
 ### 3.5 Percakapan multi-turn di AI Mode
 
-Bila user bertanya beberapa kali berturut-turut, DOM halaman memuat **seluruh
-percakapan**: pertanyaan 1, jawaban 1, pertanyaan 2, jawaban 2, dan seterusnya.
+Bila user bertanya beberapa kali berturut-turut, halaman memuat seluruh
+percakapan: pertanyaan 1, jawaban 1, pertanyaan 2, jawaban 2, dan seterusnya.
 
-**Keputusan: ambil seluruh percakapan, biarkan agent yang memisah.**
+**Keputusan: user membagi sendiri lewat beberapa kali share, agent yang
+menyambungkan.**
+
+Tanpa Safari Extension, tidak ada cara mengambil seluruh percakapan sekali tap.
+Gantinya user memblok per bagian dan share dua atau tiga kali. Ini terdengar
+seperti kemunduran, tetapi hasilnya justru setara — karena penyambungannya
+memang tugas agent, bukan tugas capture:
+
+```
+Observe    -> 3 catatan tersimpan berurutan:
+              "router apa", "wifi gimana", "resep rendang"
+
+Reflection -> "Dua pertama satu topik dan saling melengkapi.
+               Yang ketiga tidak berhubungan.
+
+               Tindakan: buat kartu penghubung dari dua pertama.
+               Simpan yang ketiga sebagai catatan terpisah."
+```
+
+`findRelated` mendeteksi keterkaitan antar catatan, dan agent dapat menyusun
+kartu yang mencakup keseluruhan alur pemahaman user — lebih bernilai daripada
+satu kartu per pertanyaan.
 
 Alternatif yang ditolak:
 
@@ -247,27 +245,9 @@ Alternatif yang ditolak:
 | Ambil jawaban terakhir saja | Kehilangan konteks. "Kalau begitu gimana?" tidak dapat dipahami tanpa pertanyaan sebelumnya |
 | Pisahkan otomatis per pertanyaan | Memutus alur pemahaman yang justru bernilai |
 
-**Ini menjadi titik agentic tambahan:**
-
-```
-Observe    -> 3 pertanyaan dalam satu sesi:
-              "router apa", "wifi gimana", "resep rendang"
-
-Reflection -> "Dua pertama satu topik dan saling melengkapi.
-               Yang ketiga tidak berhubungan.
-
-               Tindakan: buat kartu dari dua pertama sebagai satu
-               kesatuan. Simpan yang ketiga sebagai catatan
-               terpisah tanpa kartu, atau tanyakan ke user."
-```
-
-Bila seluruh pertanyaan saling berkaitan, agent dapat menyusun kartu yang
-mencakup keseluruhan alur pemahaman user — lebih bernilai daripada satu kartu
-per pertanyaan.
-
-**Implementasi:** `extractContent` mengembalikan teks dengan penanda batas
-antar giliran percakapan, misalnya `[Q] ... [A] ...`. Agent membaca penanda itu
-untuk menilai keterkaitan antar bagian.
+**Bila Safari Extension kelak dikerjakan,** `extractContent` mengembalikan teks
+dengan penanda batas antar giliran (`[Q] ... [A] ...`), dan agent membaca
+penanda itu alih-alih batas antar catatan. Logika penyambungannya sama.
 
 ### 3.6 Catatan batasan
 
@@ -281,41 +261,133 @@ Yang bisa dioptimalkan hanya jumlah langkahnya.
 
 ## 3B. Bahasa
 
-Ada dua lapisan bahasa yang harus dipisahkan, dan keduanya diperlakukan berbeda.
+Bagian ini ditulis ulang setelah pengujian di perangkat pada tahap 11. Asumsi
+awalnya salah, dan cara salahnya penting: **Foundation Models tidak mendukung
+Bahasa Indonesia.**
 
-### 3B.1 Instructions selalu Bahasa Inggris
+### 3B.1 Temuan: model tidak membaca Bahasa Indonesia
 
-Model on-device secara signifikan lebih kuat memahami perintah dalam Bahasa
-Inggris. Seluruh `instructions` ditulis dalam Inggris, tanpa pengecualian.
+`SystemLanguageModel.default.supportedLanguages` mengembalikan 23 bahasa:
 
-Ini menyangkut **cara model berpikir**, bukan bahasa yang dibaca user.
+```
+da, de, en, en-AU, en-GB, es, es-419, es-US, fr, fr-CA, it, ja, ko,
+nb, nl, pt, pt-PT, sv, tr, vi, zh, zh-HK, zh-TW
+```
 
-### 3B.2 Output mengikuti bahasa materi
+Tidak ada `id`. Vietnam ada, Indonesia tidak.
 
-| Materi | Kartu |
+Hasil pengujian di iPhone 17, iOS 26.4:
+
+| Masukan | Hasil |
 |---|---|
-| Bahasa Indonesia | Bahasa Indonesia |
-| Bahasa Inggris | Bahasa Inggris |
-| Campuran | Ikuti bahasa dominan |
+| Materi Inggris | Diringkas, ±2,5 detik |
+| **Materi Indonesia (cukup panjang)** | **Ditolak** — `unsupportedLanguageOrLocale` |
+| Materi Indonesia (dua kalimat) | Diterima, tetapi dijawab dalam Inggris |
+| Materi campuran | Diterima, dijawab dalam Inggris |
 
-**Kenapa tidak diterjemahkan ke Inggris:** user membaca materi dalam bahasa
-tertentu dan mengingatnya dalam bahasa itu. Kartu berbahasa berbeda menguji
-kemampuan menerjemahkan, bukan mengingat.
+**Pemeriksaan bahasa terjadi pada masukan, bukan keluaran.** Ini pembedaan
+yang menyelamatkan konsep app: model menolak *membaca* Indonesia, tetapi
+bersedia *menulis* Indonesia bila diminta lewat instructions Inggris.
 
-Instruksi bahasa disampaikan secara eksplisit di dalam instructions Inggris:
+### 3B.2 Keputusan: terjemahkan masuk, jawab keluar dalam Indonesia
 
 ```
-Generate flashcards and multiple-choice questions from the text below.
-
-CRITICAL: Write all questions, answers, options, and explanations in
-the SAME language as the source text. If the source is Indonesian,
-write in Indonesian. Do not translate.
-
-Keep established technical terms in their original form. Do not translate
-terms like "router", "RAM", "cache" into Indonesian.
+Materi Indonesia
+   |  Translation framework, di perangkat, offline
+Teks Inggris                    <- user tidak pernah melihat ini
+   |  Foundation Models, instructions Inggris, "always reply in Indonesian"
+Kartu Bahasa Indonesia
 ```
 
-### 3B.3 Istilah teknis dipertahankan
+Terbukti di perangkat (iPhone 17, iOS 26.4): materi Indonesia menghasilkan
+ringkasan Indonesia dalam **2,2 sampai 4,3 detik**, seluruhnya on-device.
+Terjemahannya sendiri hanya sepersekian detik; sisanya waktu model.
+
+Sebarannya cukup lebar untuk dianggap serius: 4 detik terlalu lama untuk
+ditunggu user di layar. Ini menguatkan 15E.1 — catatan disimpan lebih dulu,
+kartunya menyusul di latar belakang.
+
+**Kenapa tidak menyerah saja ke kartu Inggris:** user membaca materi dalam
+bahasa tertentu dan mengingatnya dalam bahasa itu. Kartu berbahasa berbeda
+menguji kemampuan menerjemahkan, bukan mengingat. Terjemahan di tengah tidak
+melanggar prinsip itu karena hasil akhirnya tetap Bahasa Indonesia.
+
+| Materi | Terjemahan | Kartu |
+|---|---|---|
+| Bahasa Indonesia | ya, ke Inggris | Bahasa Indonesia |
+| Bahasa Inggris | tidak | Bahasa Inggris |
+| Bahasa lain yang didukung model | tidak | Bahasa materi |
+| Bahasa lain yang tidak didukung | bila tersedia di Translation | Bahasa materi |
+
+### 3B.3 Instructions selalu Bahasa Inggris
+
+Aturan ini sudah ada sebelumnya karena model lebih kuat memahami perintah
+Inggris. Setelah tahap 11 aturannya menjadi **wajib secara teknis**, bukan
+sekadar preferensi:
+
+Instructions pendek yang sebagian besar Indonesia — misalnya
+`"Write one question. Format: Pertanyaan: ... Jawaban: ..."` — **ditolak**
+dengan `unsupportedLanguageOrLocale`.
+
+Aturannya bukan "tidak boleh ada satu pun kata Indonesia", melainkan
+**instructions harus didominasi Inggris**. Diuji di perangkat: contoh kartu
+Indonesia yang ditempel di dalam instructions Inggris yang memadai tetap
+diterima, baik satu contoh maupun dua. Ini penting, karena few-shot Indonesia
+adalah penjaga kualitas yang diwajibkan 3B.8.
+
+Nama bahasa keluaran tetap harus disebut dalam Inggris:
+
+```
+Benar : Always reply in Indonesian, whatever the language of the material.
+Salah : Selalu jawab dalam Bahasa Indonesia.
+```
+
+### 3B.4 Bahasa keluaran adalah parameter, bukan "ikuti materi"
+
+Sebelumnya instructions berbunyi *"write in the same language as the material"*.
+Setelah terjemahan masuk ke alur, kalimat itu salah: materi yang sampai ke
+model sudah berbahasa Inggris, sedangkan user harus membaca Indonesia.
+
+```swift
+func summarize(_ text: String, replyIn language: Locale.Language) async throws -> String
+```
+
+Bahasa asli materi dibawa terpisah dari teks yang dikirim ke model.
+
+### 3B.5 Paket bahasa hanya bisa diaktifkan lewat lembar Apple
+
+Temuan yang tidak tercantum di dokumentasi, dan menghabiskan waktu paling
+banyak di tahap 11:
+
+| Cara | Hasil |
+|---|---|
+| Unduh lewat app Translate | Tidak terdaftar untuk framework |
+| `session.prepareTranslation()` | **Selesai tanpa error, tidak mengunduh apa pun** |
+| `TranslationSession(installedSource:)` | `notInstalled` |
+| **`.translationPresentation`** | **Berhasil** |
+
+`prepareTranslation()` adalah nama yang tepat untuk pekerjaan ini dan tetap
+tidak melakukannya. Ia gagal secara diam-diam, sama seperti kasus
+`UserNotificationsUI` di tahap 8.
+
+**Konsekuensi produk:** onboarding wajib memunculkan lembar penerjemah Apple
+sekali. Aktivasi ini tidak bisa disiapkan diam-diam di latar belakang.
+
+Setelah aktif, `TranslationSession(installedSource:target:)` bisa dipanggil
+dari mana saja termasuk latar belakang, dan berjalan offline.
+
+### 3B.6 Deteksi bahasa di kode
+
+Dilakukan menggunakan `NLLanguageRecognizer` dari Natural Language framework,
+bukan ditebak oleh model. Hasilnya menentukan dua hal:
+
+1. Perlu diterjemahkan atau tidak, sebelum model dipanggil
+2. Bahasa keluaran yang diminta ke model
+
+Menyerahkan deteksi bahasa ke model tidak mungkin di sini: model menolak
+materinya sebelum sempat menilai apa pun.
+
+### 3B.7 Istilah teknis dipertahankan
 
 ```
 Benar : "Apa yang terjadi pada isi RAM saat perangkat dimatikan?"
@@ -326,35 +398,60 @@ Istilah teknis justru bagian yang perlu diingat. Menerjemahkannya
 menghilangkan nilai kartunya, dan membuat user tidak mengenali istilah itu
 saat menemuinya kembali.
 
-### 3B.4 Few-shot untuk materi Indonesia
+Risiko ini bertambah karena adanya lapisan terjemahan: Translation framework
+dapat menerjemahkan "storage" menjadi "penyimpanan" di teks perantara. Yang
+dijaga adalah **istilah di kartunya**, dan itu diatur lewat instructions.
 
-Karena model lebih lemah menghasilkan Bahasa Indonesia, sertakan **satu contoh
-kartu Indonesia yang baik** di dalam instructions. Contoh konkret jauh lebih
-efektif daripada perintah abstrak bagi model kecil.
+### 3B.8 Kualitas keluaran Indonesia perlu dijaga
 
-Untuk materi Inggris, few-shot umumnya tidak diperlukan.
+Bahasa Indonesia bukan bahasa yang dilatih khusus, jadi kualitasnya di bawah
+bahasa yang didukung resmi. Dari 5 percobaan pada materi yang sama:
 
-### 3B.5 Deteksi bahasa di kode
+- 4 dari 5 faktanya benar
+- 1 dari 5 melewatkan fakta kunci (tidak salah, tetapi tidak lengkap)
+- Sesekali muncul kata Melayu, misalnya "Storan" untuk storage
 
-Dilakukan menggunakan `NLLanguageRecognizer` dari Natural Language framework,
-bukan ditebak oleh model. Hasilnya diteruskan ke instructions sebagai konteks
-eksplisit.
+**Sebagian cacatnya berasal dari lapisan terjemahan, bukan dari model.**
+Contoh yang terekam saat pengujian:
 
-Menyerahkan deteksi bahasa ke model berarti membuang satu langkah reasoning
-untuk sesuatu yang bisa dihitung secara deterministik.
+```
+Asli       : "RAM dan penyimpanan sering tertukar"
+Terjemahan : "RAM and storage are often exchanged"     <- sudah meleset di sini
+Kartu      : "RAM dan penyimpanan sering diganti"      <- model setia pada
+                                                          masukan yang salah
+```
 
-### 3B.6 Jalur mundur
+Model menerjemahkan dengan setia apa yang diterimanya. Kesalahan masuk di
+langkah sebelumnya. Ini persis risiko yang disebut 17.1: Verifier mencocokkan
+ke `modelText`, sehingga kesalahan terjemahan **tidak akan tertangkap** di
+lapisan itu.
 
-Bila hasil Bahasa Indonesia ternyata tidak konsisten setelah beberapa iterasi
-instructions, opsi mundur yang tersedia:
+Penjaganya bukan Verifier melainkan 3B.7 — istilah teknis dipertahankan apa
+adanya, sehingga bagian kartu yang paling perlu diingat tidak melewati
+terjemahan sama sekali.
 
-1. Pertanyaan Indonesia, istilah teknis tetap Inggris (sudah menjadi aturan)
-2. Perbanyak few-shot Indonesia
-3. Pemeriksaan tambahan di Verifier: tolak kartu yang bahasanya tidak sesuai
-   dengan bahasa materi
+Dua penjaga yang sudah direncanakan menjadi **wajib**, bukan opsional:
 
-Menerjemahkan seluruh output ke Inggris adalah pilihan terakhir, dan sebaiknya
-dihindari karena mengurangi nilai kartunya bagi user.
+1. **Few-shot Indonesia**: sertakan satu atau dua contoh kartu Indonesia yang
+   baik di dalam instructions. Contoh konkret jauh lebih efektif daripada
+   perintah abstrak bagi model kecil. Sudah diuji aman terhadap aturan 3B.3.
+2. **Verifier** (17): kartu yang jawabannya tidak ada di teks sumber dibuang.
+
+### 3B.9 Jalur mundur
+
+Bila kualitas Indonesia tetap tidak memadai:
+
+1. Perbanyak few-shot Indonesia
+2. Pemeriksaan tambahan di Verifier: tolak kartu yang bahasanya tidak sesuai
+3. Materi Indonesia disimpan tanpa kartu, user membuat kartunya sendiri
+
+Pilihan ketiga selalu tersedia dan tidak pernah menjadi jalan buntu (20).
+
+### 3B.10 Bila paket bahasa tidak tersedia
+
+Materi tetap tersimpan. App menjelaskan bahwa kartunya belum bisa dibuat
+otomatis, dan menawarkan pembuatan kartu manual. Sama seperti seluruh jalur
+kegagalan lain di app ini.
 
 ---
 
@@ -1206,8 +1303,9 @@ Yang memicu loop berputar ulang:
 | Framework | Untuk |
 |---|---|
 | SwiftUI | tampilan |
-| **Safari Web Extension** | menangkap konten halaman (jalur utama) |
-| Share Extension | menerima screenshot, teks, URL |
+| **Translation** | materi Indonesia -> Inggris sebelum model, lihat 3B.2 |
+| **Share Extension** | menerima teks terpilih dan screenshot (jalur utama) |
+| Safari Web Extension | menangkap konten halaman (opsional, lihat 3.3) |
 | **Notification Content Extension** | jawab kartu di dalam notifikasi |
 | **WidgetKit** | kartu di home screen |
 | Vision | OCR dari screenshot |
@@ -1263,19 +1361,24 @@ menyediakannya.
 ## 12. Batasan yang sudah diputuskan
 
 **Tidak ada penangkapan otomatis dari Safari.** iOS tidak mengizinkan app
-membaca layar app lain atau history Safari. Safari Extension adalah jalur
-terdekat, satu tap.
+membaca layar app lain atau history Safari. Jalur terdekat adalah user memblok
+teksnya sendiri lalu share.
 
 **Notifikasi tidak dapat memaksa user berhenti.** Tidak bisa mem-pause app lain,
 mengunci layar, atau menuntut jawaban. Yang bisa dilakukan adalah membuat
 menjawab jadi sangat mudah.
 
 **Google AI Mode tidak terbaca lewat URL.** Halamannya dirender JavaScript.
-Harus lewat Safari Extension (baca DOM) atau screenshot (OCR).
+Harus lewat teks yang diblok user, screenshot (OCR), atau Safari Extension
+(baca DOM) bila kelak dikerjakan.
 
 **Tidak ada pengambilan URL.** Ketiga jalur masuk menghasilkan teks langsung.
 Ini keputusan sadar untuk menghilangkan masalah paywall, halaman JS-heavy, dan
 parsing yang tidak dapat diandalkan.
+
+**Foundation Models tidak mendukung Bahasa Indonesia.** Materi Indonesia
+ditolak sebelum diproses. Diatasi dengan menerjemahkannya ke Inggris di
+perangkat lebih dulu; kartunya tetap Bahasa Indonesia. Lihat 3B.
 
 **Model on-device tidak andal menilai jawaban terbuka.** Karena itu format
 essay ditunda, dan flashcard menggunakan self-assessment.
@@ -1290,9 +1393,11 @@ distraktor diambil dari konsep lain di teks yang sama.
 ```
 Note
 - id, createdAt
-- sourceType (safariExtension / screenshot / text / url)
+- sourceType (screenshot / text)
 - sourceURL (opsional)
 - rawText
+- modelText            teks yang benar-benar dibaca model, lihat 3B.2 dan 17
+- modelLanguage        bahasa modelText, biasanya "en"
 - summary
 - tags [String]
 - cards [Card]
@@ -1357,8 +1462,10 @@ me.boost/
 |   +-- TimeScale.swift           production / debug
 |   +-- NotificationService.swift penjadwalan + kategori
 +-- Agent/
-|   +-- AgentProvider.swift       protocol
+|   +-- AgentProvider.swift       protocol + AgentError
 |   +-- FoundationModelsProvider.swift
+|   +-- ModelAvailability.swift   status Apple Intelligence, lihat 3B.1
+|   +-- TranslationService.swift  jembatan bahasa, lihat 3B.2
 |   +-- Instructions/
 |   |   +-- capture.txt           instructions loop 1
 |   |   +-- schedule.txt          instructions loop 2
@@ -1386,7 +1493,6 @@ me.boost/
 |   +-- ReviewView.swift
 |   +-- NoteDetailView.swift
 |   +-- LeitnerBoxView.swift      visualisasi 5 kotak
-|   +-- OnboardingView.swift      panduan aktifkan Safari extension
 |   +-- SettingsView.swift
 |   +-- DebugPanelView.swift      #if DEBUG
 |   +-- LogViewerView.swift       OSLogStore, lihat 15H.3
@@ -1401,12 +1507,13 @@ me.boost/
 +-- ShareExtension/
 +-- NotificationExtension/
 |   +-- NotificationViewController.swift   kartu di dalam notifikasi
-+-- SafariExtension/
+|
+|   --- OPSIONAL, kerjakan bila waktu tersisa ---
++-- SafariExtension/              ditunda, lihat 3.3
 |   +-- manifest.json
 |   +-- content.js                baca DOM halaman
 |   +-- SafariWebExtensionHandler.swift
-|
-|   --- OPSIONAL, kerjakan bila waktu tersisa ---
+|   +-- OnboardingView.swift      panduan aktifkan extension
 +-- Widget/
     +-- CardWidget.swift
     +-- CardWidgetView.swift
@@ -1437,7 +1544,7 @@ Kerjakan berurutan. Build (Cmd+R) setelah setiap tahap.
 | 7 | Notifikasi dasar (tap untuk buka app) | pengingat muncul |
 | 8 | **Notification Content Extension** | kartu dijawab di notifikasi |
 | 9 | Latihan bebas + Settings ritme | user bisa jawab kapan saja |
-| 10 | **Safari Extension** + onboarding | AI Mode terbaca dari toolbar |
+| 10 | ~~Safari Extension~~ **ditunda**, lihat 3.3 | dilewati |
 | 11 | Foundation Models sekali jalan | model meringkas satu teks |
 | 12 | 5 Tools | tiap tool jalan sendiri |
 | 13 | CaptureAgent (loop 1) | kartu dibuat otomatis |
@@ -1476,12 +1583,13 @@ oke". Tanpa ini, iterasi instructions hanya menebak-nebak.
 **Tahap 2 (Debug mode):** dikerjakan lebih awal karena seluruh pengujian
 Leitner bergantung padanya. Tanpa ini, menguji box 5 memerlukan 30 hari.
 
-**Tahap 10 (Safari Extension):** ditempatkan setelah alur inti berjalan, bukan
-di awal. Bentuknya berbeda dari sisa project (JavaScript, debug lewat Safari
-Web Inspector), dan struktur HTML Google tidak terdokumentasi.
+**Tahap 10 (Safari Extension): ditunda, tidak dikerjakan untuk versi ini.**
+Alasan lengkapnya di 3.3. Ringkasnya: yang ditawarkannya dibanding share teks
+terpilih hanya satu tap alih-alih blok-lalu-share, sementara teks yang
+dihasilkannya lebih kotor dan cara gagalnya diam-diam.
 
-Batas waktu: bila tahap ini memakan lebih dari dua hari, lanjutkan ke tahap 11
-dan kembali nanti. Screenshot + OCR sudah menangani kasus yang sama.
+Dua hari itu dipakai untuk tahap 11-15 (agent), bagian yang tidak punya
+pengganti.
 
 Jangan lupa layar onboarding — user harus diarahkan mengaktifkan extension di
 Settings, dan itu tidak akan ditemukan sendiri.
@@ -1665,9 +1773,8 @@ Sinyal-sinyal ini juga menjadi masukan bagi agent, bukan hanya bagi developer.
 
 ## 15D. Aturan integritas data
 
-Empat target menyentuh data yang sama: app utama, Share Extension, Safari
-Extension, Notification Extension. Ini sumber bug paling umum pada app dengan
-banyak extension.
+Tiga target menyentuh data yang sama: app utama, Share Extension, Notification
+Extension. Ini sumber bug paling umum pada app dengan banyak extension.
 
 ### 15D.1 Hanya app utama yang menulis SwiftData
 
@@ -2016,8 +2123,8 @@ Filter: subsystem:com.fitrimaharani.meboost
 ```
 
 Real-time, dapat difilter per kategori, dan menangkap log dari **semua target**
-termasuk extension. Ini satu-satunya cara melihat log Notification Extension
-dan Safari Extension, karena keduanya tidak berjalan di bawah debugger Xcode.
+termasuk extension. Ini satu-satunya cara melihat log Share Extension dan
+Notification Extension, karena keduanya tidak berjalan di bawah debugger Xcode.
 
 **Xcode console** — otomatis muncul saat app dijalankan dari Xcode. Praktis,
 tetapi hanya menangkap app utama dan hilang saat app berhenti.
@@ -2106,16 +2213,17 @@ dapat menunjukkannya.
 
 ### 15I.2 Demo harus berjalan tanpa internet
 
-Bila koneksi di tempat presentasi bermasalah, Safari Extension tidak dapat
-didemokan.
+Bila koneksi di tempat presentasi bermasalah, membuka Google AI Mode secara
+langsung tidak dapat didemokan.
 
-Siapkan skenario cadangan yang seluruhnya offline. Ini justru menjadi poin
+Siapkan skenario cadangan yang seluruhnya offline: teks materi sudah tersimpan
+di clipboard atau di app Notes, lalu diblok dan di-share seperti biasa. Ini justru menjadi poin
 kuat: seluruh pemrosesan me.boost memang berjalan on-device, sehingga demo
 tanpa internet bukan keterbatasan melainkan bukti.
 
 ### 15I.3 Urutan demo yang disarankan
 
-1. Simpan satu materi lewat Safari Extension — tunjukkan kecepatannya
+1. Blok teks materi, Share ke me.boost — tunjukkan kecepatannya
 2. Buka TraceView — tunjukkan urutan tool call
 3. Simpan materi kedua yang setopik — tunjukkan kartu penghubung muncul
 4. Picu notifikasi — jawab tanpa membuka app
@@ -2182,7 +2290,6 @@ sekadar "terjadi kesalahan".
 | Model tidak tersedia | "Apple Intelligence belum aktif" | Buka Settings, atau lanjut mode manual |
 | Agent gagal | "Belum berhasil membuat kartu" | Coba lagi, atau buat manual |
 | Teks terlalu pendek | "Materinya agak singkat untuk dibuat kartu" | Simpan saja, atau tambah teks |
-| Safari Extension tidak aktif | "Extension belum diaktifkan" | Buka panduan onboarding |
 
 Aturan: sebutkan apa yang terjadi, lalu tawarkan jalan keluar. Jangan pernah
 menyisakan layar tanpa langkah berikutnya.
@@ -2229,9 +2336,29 @@ menyisakan layar tanpa langkah berikutnya.
 
 ## 17. Verifikasi (guardrail)
 
-Yang wajib dicek di kode, bukan oleh model:
+### 17.1 Jangkar pemeriksaan
 
-1. **Jawaban kartu harus ada di teks sumber**, kalau tidak buang kartunya
+Aturan nomor 1 di bawah mencocokkan jawaban kartu ke teks sumber. Sejak materi
+Indonesia diterjemahkan lebih dulu (3B.2), "teks sumber" perlu ditegaskan:
+
+**Yang dicocokkan adalah `modelText`, bukan `rawText`.**
+
+Kartu lahir dari teks yang dibaca model. Bila materi aslinya Indonesia dan
+model membaca terjemahan Inggrisnya, mencocokkan ke `rawText` akan menolak
+kartu yang sebenarnya benar — kata-katanya memang tidak akan sama.
+
+Karena itu `modelText` disimpan, bukan dibuang setelah dipakai. Untuk materi
+berbahasa Inggris, `modelText` sama dengan `rawText` dan tidak ada bedanya.
+
+Konsekuensi yang harus diterima: jaminannya menjadi **"jawaban ada di teks
+yang dibaca model"**, bukan "ada di teks yang dibaca user". Kesalahan
+terjemahan tidak akan tertangkap di lapisan ini. Itu risiko terjemahan, bukan
+risiko halusinasi, dan penjaganya berbeda (3B.8).
+
+### 17.2 Yang wajib dicek di kode, bukan oleh model
+
+1. **Jawaban kartu harus ada di teks sumber** (`modelText`, lihat 17.1),
+   kalau tidak buang kartunya
 2. **Ringkasan tidak memuat entitas atau angka di luar teks**
 3. **Multiple choice punya tepat satu jawaban benar** dan minimal 3 opsi
 4. **Pertanyaan tidak duplikat** dengan kartu yang sudah ada
@@ -2247,8 +2374,8 @@ membuat kartu manual.
 ## 18. Capability & permission
 
 **Signing & Capabilities:**
-- **App Groups** — berbagi data antara app, Share Extension, Safari Extension,
-  Notification Extension, dan Widget. **Wajib, semua target membutuhkannya.**
+- **App Groups** — berbagi data antara app, Share Extension, Notification
+  Extension, dan Widget. **Wajib, semua target membutuhkannya.**
 - Siri
 - Background Modes, Background processing
 
@@ -2260,8 +2387,6 @@ membuat kartu manual.
 | `NSSpeechRecognitionUsageDescription` | "Untuk memahami perintah suaramu" |
 
 Notifikasi diminta lewat `UNUserNotificationCenter` saat runtime.
-
-Safari Extension memerlukan izin per-situs dari user.
 
 ---
 
@@ -2300,7 +2425,8 @@ TraceView mengambil data dari `session.transcript`.
 | Kondisi | Yang terjadi |
 |---|---|
 | Apple Intelligence tidak tersedia | Mode highlight-only: simpan teks, kartu dibuat manual |
-| Safari Extension tidak diizinkan user | Screenshot dan Share Sheet tetap tersedia |
+| Paket bahasa belum aktif | Simpan teks, tawarkan aktivasi lewat lembar Apple (3B.5), kartu manual sementara |
+| Bahasa materi tidak didukung model maupun Translation | Simpan teks tanpa kartu, tawarkan kartu manual |
 | OCR gagal atau teks tidak terbaca | User paste teks manual |
 | Verifier menyaring semua kartu | Simpan catatan tanpa kartu, tawarkan buat manual |
 | Izin notifikasi ditolak | Widget + review dalam app tetap berjalan |

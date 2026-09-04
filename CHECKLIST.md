@@ -79,7 +79,7 @@ Prompt: *"Kerjakan tahap 2: TimeScale dan panel debug sesuai bagian 15B."*
 
 ---
 
-## Tahap 3 — Share Extension (1 hari)
+## Tahap 3 — Share Extension (1 hari) — **jalur masuk utama**
 
 Prompt: *"Kerjakan tahap 3: Share Extension yang menerima teks terpilih, tulis ke CaptureQueue."*
 
@@ -223,26 +223,23 @@ Prompt: *"Kerjakan tahap 9: mode latihan bebas dan layar Settings sesuai 3F.3 da
 
 ---
 
-## Tahap 10 — Safari Extension (2 hari, batas waktu)
+## Tahap 10 — Safari Extension — **DITUNDA, tidak dikerjakan**
 
-Prompt: *"Kerjakan tahap 10: Safari Web Extension yang membaca DOM. Lihat 3.1."*
+Keputusan lengkapnya di PROJECTC3 3.3. Ringkasnya:
 
-- [ ] File > New > Target > Safari Extension
-- [ ] `manifest.json`
-- [ ] `content.js` — baca DOM
-- [ ] **Selector berlapis** — beberapa kandidat, cadangan ambil seluruh teks
-- [ ] Penanda `[Q]` dan `[A]` untuk percakapan multi-turn
-- [ ] `SafariWebExtensionHandler.swift` — terima dari JS, tulis ke CaptureQueue
-- [ ] `OnboardingView.swift` — panduan aktifkan extension
-- [ ] Tombol buka Settings langsung
+- Jalur masuk utama adalah **teks terpilih lalu Share** (tahap 3, sudah jadi)
+- Yang ditawarkan extension hanya satu tap alih-alih blok-lalu-share
+- Teks dari DOM justru lebih kotor: navigasi, sumber, "People also ask", footer
+- Selector bergantung HTML Google yang bisa berubah, dan **gagalnya diam-diam**
+- Menambah target JavaScript ke project yang seluruhnya Swift
 
-### Uji
-- [ ] Settings > Apps > Safari > Extensions > aktifkan
-- [ ] Izin akses: Always Allow untuk google.com
-- [ ] Buka AI Mode, tap ikon, teks masuk ke app
+Dua hari ini dipakai untuk tahap 11-15 (agent), bagian yang tidak punya
+pengganti.
 
-**Batas waktu: 2 hari.** Kalau lebih, lanjut tahap 11, kembali nanti.
-Screenshot sudah menangani kasus yang sama.
+**Bila kelak dikerjakan,** wajib ada: selector berlapis dengan cadangan
+terakhir, penanda `[Q]`/`[A]` untuk multi-turn, `SafariWebExtensionHandler.swift`
+yang menulis ke CaptureQueue, dan `OnboardingView.swift` dengan tombol buka
+Settings langsung.
 
 ---
 
@@ -250,13 +247,22 @@ Screenshot sudah menangani kasus yang sama.
 
 Prompt: *"Kerjakan tahap 11: AgentProvider protocol dan FoundationModelsProvider. Uji ringkasan sederhana."*
 
-- [ ] `AgentProvider.swift` — protocol
-- [ ] `FoundationModelsProvider.swift`
-- [ ] Cek `SystemLanguageModel.default.availability` sekali saat app mulai
-- [ ] Uji: kirim satu teks, minta ringkasan
-- [ ] Tampilkan hasilnya di layar debug
+- [x] `AgentProvider.swift` — protocol + `AgentError`
+- [x] `FoundationModelsProvider.swift`
+- [x] Cek `SystemLanguageModel.default.availability` sekali saat app mulai
+- [x] Uji: kirim satu teks, minta ringkasan
+- [x] Tampilkan hasilnya di layar debug
+
+### Tambahan yang muncul dari pengujian
+- [x] `ModelAvailability.swift` — 5 status, tiap status punya langkah lanjutan
+- [x] **Temuan: model tidak mendukung Bahasa Indonesia** (lihat 3B)
+- [x] `TranslationService.swift` — materi Indonesia diterjemahkan dulu
+- [x] Bahasa keluaran jadi parameter `summarize(_:replyIn:)`
+- [x] Aktivasi paket bahasa lewat `.translationPresentation`
+- [x] 11 tes baru, termasuk alur Indonesia ujung ke ujung
 
 **Selesai kalau:** model merespons dengan ringkasan yang masuk akal.
+**Terbukti di iPhone 17:** materi Indonesia -> ringkasan Indonesia, 2,2-4,3 detik.
 
 ---
 
@@ -410,10 +416,10 @@ Hanya kalau waktu tersisa:
 | Bagian | Hari |
 |---|---|
 | Tahap 0-6 (fondasi tanpa AI) | 4-5 |
-| Tahap 7-10 (permukaan review + capture) | 4 |
+| Tahap 7-9 (permukaan review) | 2 |
 | Tahap 11-15 (agent) | 4-5 |
 | Tahap 16-17 (integrasi + demo) | 2 |
-| **Total** | **14-16 hari** |
+| **Total** | **12-14 hari** |
 
-Kalau waktunya lebih sempit, potong dari tahap 10 (Safari Extension) dan
-scope opsional. Jangan potong tahap 5, 6, 8, atau 14.
+Tahap 10 sudah dipotong. Kalau waktunya masih sempit, potong dari scope
+opsional (Widget, Siri). Jangan potong tahap 5, 6, 8, atau 14.

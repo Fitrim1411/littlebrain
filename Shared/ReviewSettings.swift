@@ -9,7 +9,7 @@ import Foundation
 /// notification extension reads the session limit too. Backed by UserDefaults
 /// rather than stored properties, which strict concurrency would reject as
 /// shared mutable state.
-enum ReviewSettings {
+nonisolated enum ReviewSettings {
     static let notificationsPerDayRange = 0...5
     static let cardsPerSessionRange = 3...10
 

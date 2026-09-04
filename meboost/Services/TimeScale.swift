@@ -7,7 +7,7 @@ import Foundation
 
 /// Time compression for testing. A full Leitner cycle takes 55 days in
 /// production and 55 minutes in debug (15B.1).
-enum TimeScale: String, CaseIterable {
+nonisolated enum TimeScale: String, CaseIterable {
     case production
     case debug
 
@@ -26,7 +26,10 @@ enum TimeScale: String, CaseIterable {
     }
 }
 
-extension TimeScale {
+/// Explicitly `nonisolated`: an extension does not inherit it from the type,
+/// so under `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` these members would be
+/// main-actor bound and unusable as default arguments.
+nonisolated extension TimeScale {
     /// Shared with @AppStorage in DebugPanelView.
     static let storageKey = "timeScale"
 

@@ -41,7 +41,12 @@ struct FoundationModelsProvider: AgentProvider {
     static func englishName(of language: Locale.Language) -> String {
         guard let code = language.languageCode?.identifier,
               let name = Locale(identifier: "en_US").localizedString(forLanguageCode: code)
-        else { return "English" }
+        else {
+            // Falling back means the user silently gets English cards. Nothing
+            // throws, so this log is the only trace it ever happened.
+            AppLog.agent.error("No English name for language; cards will be in English")
+            return "English"
+        }
         return name
     }
 

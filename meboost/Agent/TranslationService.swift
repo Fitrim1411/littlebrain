@@ -36,17 +36,41 @@ enum TranslationService {
     }
 
     static func readiness(for language: Locale.Language) async -> Readiness {
-        switch await LanguageAvailability().status(from: language, to: modelLanguage) {
-        case .installed: return .installed
-        case .supported: return .needsDownload
-        case .unsupported: return .unsupported
-        @unknown default: return .unsupported
+        let availability = LanguageAvailability()
+        switch await availability.status(from: language, to: modelLanguage) {
+        case .installed:
+            return .installed
+        case .supported:
+            return .needsDownload
+        default:
+            // `status(from:to:)` cannot throw, so a transient failure of the
+            // translation XPC service comes back as `.unsupported` — the one
+            // permanent-sounding answer. Observed in a test run: the service
+            // dropped, and Indonesian was reported unsupported.
+            //
+            // The supported-language list is static, so it settles the
+            // question: if the language is in it, the pessimistic answer was a
+            // glitch and the user should be offered a retry, not told their
+            // language will never work (20).
+            let known = await availability.supportedLanguages
+            let isKnown = known.contains { $0.languageCode == language.languageCode }
+            if isKnown {
+                AppLog.agent.error("Availability said unsupported for a known language; treating as recoverable")
+                return .needsDownload
+            }
+            return .unsupported
         }
     }
 
     /// Translates into the model's language. Requires the pack to be installed
     /// already — this runs where no view exists.
     static func toModelLanguage(_ text: String, from language: Locale.Language) async throws -> String {
+        // Material the model already reads passes straight through. Without
+        // this the framework is asked to translate en -> en, which it reports
+        // as `unsupported` — a confusing failure for the one case that needs
+        // no work at all (3B.2).
+        guard language.languageCode != modelLanguage.languageCode else { return text }
+
         let session = TranslationSession(installedSource: language, target: modelLanguage)
         do {
             let response = try await session.translate(text)

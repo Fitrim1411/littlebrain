@@ -315,13 +315,18 @@ Prompt: *"Kerjakan tahap 14: Verifier sesuai bagian 17, dan EvalRunner sesuai 15
 
 ### Verifier — sudah dikerjakan di tahap 13
 - [x] Jawaban ada di teks sumber
-- [ ] Multiple choice: tepat satu benar, minimal 3 opsi, jawaban ada di options
-- [ ] Bahasa kartu = bahasa catatan
-- [ ] Pertanyaan di bawah 120 karakter
-- [ ] Tidak duplikat dengan kartu lama (ambang 0.85)
-- [ ] Dedup antar kartu baru (ambang 0.88)
-- [ ] Maksimal 5 kartu
-- [ ] Semua gugur → simpan tanpa kartu, tawarkan manual
+- [x] **Jangkarnya materi dalam semua bahasa**, bukan `modelText` saja — versi
+      lama membuang semua kartu Indonesia yang benar (17.1)
+- [x] Multiple choice: minimal 3 opsi, jawaban ada di options
+- [x] Pertanyaan di bawah 120 karakter
+- [x] Maksimal 5 kartu
+- [x] Semua gugur → simpan tanpa kartu, tawarkan manual
+- [ ] Bahasa kartu = bahasa catatan — **belum ada**. Ini justru pemeriksaan
+      yang akan menangkap bug 17.1 kalau terulang
+- [ ] Tidak duplikat dengan kartu lama (ambang 0.85) — sekarang baru menolak
+      pertanyaan yang **persis sama**, belum pakai ambang kemiripan
+- [ ] Dedup antar kartu baru (ambang 0.88) — sama, baru cocok persis. Inilah
+      sebabnya materi Sendable menghasilkan 5 kartu ya/tidak yang nyaris sama
 
 ### Evaluasi
 - [x] `EvalDataset.json` — 12 materi sesuai 15C.1

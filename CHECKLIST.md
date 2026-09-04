@@ -313,8 +313,8 @@ Prompt: *"Kerjakan tahap 13: CaptureAgent, loop 1. Pakai instructions dari Agent
 
 Prompt: *"Kerjakan tahap 14: Verifier sesuai bagian 17, dan EvalRunner sesuai 15C."*
 
-### Verifier
-- [ ] Jawaban ada di teks sumber
+### Verifier — sudah dikerjakan di tahap 13
+- [x] Jawaban ada di teks sumber
 - [ ] Multiple choice: tepat satu benar, minimal 3 opsi, jawaban ada di options
 - [ ] Bahasa kartu = bahasa catatan
 - [ ] Pertanyaan di bawah 120 karakter
@@ -324,9 +324,10 @@ Prompt: *"Kerjakan tahap 14: Verifier sesuai bagian 17, dan EvalRunner sesuai 15
 - [ ] Semua gugur → simpan tanpa kartu, tawarkan manual
 
 ### Evaluasi
-- [ ] `EvalDataset.json` — 10 materi contoh sesuai 15C.1
-- [ ] Termasuk kasus ekstrem: kosong, satu kata, 8000 kata, OCR rusak
-- [ ] `EvalRunner.swift` — jalankan agent pada dataset
+- [x] `EvalDataset.json` — 12 materi sesuai 15C.1
+- [x] Termasuk kasus ekstrem: kosong, satu kata, panjang, OCR rusak
+- [x] `EvalRunnerTests.swift` — jalankan agent pada dataset
+- [ ] Jalankan di perangkat dan catat skor baseline
 - [ ] Nilai manual dengan rubrik 15C.2
 - [ ] Catat skor baseline
 

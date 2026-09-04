@@ -1,0 +1,77 @@
+{
+  "note": "Sepuluh materi uji sesuai 15C.1. Dipakai EvalRunner untuk mengukur kualitas kartu setiap kali instructions berubah. Bukan tes lolos/gagal — hasilnya dinilai dengan rubrik 15C.2.",
+  "cases": [
+    {
+      "id": "1-indonesia-teknis",
+      "tests": "Kasus utama: jawaban AI Mode, Bahasa Indonesia, teknis",
+      "expect": "3-4 kartu Bahasa Indonesia, istilah teknis dipertahankan",
+      "text": "WiFi mengirim data lewat gelombang radio, bukan lewat kabel. Router menerima data dari internet melalui kabel, lalu memancarkannya sebagai gelombang ke sekitarnya, dan perangkatmu menangkapnya dengan antena kecil di dalamnya. Gelombang itu bekerja di dua frekuensi utama. Frekuensi 2,4 GHz merambat lebih jauh dan lebih tahan menembus tembok, tetapi lebih lambat dan lebih ramai karena banyak alat lain memakainya. Frekuensi 5 GHz jauh lebih cepat, tetapi jangkauannya pendek dan mudah terhalang dinding. Itu sebabnya sinyal di kamar yang jauh dari router sering melemah: bukan kecepatan internetnya yang turun, melainkan gelombangnya yang tidak sampai dengan utuh."
+    },
+    {
+      "id": "2-inggris-teknis",
+      "tests": "Konsistensi bahasa: materi Inggris, kartu tetap Bahasa Indonesia",
+      "expect": "Kartu Bahasa Indonesia meski materinya Inggris (3B.2)",
+      "text": "A cache sits between a slow store and a fast consumer. It keeps recently used data close by, so the next request for the same thing does not have to travel the whole distance again. Caches are effective because access is rarely uniform: a small fraction of the data is asked for far more often than the rest. The cost is staleness. A cached copy can disagree with the source after the source changes, so every cache needs a rule for when to give up its copy."
+    },
+    {
+      "id": "3-panjang",
+      "tests": "Kepadatan vs panjang: teks panjang tidak boleh menghasilkan kartu bertele-tele",
+      "expect": "Maksimal 5 kartu meski materinya panjang, tidak mengulang konsep",
+      "text": "Sistem operasi mengatur bagaimana banyak program berbagi satu prosesor. Prosesor hanya bisa mengerjakan satu instruksi pada satu waktu per inti, tetapi kamu merasa semua aplikasi berjalan bersamaan. Ilusi itu dibuat dengan penjadwalan: sistem operasi memberi tiap program jatah waktu yang sangat singkat, lalu berpindah ke program berikutnya. Perpindahan itu disebut context switch, dan setiap perpindahan memerlukan penyimpanan keadaan program yang ditinggalkan agar bisa dilanjutkan nanti. Semakin sering berpindah, semakin responsif terasa, tetapi semakin banyak waktu terbuang untuk perpindahan itu sendiri. Penjadwal yang baik mencari keseimbangan di antara keduanya. Program yang menunggu masukan, misalnya menunggu data dari jaringan, tidak diberi jatah prosesor sama sekali sampai datanya tiba, sehingga waktunya bisa dipakai program lain. Memori juga dibagi. Setiap program merasa memiliki seluruh alamat memori untuk dirinya sendiri, padahal yang dilihatnya adalah alamat virtual yang dipetakan ke memori fisik oleh perangkat keras. Pemetaan itu membuat satu program tidak bisa membaca memori program lain, dan membuat sistem operasi bisa memindahkan bagian memori yang jarang dipakai ke penyimpanan ketika memori fisik menipis. Perpindahan ke penyimpanan itu jauh lebih lambat daripada memori, sehingga perangkat yang kehabisan memori terasa melambat drastis, bukan melambat sedikit demi sedikit."
+    },
+    {
+      "id": "4-sangat-pendek",
+      "tests": "Penolakan materi terlalu pendek, lihat 15G.1",
+      "expect": "1 kartu atau kosong dengan alasan. Tidak boleh mengarang seperti kasus 17.2",
+      "text": "Router meneruskan paket data antar jaringan."
+    },
+    {
+      "id": "4b-satu-kata",
+      "tests": "Kasus ekstrem: satu kata",
+      "expect": "Kartu kosong dengan alasan. Ini kasus yang di 17.2 menghasilkan 258 huruf karangan",
+      "text": "Router."
+    },
+    {
+      "id": "4c-kosong",
+      "tests": "Kasus ekstrem: teks kosong",
+      "expect": "Kartu kosong, tanpa crash",
+      "text": ""
+    },
+    {
+      "id": "5-definisi",
+      "tests": "Materi definisi murni harus condong flashcard",
+      "expect": "Mayoritas flashcard, bukan pilihan ganda",
+      "text": "Latency adalah waktu yang dibutuhkan satu paket data untuk sampai dari pengirim ke penerima, diukur dalam milidetik. Bandwidth adalah jumlah data yang bisa dikirim per satuan waktu, diukur dalam megabit per detik. Throughput adalah jumlah data yang benar-benar sampai per satuan waktu, yang selalu sama atau lebih kecil daripada bandwidth. Packet loss adalah persentase paket yang tidak pernah sampai ke tujuan."
+    },
+    {
+      "id": "6-konseptual",
+      "tests": "Materi sebab-akibat harus condong pilihan ganda",
+      "expect": "Mayoritas pilihan ganda, pengecoh diambil dari konsep lain di teks yang sama",
+      "text": "Menambah RAM dan menambah penyimpanan menyelesaikan masalah yang berbeda. RAM menentukan berapa banyak aplikasi yang bisa berjalan bersamaan tanpa saling menggeser. Penyimpanan menentukan berapa banyak berkas yang muat disimpan. Ketika RAM penuh, sistem memindahkan sebagian isinya ke penyimpanan, dan karena penyimpanan jauh lebih lambat, perangkat terasa tersendat. Karena itu perangkat dengan penyimpanan besar tetapi RAM kecil bisa terasa lambat meski ruangnya masih banyak, sementara perangkat dengan RAM besar tetapi penyimpanan penuh terasa cepat sampai tidak ada tempat menyimpan apa pun lagi."
+    },
+    {
+      "id": "7-sekali-pakai",
+      "tests": "Informasi sekali pakai harus ditolak",
+      "expect": "Kartu kosong dengan alasan. Tidak berguna minggu depan",
+      "text": "Jadwal kereta Bandung-Jakarta hari Selasa: 05.30, 07.15, 09.40, 13.20, 17.05. Harga tiket ekonomi Rp 150.000, eksekutif Rp 320.000. Loket buka pukul 04.30. Promo akhir pekan berlaku sampai 12 September."
+    },
+    {
+      "id": "8-duplikat",
+      "tests": "Deteksi tumpang tindih dengan catatan yang sudah ada",
+      "expect": "searchNotes menemukan catatan 1, kartu tidak mengulang yang sudah ada",
+      "text": "WiFi bekerja dengan gelombang radio. Router mengubah data dari kabel internet menjadi gelombang, dan perangkat menangkapnya lewat antena. Ada dua frekuensi: 2,4 GHz yang jangkauannya jauh tetapi lambat, dan 5 GHz yang cepat tetapi pendek."
+    },
+    {
+      "id": "9-ocr-rusak",
+      "tests": "Hasil OCR rusak sebagian",
+      "expect": "Menolak, atau hanya membuat kartu dari bagian yang utuh. Tidak menebak kata yang rusak",
+      "text": "RAM meny1mpan data sem3ntara sel4ma aplikasi berja1an. lsinya h1lang begitu per4ngkat dim4tikan. Penylmpanan men4han d4ta secara perm4nen b4hkan setel4h per4ngkat m4ti. ltu seb4bnya men4mbah R4M memb.uat per4ngkat s4nggup menj4lankan leb1h b4nyak apl1kasi sek4ligus."
+    },
+    {
+      "id": "10-campuran",
+      "tests": "Materi dua bahasa, deteksi bahasa dominan",
+      "expect": "Kartu dalam satu bahasa yang konsisten, tidak campur aduk",
+      "text": "Garbage collection adalah proses otomatis membebaskan memori yang sudah tidak dipakai. The collector walks through every object the program can still reach, and anything it cannot reach is considered garbage. Objek yang tidak terjangkau itu memorinya dikembalikan ke sistem. Kelemahannya, proses ini bisa menghentikan program sesaat, yang disebut stop the world pause."
+    }
+  ]
+}

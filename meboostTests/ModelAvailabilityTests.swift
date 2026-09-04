@@ -126,11 +126,27 @@ struct ModelAvailabilityTests {
     }
 
     @Test func errorsCarryNoMaterial() {
-        #expect(AgentError.allForTesting.count == 8, "Ada case baru yang belum diuji")
+        #expect(AgentError.allForTesting.count == 9, "Ada case baru yang belum diuji")
         for error in AgentError.allForTesting {
             #expect(error.errorDescription?.isEmpty == false)
             // Log labels reach OSLog, so they must stay identifiers (16).
             #expect(!error.logLabel.contains(" "))
         }
+    }
+
+    /// Dua galat yang mudah tertukar, dan sarannya berlawanan: yang satu
+    /// menyuruh mengunduh, yang lain menyuruh menunggu. Terukur di perangkat —
+    /// layanan terjemahan melempar `notInstalled` pada pemakaian pertama
+    /// sesudah app dipasang ulang, padahal paketnya ada. Menyuruh user
+    /// mengunduh yang sudah dipunya adalah satu-satunya saran yang pasti
+    /// tidak menolong.
+    @Test func aMissingPackAndASleepingServiceSayDifferentThings() {
+        let missing = AgentError.translationUnavailable.errorDescription ?? ""
+        let notReady = AgentError.translationNotReady.errorDescription ?? ""
+
+        #expect(missing.localizedCaseInsensitiveContains("unduh"))
+        #expect(!notReady.localizedCaseInsensitiveContains("unduh"),
+                "Jangan suruh mengunduh paket yang sudah terpasang")
+        #expect(missing != notReady)
     }
 }

@@ -376,6 +376,41 @@ sekali. Aktivasi ini tidak bisa disiapkan diam-diam di latar belakang.
 Setelah aktif, `TranslationSession(installedSource:target:)` bisa dipanggil
 dari mana saja termasuk latar belakang, dan berjalan offline.
 
+### 3B.5b `notInstalled` tidak selalu berarti belum diunduh
+
+Terukur di perangkat, pada pemakaian pertama sesudah app dipasang ulang, dalam
+detik yang sama:
+
+```
+status(from: id, to: en)   -> supported      ("belum diunduh")
+status(from: id, to: nil)  -> installed      (paketnya ADA)
+TranslationSession(...)    -> notInstalled
+[TextAPI] Failed to wait for languages to finish downloading: Code=16
+```
+
+Ketiganya bertentangan. Yang benar adalah baris kedua: paketnya terpasang,
+layanannya yang belum siap. Beberapa detik kemudian panggilan yang sama persis
+berhasil, **tanpa campur tangan user sama sekali**.
+
+Akibatnya app menyuruh user mengunduh paket yang sudah dipunya — satu-satunya
+saran yang dijamin tidak menolong, dan yang membuat user merasa sudah
+mengerjakan sesuatu yang ditolak app.
+
+Dua aturan yang lahir dari ini:
+
+1. **Tanya paketnya, bukan pasangannya.** `status(from:to:nil)` menjawab "sudah
+   diunduh belum", `status(from:to:)` menjawab "pasangannya siap belum". Yang
+   dimaksud user selalu yang pertama.
+2. **`notInstalled` diulang, bukan dipercaya.** Tiga percobaan berjarak 0,5
+   detik, dan hanya bila paketnya memang ada. Kalau tetap gagal, pesannya
+   "layanan belum siap, tunggu sebentar" — bukan "unduh dulu".
+
+Ini pola ketiga yang sama di framework yang sama: `prepareTranslation()`
+no-op senyap (3B.5), `.unsupported` sementara dari XPC yang putus (17.1), dan
+sekarang `notInstalled` yang sebenarnya "belum bangun". **Status dari framework
+Translation adalah dugaan, bukan fakta** — selalu cek silang sebelum
+meneruskannya ke user sebagai instruksi.
+
 ### 3B.6 Deteksi bahasa di kode
 
 Dilakukan menggunakan `NLLanguageRecognizer` dari Natural Language framework,

@@ -87,10 +87,21 @@ struct SettingsView: View {
                         Text("Terpasang").foregroundStyle(.green)
                     case .needsDownload:
                         Text("Belum diunduh").foregroundStyle(.orange)
+                    case .preparing:
+                        Text("Sedang bersiap").foregroundStyle(.orange)
                     case .unsupported:
                         Text("Tidak didukung").foregroundStyle(.secondary)
                     case nil:
                         ProgressView()
+                    }
+                }
+
+                if translationReadiness == .preparing {
+                    Button("Periksa lagi") {
+                        Task {
+                            translationReadiness = nil
+                            translationReadiness = await TranslationService.readiness(for: materialLanguage)
+                        }
                     }
                 }
 
@@ -103,9 +114,16 @@ struct SettingsView: View {
             } header: {
                 Text("Paket bahasa")
             } footer: {
-                Text(translationReadiness == .installed
-                     ? "Materi Bahasa Indonesia diterjemahkan di perangkat sebelum dibaca model, lalu kartunya kembali ke Bahasa Indonesia. Semuanya offline."
-                     : "Model belum bisa membaca Bahasa Indonesia langsung, jadi materinya diterjemahkan dulu di perangkat. Tanpa paket ini, catatan Bahasa Indonesia tidak menghasilkan kartu. Cukup diunduh sekali.")
+                switch translationReadiness {
+                case .installed:
+                    Text("Materi Bahasa Indonesia diterjemahkan di perangkat sebelum dibaca model, lalu kartunya kembali ke Bahasa Indonesia. Semuanya offline.")
+                case .preparing:
+                    // Terukur: terjadi pada pemakaian pertama sesudah app
+                    // dipasang ulang, dan pulih sendiri dalam hitungan detik.
+                    Text("Paketnya sudah ada di perangkat, layanan terjemahannya yang belum siap. Ini biasa terjadi sesaat setelah app dipasang ulang, dan hilang sendiri. Tidak perlu mengunduh apa pun.")
+                default:
+                    Text("Model belum bisa membaca Bahasa Indonesia langsung, jadi materinya diterjemahkan dulu di perangkat. Tanpa paket ini, catatan Bahasa Indonesia tidak menghasilkan kartu. Cukup diunduh sekali.")
+                }
             }
 
             #if DEBUG

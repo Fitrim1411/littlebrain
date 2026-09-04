@@ -120,6 +120,7 @@ struct DebugPanelView: View {
                     switch translationReadiness {
                     case .installed: Text("Terpasang").foregroundStyle(.green)
                     case .needsDownload: Text("Belum diunduh").foregroundStyle(.orange)
+                    case .preparing: Text("Sedang bersiap").foregroundStyle(.orange)
                     case .unsupported: Text("Tidak didukung").foregroundStyle(.red)
                     case nil: Text("Memeriksa…").foregroundStyle(.secondary)
                     }

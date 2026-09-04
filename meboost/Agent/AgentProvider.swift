@@ -39,6 +39,10 @@ enum AgentError: LocalizedError, Equatable {
     /// Material needs translating first, but the language pack is not
     /// downloaded — and only the user can approve that download.
     case translationUnavailable
+    /// The pack is on the device, but the translation service was not ready.
+    /// Kept apart from `translationUnavailable` because the advice is the
+    /// opposite: wait and retry, rather than go and download something.
+    case translationNotReady
     /// Apple's safety filter refused the material.
     case refused
     case busy
@@ -58,6 +62,8 @@ enum AgentError: LocalizedError, Equatable {
             return "Model belum bisa membaca bahasa materi ini. Simpan catatannya, lalu buat kartunya sendiri."
         case .translationUnavailable:
             return "Paket bahasa belum diunduh. Buka Pengaturan → Paket bahasa, unduh sekali, lalu coba lagi."
+        case .translationNotReady:
+            return "Paket bahasanya sudah ada, layanan terjemahan yang belum siap. Tunggu sebentar lalu coba lagi."
         case .refused:
             return "Materi ini ditolak filter keamanan Apple. Kartu manual tetap bisa dipakai."
         case .busy:
@@ -75,6 +81,7 @@ enum AgentError: LocalizedError, Equatable {
         case .textTooLong: return "textTooLong"
         case .languageNotSupported: return "languageNotSupported"
         case .translationUnavailable: return "translationUnavailable"
+        case .translationNotReady: return "translationNotReady"
         case .refused: return "refused"
         case .busy: return "busy"
         case .failed(let reason): return reason
@@ -86,7 +93,7 @@ enum AgentError: LocalizedError, Equatable {
     /// without noticing the tests that walk this list.
     static let allForTesting: [AgentError] = [
         .unavailable(.notEnabled), .emptyInput, .textTooLong,
-        .languageNotSupported, .translationUnavailable,
+        .languageNotSupported, .translationUnavailable, .translationNotReady,
         .refused, .busy, .failed("decodingFailure")
     ]
 #endif

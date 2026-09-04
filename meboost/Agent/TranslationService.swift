@@ -32,6 +32,19 @@ enum TranslationService {
         /// looked like the right call and returns without error, but downloads
         /// nothing and leaves the status unchanged — a silent no-op.
         case needsDownload
+        /// The pack is on the device, but the pair is not usable yet.
+        ///
+        /// Measured: on the first run after the app is reinstalled,
+        /// `status(from: id, to: en)` reports `.supported` and a session
+        /// throws `notInstalled` — while `status(from: id, to: nil)` reports
+        /// `.installed` in the same breath. The service logs "Failed to wait
+        /// for languages to finish downloading" and recovers on its own within
+        /// seconds, with no user action at all.
+        ///
+        /// Worth its own case because the two look identical from the pair
+        /// status alone, and telling someone to download what they already
+        /// have is the one answer guaranteed not to help.
+        case preparing
         case unsupported
     }
 
@@ -47,9 +60,15 @@ enum TranslationService {
 
     @concurrent
     private nonisolated static func status(
-        from language: Locale.Language, to target: Locale.Language
+        from language: Locale.Language, to target: Locale.Language?
     ) async -> LanguageAvailability.Status {
         await LanguageAvailability().status(from: language, to: target)
+    }
+
+    /// Whether the language pack itself is on the device, regardless of any
+    /// pair. This is the question the user means by "sudah saya unduh".
+    private static func isPackPresent(_ language: Locale.Language) async -> Bool {
+        await status(from: language, to: nil) == .installed
     }
 
     static func readiness(for language: Locale.Language) async -> Readiness {
@@ -57,7 +76,10 @@ enum TranslationService {
         case .installed:
             return .installed
         case .supported:
-            return .needsDownload
+            // The pair is not ready, but that does not mean nothing was
+            // downloaded. Asking the pack directly separates "you never got
+            // it" from "it is not warmed up yet".
+            return await isPackPresent(language) ? .preparing : .needsDownload
         default:
             // `status(from:to:)` cannot throw, so a transient failure of the
             // translation XPC service comes back as `.unsupported` — the one
@@ -77,6 +99,14 @@ enum TranslationService {
         }
     }
 
+    /// How many times a `notInstalled` is retried before it is believed.
+    ///
+    /// Three at half a second covers the gap measured after a reinstall, and
+    /// costs a second and a half in the case where the pack really is missing
+    /// — which ends in a screen the user has to read anyway.
+    private static let maximumAttempts = 3
+    private static let retryDelay = Duration.milliseconds(500)
+
     /// Translates into the model's language. Requires the pack to be installed
     /// already — this runs where no view exists.
     static func toModelLanguage(_ text: String, from language: Locale.Language) async throws -> String {
@@ -86,16 +116,41 @@ enum TranslationService {
         // no work at all (3B.2).
         guard language.languageCode != modelLanguage.languageCode else { return text }
 
-        let session = TranslationSession(installedSource: language, target: modelLanguage)
-        do {
-            let response = try await session.translate(text)
-            AppLog.agent.notice("Translated \(text.count) chars to \(response.targetText.count)")
-            return response.targetText
-        } catch {
-            let mapped = Self.map(error)
-            AppLog.agent.error("Translation failed: \(mapped.logLabel, privacy: .public)")
-            throw mapped
+        for attempt in 1...maximumAttempts {
+            do {
+                let session = TranslationSession(installedSource: language, target: modelLanguage)
+                let response = try await session.translate(text)
+                AppLog.agent.notice("Translated \(text.count) chars to \(response.targetText.count), attempt \(attempt)")
+                return response.targetText
+            } catch {
+                let mapped = Self.map(error)
+
+                // Anything but "not installed" is a real answer; retrying an
+                // unsupported pair only wastes the user's time.
+                guard mapped == .translationUnavailable else {
+                    AppLog.agent.error("Translation failed: \(mapped.logLabel, privacy: .public)")
+                    throw mapped
+                }
+
+                // `notInstalled` is not always the truth. On the first run
+                // after a reinstall the service throws it while the pack sits
+                // on the device, then works seconds later untouched. So the
+                // pack itself is asked, and its answer decides which of the
+                // two very different messages the user gets.
+                guard await isPackPresent(language) else {
+                    AppLog.agent.error("Translation failed: pack missing")
+                    throw mapped
+                }
+                guard attempt < maximumAttempts else {
+                    AppLog.agent.error("Translation service never became ready after \(maximumAttempts) attempts")
+                    throw AgentError.translationNotReady
+                }
+
+                AppLog.agent.notice("Translation not ready, retrying (\(attempt))")
+                try? await Task.sleep(for: retryDelay)
+            }
         }
+        throw AgentError.translationNotReady
     }
 
     /// Translates model output back into the user's language.

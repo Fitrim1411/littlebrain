@@ -24,10 +24,12 @@ struct FoundationModelsProvider: AgentProvider {
         """
         You summarise study material so it can be turned into recall practice.
 
-        Reply with two or three sentences that capture the main idea. Always \
-        reply in \(language), whatever the language of the material. Keep \
-        technical terms in their original form. Stay strictly faithful to the \
-        material and never add facts. No preamble, no bullet points.
+        Reply with two or three sentences that capture the main idea, in your \
+        own words. Never repeat the material back unchanged — if it already \
+        reads like a summary, compress it further. Always reply in \(language), \
+        whatever the language of the material. Keep technical terms in their \
+        original form. Stay strictly faithful to the material and never add \
+        facts. No preamble, no bullet points.
         """
     }
 

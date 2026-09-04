@@ -35,9 +35,25 @@ enum TranslationService {
         case unsupported
     }
 
+    /// `LanguageAvailability` is not `Sendable`, so each instance is created
+    /// and consumed inside one nonisolated call rather than shared across
+    /// them. Returning plain values keeps the actor boundary clean.
+    @concurrent
+    private nonisolated static func knownLanguageCodes() async -> Set<String> {
+        let codes = await LanguageAvailability().supportedLanguages
+            .compactMap { $0.languageCode?.identifier }
+        return Set(codes)
+    }
+
+    @concurrent
+    private nonisolated static func status(
+        from language: Locale.Language, to target: Locale.Language
+    ) async -> LanguageAvailability.Status {
+        await LanguageAvailability().status(from: language, to: target)
+    }
+
     static func readiness(for language: Locale.Language) async -> Readiness {
-        let availability = LanguageAvailability()
-        switch await availability.status(from: language, to: modelLanguage) {
+        switch await status(from: language, to: modelLanguage) {
         case .installed:
             return .installed
         case .supported:
@@ -52,9 +68,8 @@ enum TranslationService {
             // question: if the language is in it, the pessimistic answer was a
             // glitch and the user should be offered a retry, not told their
             // language will never work (20).
-            let known = await availability.supportedLanguages
-            let isKnown = known.contains { $0.languageCode == language.languageCode }
-            if isKnown {
+            let known = await knownLanguageCodes()
+            if let code = language.languageCode?.identifier, known.contains(code) {
                 AppLog.agent.error("Availability said unsupported for a known language; treating as recoverable")
                 return .needsDownload
             }

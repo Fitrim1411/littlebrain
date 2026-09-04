@@ -270,11 +270,12 @@ Prompt: *"Kerjakan tahap 11: AgentProvider protocol dan FoundationModelsProvider
 
 Prompt: *"Kerjakan tahap 12: lima tool sesuai bagian 7. Satu per satu, uji tiap tool sendiri."*
 
-- [ ] `SimilarityService.swift` — NLEmbedding, hitung kemiripan
-- [ ] Layar debug untuk **kalibrasi ambang** — tampilkan skor antar catatan
+- [x] `SimilarityService.swift` — NLEmbedding, hitung kemiripan
+- [x] **Kalibrasi ambang** — diukur di perangkat, lihat 7.1
+- [ ] Layar debug kalibrasi — tampilkan skor antar catatan
 - [ ] `ExtractContentTool.swift`
-- [ ] `SearchNotesTool.swift` — ambang 0.80
-- [ ] `FindRelatedTool.swift` — rentang 0.55-0.80
+- [ ] `SearchNotesTool.swift` — ambang 0.80 (terbukti benar)
+- [ ] `FindRelatedTool.swift` — 5 teratas, lantai 0.45 (bukan 0.55, lihat 7.1)
 - [ ] `ReviewDueTool.swift`
 - [ ] `RecallHistoryTool.swift`
 - [ ] Tiap tool bisa dipanggil sendiri dari panel debug

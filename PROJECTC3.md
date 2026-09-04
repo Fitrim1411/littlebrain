@@ -896,6 +896,49 @@ kemiripan teks secara matematis dan mengembalikan 3-5 kandidat teratas. Model
 hanya menilai mana yang benar-benar relevan. Jangan serahkan pencarian
 kemiripan sepenuhnya ke model.
 
+### 7.1 Kalibrasi kemiripan
+
+Diukur di perangkat pada tahap 12, bukan ditebak.
+
+**`NLEmbedding` tidak punya model Bahasa Indonesia** — baik kalimat maupun
+kata. Karena itu kemiripan dihitung pada `modelText`, teks Inggris yang
+kartunya memang lahir dari sana. Jangkarnya sama dengan Verifier (17.1), jadi
+satu terjemahan melayani keduanya.
+
+**Jangan pakai `NLEmbedding.distance`.** Nilainya bukan cosine. Untuk sepasang
+parafrase, `1 - distance` memberi 0,110 sementara cosine sebenarnya 0,604.
+Seluruh ambang di bawah ini akan mustahil tercapai bila memakai angka itu.
+Cosine dihitung sendiri dari `vector(for:)`.
+
+Skor terukur:
+
+| Pasangan | Cosine |
+|---|---|
+| Sama persis | 1,000 |
+| Satu sinonim ditukar | 0,980 |
+| Beda tanda baca saja | 0,938 |
+| Ditulis ulang, isi sama | 0,656 |
+| Topik sama, kalimat beda | 0,641-0,660 |
+| **Topik teknis berbeda** | **0,575-0,630** |
+| Di luar domain (rendang) | 0,170-0,200 |
+
+**Ambang 0,55 untuk `findRelated` salah dan diganti.** Pada 0,55, dua topik
+teknis yang tidak berhubungan ikut lolos, sementara pasangan yang benar-benar
+setopik hanya mencapai 0,641-0,660. Kedua pita itu **tumpang tindih**, jadi
+tidak ada satu garis pun yang memisahkannya.
+
+Jalan keluarnya sudah tertulis di bagian ini sejak awal: **urutkan, jangan
+ambang.** `findRelated` mengembalikan 5 teratas menurut cosine, dan model yang
+menilai. Lantai 0,45 dipakai hanya untuk membuang materi di luar domain.
+
+| Ambang | Nilai | Alasan |
+|---|---|---|
+| Duplikat catatan | 0,80 | Hanya teks nyaris sama persis mencapainya; tulisan ulang (0,656) benar tersaring |
+| Duplikat kartu | 0,85 | Pertanyaan nyaris sama 0,952, sudut lain 0,561 — jaraknya lebar |
+| Lantai `findRelated` | **0,45** | Turun dari 0,55; hanya untuk membuang di luar domain |
+| Atap `findRelated` | 0,80 | Di atas ini urusannya `searchNotes`, bukan `findRelated` |
+| Jumlah kandidat | 5 | Model kecil mulai keliru bila daftarnya panjang |
+
 ---
 
 ## 8. Di mana agentic-nya

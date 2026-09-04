@@ -122,6 +122,41 @@ struct SimilarityTests {
         #expect(after == expected, "Skor berubah setelah cache dibersihkan")
     }
 
+    /// The embedding speaks English only, but it does not say so — given
+    /// Indonesian prose it returns vectors whose scores are meaningless. A
+    /// WiFi note and a rendang recipe measured 0.851, above the duplicate
+    /// threshold, so unrelated notes would be declared the same. Text the
+    /// embedding cannot read has to be refused, not scored.
+    @Test func indonesianTextIsRefusedRatherThanScored() async {
+        guard await requireEmbedding() else { return }
+        let wifi = "WiFi mengirim data lewat gelombang radio, bukan lewat kabel. Router menerima data dari internet lalu memancarkannya sebagai gelombang."
+        let rendang = "Rendang adalah daging sapi yang dimasak lama dalam santan dengan serai, lengkuas, dan cabai sampai kering."
+
+        #expect(await service.similarity(wifi, rendang) == nil)
+        #expect(await service.similarity(wifi, ram) == nil)
+    }
+
+    /// The consequence that matters: no false "you already saved this".
+    @Test func unreadableTextNeverCountsAsADuplicate() async {
+        guard await requireEmbedding() else { return }
+        let wifi = "WiFi mengirim data lewat gelombang radio, bukan lewat kabel. Router menerima data dari internet lalu memancarkannya sebagai gelombang."
+        let rendang = "Rendang adalah daging sapi yang dimasak lama dalam santan dengan serai, lengkuas, dan cabai sampai kering."
+
+        #expect(await service.duplicates(of: wifi, among: [rendang, ram]).isEmpty)
+        #expect(await service.rank(wifi, among: [rendang, ram]).isEmpty)
+    }
+
+    /// The guard must not over-refuse. A card question is a few words, too
+    /// short to identify a language from, and card dedup depends on it.
+    @Test func shortEnglishQuestionsStillCompare() async throws {
+        guard await requireEmbedding() else { return }
+        let a = "What happens to RAM when the device is switched off?"
+        let b = "What happens to RAM contents when the device is turned off?"
+        let score = try #require(await service.similarity(a, b))
+        #expect(score > SimilarityThreshold.duplicateCard,
+                "Pertanyaan yang nyaris sama harus terbaca duplikat, dapat \(score)")
+    }
+
     @Test func thresholdsStayInAWorkableOrder() {
         #expect(SimilarityThreshold.relatedFloor < SimilarityThreshold.relatedCeiling)
         #expect(SimilarityThreshold.relatedCeiling == SimilarityThreshold.duplicateNote)

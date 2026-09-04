@@ -939,7 +939,30 @@ menilai. Lantai 0,45 dipakai hanya untuk membuang materi di luar domain.
 | Atap `findRelated` | 0,80 | Di atas ini urusannya `searchNotes`, bukan `findRelated` |
 | Jumlah kandidat | 5 | Model kecil mulai keliru bila daftarnya panjang |
 
-### 7.2 Biaya kemiripan
+### 7.2 Teks yang tidak terbaca harus ditolak, bukan diberi skor
+
+`NLEmbedding` Inggris **tidak menolak** teks Bahasa Indonesia. Ia tetap
+mengembalikan vektor, dan skornya tidak berarti apa-apa. Terukur di perangkat:
+
+| Pasangan (teks Indonesia) | Skor |
+|---|---|
+| WiFi / WiFi lain (memang mirip) | 0,903 |
+| WiFi / RAM (beda topik) | 0,880 |
+| **WiFi / resep rendang (tak berhubungan)** | **0,851** |
+
+Semuanya berimpit di 0,85-0,90, dan **ketiganya melewati ambang duplikat
+0,80**. Akibatnya `searchNotes` akan menyatakan resep rendang sebagai duplikat
+catatan WiFi, sementara `findRelated` mengembalikan kosong karena semuanya di
+atas atap. Dua tool rusak sekaligus, tanpa satu pun error.
+
+Karena itu `SimilarityService` mendeteksi bahasa dengan `NLLanguageRecognizer`
+dan menolak teks yang bukan Inggris. Teks di bawah 40 huruf dibiarkan lewat:
+pertanyaan kartu hanya beberapa kata, terlalu pendek untuk dikenali bahasanya,
+dan menolaknya akan merusak deduplikasi kartu tanpa manfaat.
+
+Deteksi ini tidak menambah biaya yang terukur.
+
+### 7.3 Biaya kemiripan
 
 Diukur di perangkat. Satu paragraf 500 huruf memakan sekitar 27 ms untuk
 diubah jadi vektor, sehingga memeringkat 100 catatan memakan 2,6 detik.

@@ -83,8 +83,21 @@ actor SimilarityService {
     private var vectorCache: [String: [Double]] = [:]
     private static let cacheLimit = 400
 
+    /// Refuses text the embedding does not actually speak.
+    ///
+    /// This guard is not defensive tidiness. Measured on device: given
+    /// Indonesian prose the English embedding does not return `nil`, it
+    /// returns vectors whose scores are meaningless — a WiFi note and a
+    /// rendang recipe came out at 0.851, above the duplicate threshold. So
+    /// `duplicates` would call unrelated notes the same, and `rank` would
+    /// return nothing because everything sat above the ceiling. Both tools
+    /// break, and neither breaks loudly.
     private func vector(for text: String) -> [Double]? {
         if let cached = vectorCache[text] { return cached }
+        guard Self.isEnglish(text) else {
+            AppLog.agent.error("Similarity refused non-English text, length \(text.count)")
+            return nil
+        }
         guard let vector = embedding?.vector(for: text) else { return nil }
         // Crude eviction: the cache exists to make one session's repeated
         // comparisons cheap, not to be a long-lived store.
@@ -147,6 +160,19 @@ actor SimilarityService {
                 return score >= threshold ? SimilarityMatch(index: index, score: score) : nil
             }
             .sorted { $0.score > $1.score }
+    }
+
+    /// Short text cannot be identified reliably, so anything under this is
+    /// let through rather than refused — a card question is a few words, and
+    /// refusing those would break card dedup for no gain.
+    private static let minimumLengthToJudgeLanguage = 40
+
+    private nonisolated static func isEnglish(_ text: String) -> Bool {
+        guard text.count >= minimumLengthToJudgeLanguage else { return true }
+        let recognizer = NLLanguageRecognizer()
+        recognizer.processString(text)
+        guard let language = recognizer.dominantLanguage else { return true }
+        return language == .english
     }
 
     private nonisolated static func cosine(_ a: [Double], _ b: [Double]) -> Double {

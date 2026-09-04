@@ -73,6 +73,8 @@ final class CaptureCoordinator {
         switch outcome {
         case .created(let cards):
             AppLog.agent.notice("Capture created \(cards) card(s) for note=\(noteID)")
+        case .createdPartially(let cards, let dropped):
+            AppLog.agent.notice("Capture created \(cards) card(s), dropped \(dropped) section(s)")
         case .skipped:
             AppLog.agent.notice("Capture skipped note=\(noteID)")
         case .failed(let error):
@@ -88,6 +90,8 @@ extension CaptureAgent.Outcome {
         switch self {
         case .created(let cards):
             return "\(cards) kartu siap."
+        case .createdPartially(let cards, let dropped):
+            return "\(cards) kartu siap. \(dropped) bagian terakhir belum terbaca — bagi catatannya kalau mau semuanya."
         case .skipped(let reason):
             return reason
         case .failed(let error):
@@ -98,7 +102,10 @@ extension CaptureAgent.Outcome {
     /// Whether the user needs to do something. A skipped note is a decision,
     /// not a problem.
     var needsAttention: Bool {
-        if case .created = self { return false }
-        return true
+        switch self {
+        case .created: return false
+        // Worth showing: cards exist, but part of the material was not read.
+        case .createdPartially, .skipped, .failed: return true
+        }
     }
 }

@@ -39,6 +39,10 @@ struct CaptureAgent {
     /// case names something the user can still do (20).
     enum Outcome: Sendable, Equatable {
         case created(cards: Int)
+        /// Cards were made, but the material was longer than three sections
+        /// and the tail was not read. The user is told, because otherwise the
+        /// missing part looks like the agent simply ignored it (15G).
+        case createdPartially(cards: Int, sectionsDropped: Int)
         /// The model read it and decided it was not worth remembering. Not a
         /// failure — the instructions ask for this rather than weak cards.
         case skipped(reason: String)
@@ -82,6 +86,12 @@ struct CaptureAgent {
 
         let chunks = TextChunker.chunks(of: modelText)
         guard !chunks.isEmpty else { return .failed(.emptyInput) }
+
+        // Say so rather than quietly losing the tail (20).
+        let dropped = TextChunker.allChunkCount(of: modelText) - chunks.count
+        if dropped > 0 {
+            AppLog.agent.notice("Capture truncated note=\(noteID), \(dropped) section(s) dropped")
+        }
 
         var collected: [GeneratedCard] = []
         var summary = ""
@@ -130,9 +140,8 @@ struct CaptureAgent {
             outcome: saved == 0 ? "Semua kartu tersaring Verifier" : "\(saved) kartu dibuat"
             )
         }
-        return saved == 0
-            ? .skipped(reason: "Kartunya tidak lolos pemeriksaan.")
-            : .created(cards: saved)
+        if saved == 0 { return .skipped(reason: "Kartunya tidak lolos pemeriksaan.") }
+        return dropped > 0 ? .createdPartially(cards: saved, sectionsDropped: dropped) : .created(cards: saved)
     }
 
     // MARK: - Model

@@ -381,7 +381,9 @@ struct CaptureAgent {
             note.tags = existing + Array(Set(tags.map { $0.lowercased() })).sorted()
         }
 
-        let accepted = Verifier.accept(cards, sourceText: grounding, existing: note.cards)
+        let accepted = Verifier.accept(
+            cards, sourceText: grounding, language: language, existing: note.cards
+        )
         for card in accepted {
             // Setting one side is enough: SwiftData maintains the inverse, so
             // appending to `note.cards` and inserting separately were both

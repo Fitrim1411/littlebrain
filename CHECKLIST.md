@@ -321,18 +321,24 @@ Prompt: *"Kerjakan tahap 14: Verifier sesuai bagian 17, dan EvalRunner sesuai 15
 - [x] Pertanyaan di bawah 120 karakter
 - [x] Maksimal 5 kartu
 - [x] Semua gugur → simpan tanpa kartu, tawarkan manual
-- [ ] Bahasa kartu = bahasa catatan — **belum ada**. Ini justru pemeriksaan
-      yang akan menangkap bug 17.1 kalau terulang
-- [ ] Tidak duplikat dengan kartu lama (ambang 0.85) — sekarang baru menolak
-      pertanyaan yang **persis sama**, belum pakai ambang kemiripan
-- [ ] Dedup antar kartu baru (ambang 0.88) — sama, baru cocok persis. Inilah
-      sebabnya materi Sendable menghasilkan 5 kartu ya/tidak yang nyaris sama
+- [x] Bahasa kartu = bahasa catatan — dinilai per kartu atas tanya + jawab +
+      penjelasan, dan diperiksa **sebelum** aturan sumber supaya lognya
+      menyebut sebab yang benar kalau bug 17.1 terulang
+- [x] Tidak duplikat dengan kartu lama — **tumpang-tindih kata 0,45**, bukan
+      `SimilarityService`. Embedding tidak punya model Indonesia sama sekali
+      dan pada pertanyaan pendek memberi 0,79 untuk kartu tak berhubungan.
+      Ambang 0,85/0,88 di rencana lama ikut gugur bersamanya (17.4)
+- [x] Dedup antar kartu baru — aturan yang sama, ambang yang sama
+- [ ] **Batasnya diakui:** yang tertangkap cuma pengulangan terang-terangan.
+      Fakta sama yang ditanya dari sudut lain (~0,286) masih lolos, dan tidak
+      bisa ditangkap dengan menghitung kata
 
 ### Evaluasi
 - [x] `EvalDataset.json` — 12 materi sesuai 15C.1
 - [x] Termasuk kasus ekstrem: kosong, satu kata, panjang, OCR rusak
 - [x] `EvalRunnerTests.swift` — jalankan agent pada dataset
-- [ ] Jalankan di perangkat dan catat skor baseline
+- [ ] Jalankan di perangkat dan catat skor baseline — **butuh iPhone tercolok
+      dan tidak terkunci**, evaluasi dilewati di simulator
 - [ ] Nilai manual dengan rubrik 15C.2
 - [ ] Catat skor baseline
 

@@ -13,6 +13,9 @@ import Foundation
 @MainActor
 struct VerifierTests {
 
+    private let english = Locale.Language(identifier: "en")
+    private let indonesian = Locale.Language(identifier: "id")
+
     private let source = """
         RAM holds data temporarily while an app runs, and its contents vanish when \
         the device is switched off. Storage keeps data permanently, even after the \
@@ -67,12 +70,12 @@ struct VerifierTests {
     }
 
     @Test func anIndonesianCardIsRejectedByAnEnglishOnlyAnchor() {
-        let kept = Verifier.accept([indonesianCard], sourceText: source, existing: [])
+        let kept = Verifier.accept([indonesianCard], sourceText: source, language: indonesian, existing: [])
         #expect(kept.isEmpty, "Kalau ini lolos, bug-nya sudah berubah bentuk")
     }
 
     @Test func anIndonesianCardSurvivesWhenTheMaterialIsThereInItsOwnLanguage() {
-        let kept = Verifier.accept([indonesianCard], sourceText: bilingualSource, existing: [])
+        let kept = Verifier.accept([indonesianCard], sourceText: bilingualSource, language: indonesian, existing: [])
         #expect(kept.count == 1, "Kartu Indonesia yang benar harus lolos")
     }
 
@@ -84,13 +87,13 @@ struct VerifierTests {
             answer: "Paul Mockapetris pada tahun seribu sembilan ratus delapan puluh tiga.",
             explanation: "Bagian dari sejarah internet."
         )
-        #expect(Verifier.accept([invented], sourceText: bilingualSource, existing: []).isEmpty)
+        #expect(Verifier.accept([invented], sourceText: bilingualSource, language: indonesian, existing: []).isEmpty)
     }
 
     // MARK: - Rule 1: grounding
 
     @Test func aGroundedAnswerIsKept() {
-        let kept = Verifier.accept([card()], sourceText: source, existing: [])
+        let kept = Verifier.accept([card()], sourceText: source, language: english, existing: [])
         #expect(kept.count == 1)
     }
 
@@ -101,7 +104,7 @@ struct VerifierTests {
             "What does a router use to choose a path?",
             answer: "It uses IP addresses and DNS to pick the best route"
         )
-        let kept = Verifier.accept([invented], sourceText: source, existing: [])
+        let kept = Verifier.accept([invented], sourceText: source, language: english, existing: [])
         #expect(kept.isEmpty, "Jawaban yang tidak ada di materi harus dibuang")
     }
 
@@ -109,7 +112,7 @@ struct VerifierTests {
     /// words, and rejecting that would throw away correct cards.
     @Test func aRephrasedAnswerStillCounts() {
         let rephrased = card(answer: "The contents vanish once the device is switched off")
-        let kept = Verifier.accept([rephrased], sourceText: source, existing: [])
+        let kept = Verifier.accept([rephrased], sourceText: source, language: english, existing: [])
         #expect(kept.count == 1, "Parafrase yang setia harus lolos")
     }
 
@@ -117,13 +120,13 @@ struct VerifierTests {
 
     @Test func anEmptyQuestionOrAnswerIsRejected() {
         let empty = [card("", answer: "Its contents vanish"), card(answer: "   ")]
-        #expect(Verifier.accept(empty, sourceText: source, existing: []).isEmpty)
+        #expect(Verifier.accept(empty, sourceText: source, language: english, existing: []).isEmpty)
     }
 
     /// A card that will not fit a notification banner is not usable (17).
     @Test func anOverlongQuestionIsRejected() {
         let long = card(String(repeating: "Why does RAM lose its contents? ", count: 8))
-        #expect(Verifier.accept([long], sourceText: source, existing: []).isEmpty)
+        #expect(Verifier.accept([long], sourceText: source, language: english, existing: []).isEmpty)
     }
 
     @Test func multipleChoiceNeedsAtLeastThreeOptions() {
@@ -131,7 +134,7 @@ struct VerifierTests {
             format: .multipleChoice,
             options: ["Its contents vanish", "They are kept"]
         )
-        #expect(Verifier.accept([thin], sourceText: source, existing: []).isEmpty)
+        #expect(Verifier.accept([thin], sourceText: source, language: english, existing: []).isEmpty)
     }
 
     /// Exactly one correct answer, and the UI finds it by matching text — so
@@ -141,7 +144,7 @@ struct VerifierTests {
             format: .multipleChoice,
             options: ["They are kept", "They move to storage", "They are compressed"]
         )
-        #expect(Verifier.accept([mismatched], sourceText: source, existing: []).isEmpty)
+        #expect(Verifier.accept([mismatched], sourceText: source, language: english, existing: []).isEmpty)
     }
 
     @Test func aValidMultipleChoiceCardIsKeptWithItsOptions() {
@@ -149,7 +152,7 @@ struct VerifierTests {
             format: .multipleChoice,
             options: ["Its contents vanish", "They are kept", "They move to storage"]
         )
-        let kept = Verifier.accept([good], sourceText: source, existing: [])
+        let kept = Verifier.accept([good], sourceText: source, language: english, existing: [])
         #expect(kept.count == 1)
         #expect(kept.first?.options.count == 3)
     }
@@ -158,7 +161,7 @@ struct VerifierTests {
     /// multiple choice with no wrong answers.
     @Test func aFlashcardKeepsNoOptions() {
         let stray = card(options: ["Its contents vanish", "Something else"])
-        let kept = Verifier.accept([stray], sourceText: source, existing: [])
+        let kept = Verifier.accept([stray], sourceText: source, language: english, existing: [])
         #expect(kept.first?.options.isEmpty == true)
     }
 
@@ -170,7 +173,7 @@ struct VerifierTests {
             question: "What happens to RAM when the device is switched off?",
             answer: "Its contents vanish"
         )
-        let kept = Verifier.accept([card()], sourceText: source, existing: [existing])
+        let kept = Verifier.accept([card()], sourceText: source, language: english, existing: [existing])
         #expect(kept.isEmpty)
     }
 
@@ -181,21 +184,215 @@ struct VerifierTests {
             question: "what happens to ram when the device is switched off",
             answer: "Its contents vanish"
         )
-        let kept = Verifier.accept([card()], sourceText: source, existing: [existing])
+        let kept = Verifier.accept([card()], sourceText: source, language: english, existing: [existing])
         #expect(kept.isEmpty)
     }
 
     @Test func twoIdenticalCardsInOneBatchYieldOne() {
-        let kept = Verifier.accept([card(), card()], sourceText: source, existing: [])
+        let kept = Verifier.accept([card(), card()], sourceText: source, language: english, existing: [])
         #expect(kept.count == 1)
     }
 
     @Test func noMoreThanFiveCardsSurvive() {
-        let many = (0..<9).map {
-            card("Question number \($0) about what happens to RAM?", answer: "Its contents vanish")
-        }
-        let kept = Verifier.accept(many, sourceText: source, existing: [])
+        let questions = [
+            "What happens to RAM when the device is switched off?",
+            "Where does an app keep working data while it runs?",
+            "Which memory loses everything without power?",
+            "What kind of memory is temporary?",
+            "Why must unsaved work be written down before shutdown?",
+            "What disappears the moment a phone powers down?",
+            "Which part of a device forgets on restart?",
+            "What holds information only while electricity flows?",
+            "What is gone after a reboot?",
+        ]
+        let many = questions.map { card($0, answer: "Its contents vanish") }
+        let kept = Verifier.accept(many, sourceText: source, language: english, existing: [])
         #expect(kept.count == Verifier.maximumCardsPerNote)
+    }
+
+    // MARK: - Rule 2: the card speaks the note's language (14)
+
+    /// The check that would have caught 17.1 on the first run.
+    ///
+    /// Back then every correct Indonesian card was thrown away as
+    /// `answerNotInSource`, which reads as a model wandering off topic. The
+    /// cards that survived were the ones written in the wrong language — the
+    /// guard was selecting for exactly what the user did not want, and the log
+    /// said nothing about language at all.
+    @Test func anEnglishCardOnAnIndonesianNoteIsRejected() {
+        let strayEnglish = card(
+            "What happens to RAM when the device is switched off?",
+            answer: "Its contents vanish once the power is gone.",
+            explanation: "RAM only holds data while there is power, so nothing survives."
+        )
+        let kept = Verifier.accept(
+            [strayEnglish], sourceText: bilingualSource, language: indonesian, existing: []
+        )
+        #expect(kept.isEmpty, "Kartu Inggris di catatan Indonesia harus ditolak")
+    }
+
+    /// The mirror case, so the rule is not simply "reject English".
+    @Test func anEnglishCardOnAnEnglishNoteIsKept() {
+        let kept = Verifier.accept([card()], sourceText: source, language: english, existing: [])
+        #expect(kept.count == 1)
+    }
+
+    /// Indonesian cards are full of English technical terms — `Sendable`,
+    /// `actor`, `struct` — and the rule must not read those as English.
+    /// Measured: ten such cards all came back `id 1.00`, Malay at 0.00.
+    @Test func anIndonesianCardFullOfEnglishTermsSurvives() {
+        let technical = card(
+            "Apa yang ditandai protokol Sendable di Swift?",
+            answer: "Tipe yang aman dikirim antar thread.",
+            explanation: "Sendable adalah protokol penanda, tanpa anggota."
+        )
+        let material = """
+            Sendable adalah protokol penanda di Swift. Ia menandai tipe yang aman \
+            dikirim antar thread. Protokol penanda tidak punya anggota apa pun.
+            """
+        let kept = Verifier.accept(
+            [technical], sourceText: material, language: indonesian, existing: []
+        )
+        #expect(kept.count == 1, "Istilah teknis Inggris tidak boleh membuat kartu id ditolak")
+    }
+
+    /// Too short to judge means let through, not guessed at. Guessing here
+    /// would throw away correct cards, which is the damage the rule prevents.
+    @Test func aCardTooShortToJudgeIsLetThrough() {
+        let terse = card("Apa itu RAM?", answer: "Memori", explanation: "Sementara.")
+        let material = "RAM adalah memori sementara di perangkat."
+        let kept = Verifier.accept([terse], sourceText: material, language: indonesian, existing: [])
+        #expect(kept.count == 1)
+    }
+
+    // MARK: - Rule 3: near-duplicates (14)
+
+    /// The complaint this rule was built for: one piece of material about
+    /// `Sendable` came back as several yes/no cards asking the same thing in
+    /// slightly different words. Exact-match dedup saw nothing wrong with them.
+    @Test func nearIdenticalQuestionsCollapseToOne() {
+        let material = """
+            Sendable adalah protokol penanda di Swift. Ia menandai tipe yang aman \
+            dikirim antar thread.
+            """
+        let batch = [
+            card("Apakah Sendable adalah protokol penanda di Swift?",
+                 answer: "Ya, protokol penanda.",
+                 explanation: "Protokol penanda tidak punya anggota apa pun."),
+            card("Apakah Sendable merupakan protokol penanda?",
+                 answer: "Ya, protokol penanda.",
+                 explanation: "Protokol penanda tidak punya anggota apa pun."),
+        ]
+        let kept = Verifier.accept(batch, sourceText: material, language: indonesian, existing: [])
+        #expect(kept.count == 1, "Dua pertanyaan yang sama harus jadi satu")
+    }
+
+    /// The other half of the guarantee, and the one that matters more: two
+    /// genuinely different questions about the same material must both
+    /// survive. A dedup rule that is too eager is worse than none.
+    @Test func differentQuestionsAboutOneTopicAllSurvive() {
+        let batch = [
+            card("What happens to RAM when the device is switched off?",
+                 answer: "Its contents vanish"),
+            card("What does adding RAM let a device do?",
+                 answer: "Run more apps at once"),
+            card("How long does storage keep data?",
+                 answer: "Permanently, even after the device powers down"),
+        ]
+        let kept = Verifier.accept(batch, sourceText: source, language: english, existing: [])
+        #expect(kept.count == 3, "Tiga pertanyaan berbeda harus bertahan semua, dapat \(kept.count)")
+    }
+
+    /// The same rule against cards already on the note, not only within a batch.
+    @Test func aNearDuplicateOfAnExistingCardIsRejected() {
+        let existing = Card(
+            format: .flashcard,
+            question: "What happens to RAM when the device is switched off?",
+            answer: "Its contents vanish"
+        )
+        let reworded = card(
+            "What happens to RAM once the device is switched off again?",
+            answer: "Its contents vanish"
+        )
+        let kept = Verifier.accept(
+            [reworded], sourceText: source, language: english, existing: [existing]
+        )
+        #expect(kept.isEmpty)
+    }
+
+    // MARK: - The calibration itself
+
+    /// The threshold is a measurement, so it is pinned like one. If someone
+    /// changes the stopword list or the word rule, these fail before the
+    /// duplicate rules quietly start throwing away correct cards.
+    ///
+    /// The gap the numbers leave is narrow, which is exactly why it is
+    /// guarded. Overlap is arithmetic, not a model, so these hold everywhere
+    /// — unlike the language rule beside them, whose numbers come from
+    /// `NLLanguageRecognizer` (17.4).
+    @Test func honestPairsStayWellBelowTheThreshold() {
+        let goodEnglish = [
+            "What happens to RAM when the device is switched off?",
+            "What does adding RAM let a device do?",
+            "How long does storage keep data?",
+            "Which memory loses everything without power?",
+            "Where does an app keep working data while it runs?",
+        ]
+        let goodIndonesian = [
+            "Apa fungsi RAM saat aplikasi berjalan?",
+            "Apa yang terjadi pada isi RAM saat perangkat dimatikan?",
+            "Apa beda penyimpanan dengan RAM?",
+            "Apa efek menambah RAM pada sebuah perangkat?",
+        ]
+        for group in [goodEnglish, goodIndonesian] {
+            for i in group.indices {
+                for j in group.indices where j > i {
+                    let score = Verifier.questionOverlap(group[i], group[j])
+                    #expect(score < Verifier.duplicateQuestionOverlap,
+                            "Dua pertanyaan berbeda dinilai kembar: \(score)")
+                }
+            }
+        }
+    }
+
+    @Test func blatantRestatementsLandAboveTheThreshold() {
+        let pairs = [
+            ("Apakah Sendable adalah protokol penanda di Swift?",
+             "Apakah Sendable merupakan protokol penanda?"),
+            ("Is Sendable a marker protocol in Swift?",
+             "Is Sendable a marker protocol within Swift?"),
+            ("What happens to RAM when the device is switched off?",
+             "What happens to RAM once the device is switched off again?"),
+        ]
+        for (a, b) in pairs {
+            let score = Verifier.questionOverlap(a, b)
+            #expect(score >= Verifier.duplicateQuestionOverlap,
+                    "Pengulangan terang-terangan lolos: \(score)")
+        }
+    }
+
+    /// The rule must read the subject, not the asking. Before question words
+    /// were stripped these two shared `what` and `device` and were called
+    /// duplicates — the false positive that set the threshold.
+    @Test func questionWordsDoNotMakeQuestionsAlike() {
+        let score = Verifier.questionOverlap(
+            "What happens to RAM when the device is switched off?",
+            "What does adding RAM let a device do?"
+        )
+        #expect(score < Verifier.duplicateQuestionOverlap)
+    }
+
+    /// Stated so the limit is on the record rather than discovered later: the
+    /// same fact asked from another angle is not caught, and cannot be by
+    /// counting words. Fixing it needs a semantic measure that no Apple
+    /// framework offers for Indonesian (17.4).
+    @Test func aDifferentAngleOnOneFactIsNotCaught() {
+        let score = Verifier.questionOverlap(
+            "Apakah struct dengan properti Sendable ikut Sendable?",
+            "Kapan sebuah struct otomatis menjadi Sendable?"
+        )
+        #expect(score < Verifier.duplicateQuestionOverlap,
+                "Kalau ini mulai tertangkap, ambangnya turun tanpa diukur ulang")
     }
 
     // MARK: - Shape of what comes out
@@ -203,7 +400,7 @@ struct VerifierTests {
     /// Cards enter box 1 with a due date, so a saved note is reviewable
     /// immediately rather than sitting inert (6).
     @Test func keptCardsStartInBoxOneAndAreScheduled() {
-        let kept = Verifier.accept([card()], sourceText: source, existing: [])
+        let kept = Verifier.accept([card()], sourceText: source, language: english, existing: [])
         let first = kept.first
         #expect(first?.leitnerBox == LeitnerScheduler.firstBox)
         #expect(first?.nextReviewAt != nil)
@@ -212,18 +409,18 @@ struct VerifierTests {
 
     /// Which instructions produced a card, for tracing quality changes (15H.4).
     @Test func keptCardsRecordTheirInstructionsVersion() {
-        let kept = Verifier.accept([card()], sourceText: source, existing: [])
+        let kept = Verifier.accept([card()], sourceText: source, language: english, existing: [])
         #expect(kept.first?.instructionsVersion.isEmpty == false)
     }
 
     @Test func anEmptyBatchIsFineAndYieldsNothing() {
-        #expect(Verifier.accept([], sourceText: source, existing: []).isEmpty)
+        #expect(Verifier.accept([], sourceText: source, language: english, existing: []).isEmpty)
     }
 
     /// If every card is thrown away, the note is kept and the user is offered
     /// manual cards — never a dead end (20).
     @Test func everythingCanBeRejectedWithoutCrashing() {
         let junk = (0..<3).map { card("Invented question \($0)?", answer: "Something never mentioned anywhere") }
-        #expect(Verifier.accept(junk, sourceText: source, existing: []).isEmpty)
+        #expect(Verifier.accept(junk, sourceText: source, language: english, existing: []).isEmpty)
     }
 }

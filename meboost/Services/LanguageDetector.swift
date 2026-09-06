@@ -31,6 +31,32 @@ nonisolated enum LanguageDetector {
         return Locale.Language(identifier: dominant.rawValue)
     }
 
+    /// The language a finished card is written in, or `nil` when the text is
+    /// too short to judge.
+    ///
+    /// Separate from `language(of:)` because the two need opposite defaults.
+    /// Material with no verdict falls back to Indonesian, which is what this
+    /// app's users write. A card with no verdict must fall back to *nothing*:
+    /// the Verifier throws away cards whose language is wrong, so a guess here
+    /// would throw away correct ones.
+    ///
+    /// The floor is measured, not chosen. Question, answer and explanation
+    /// together at 30 characters were read correctly in both languages
+    /// (id 1.00, en 0.97), and ten varied Indonesian cards full of English
+    /// technical terms — `Sendable`, `actor`, `MainActor` — all came back
+    /// `id 1.00` with Malay at 0.00, so the two are not confused (17.4).
+    static func languageOfCard(_ text: String) -> Locale.Language? {
+        guard text.count >= minimumCardLength else { return nil }
+
+        let recognizer = NLLanguageRecognizer()
+        recognizer.processString(text)
+        guard let dominant = recognizer.dominantLanguage else { return nil }
+        return Locale.Language(identifier: dominant.rawValue)
+    }
+
+    /// Below this a card is let through unchecked rather than guessed at.
+    static let minimumCardLength = 30
+
     /// How confident the guess is, 0...1. Mixed-language material scores low,
     /// and 3B.2 says to follow the dominant language in that case.
     static func confidence(of text: String) -> Double {

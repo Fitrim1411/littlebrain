@@ -2553,18 +2553,91 @@ model akan tahu diri.
 
 ### 17.3 Yang wajib dicek di kode, bukan oleh model
 
-1. **Jawaban kartu harus ada di teks sumber** (`modelText`, lihat 17.1;
-   buktinya di 17.2),
-   kalau tidak buang kartunya
-2. **Ringkasan tidak memuat entitas atau angka di luar teks**
-3. **Multiple choice punya tepat satu jawaban benar** dan minimal 3 opsi
-4. **Pertanyaan tidak duplikat** dengan kartu yang sudah ada
-5. **Jumlah kartu dalam batas** (maksimal 5 per catatan)
-6. **Panjang pertanyaan sesuai permukaan** — kartu yang akan dikirim lewat
+1. **Jawaban kartu harus ada di teks sumber** — jangkarnya materi dalam
+   semua bahasa yang kita punya, lihat 17.1; buktinya di 17.2
+2. **Bahasa kartu sama dengan bahasa catatan** — dinilai atas tanya + jawab +
+   penjelasan sekaligus, lihat 17.4
+3. **Ringkasan tidak memuat entitas atau angka di luar teks**
+4. **Multiple choice punya tepat satu jawaban benar** dan minimal 3 opsi
+5. **Pertanyaan tidak duplikat** dengan kartu lama maupun sesama kartu baru —
+   cocok persis, atau tumpang-tindih kata di atas 0,45, lihat 17.4
+6. **Jumlah kartu dalam batas** (maksimal 5 per catatan)
+7. **Panjang pertanyaan sesuai permukaan** — kartu yang akan dikirim lewat
    notifikasi harus cukup pendek untuk terbaca di banner
 
 Kalau seluruh kartu tersaring, simpan catatan tanpa kartu dan tawarkan user
 membuat kartu manual.
+
+### 17.4 Dedup dan bahasa kartu: kenapa bukan SimilarityService
+
+Rencana awal (checklist tahap 14) memakai `SimilarityService` dengan ambang
+0,85 terhadap kartu lama dan 0,88 antar kartu baru. Diukur lebih dulu, dan
+jalur itu tertutup.
+
+Angka di bawah diukur di simulator iPhone 17. Untuk tumpang-tindih kata itu
+tidak jadi soal — hitungannya aritmetika, bukan model, jadi hasilnya sama di
+mana pun. Angka embedding dan deteksi bahasa datang dari model NaturalLanguage
+dan **perlu dikonfirmasi ulang di perangkat**.
+
+**`NLEmbedding` tidak bisa mengerjakan tugas ini.**
+
+| pasangan pertanyaan | embedding | tumpang-tindih kata |
+|---|---|---|
+| kembar, Indonesia | `nil` — ditolak | 0,833 |
+| sudut lain, Indonesia | `nil` | 0,200 |
+| kembar, Inggris | 0,962 | 0,800 |
+| sudut lain, Inggris | 0,581 | 0,111 |
+| **tak berhubungan, Inggris** | **0,529** | 0,000 |
+
+Dua kegagalan sekaligus. Pertama, embedding Inggris menolak pertanyaan
+Indonesia — dan pertanyaan yang cukup pendek untuk lolos penjaga bahasanya
+justru diberi skor: "Apa itu Sendable?" versus "Apa itu actor?" keluar
+**0,794**, dua kartu yang tidak berhubungan sama sekali. Kedua, bahkan dalam
+Bahasa Inggris jarak antara "berhubungan" (0,581) dan "tak berhubungan"
+(0,529) cuma 0,05. Pada teks sependek pertanyaan, embedding tidak memisahkan
+apa pun.
+
+**Tumpang-tindih kata dipakai, dengan batas yang diakui.**
+
+```
+kelompok kartu bagus, Indonesia   0,000-0,167
+kelompok kartu bagus, Inggris     0,000-0,333
+pasangan kembar sejati            0,286-0,800
+```
+
+Bandnya tumpang tindih; tidak ada ambang yang memisahkan sempurna. Nilainya
+dipilih berdasarkan **jenis kesalahan yang ditanggung**, bukan ketepatan:
+positif palsu menghapus kartu benar tanpa suara, negatif palsu menyisakan
+kartu kembar yang user bisa lihat dan hapus sendiri. **0,45** duduk di celah
+terlebar, 0,375 sampai 0,500.
+
+Yang tertangkap: pengulangan terang-terangan. Yang lolos: fakta sama yang
+ditanya dari sudut lain, sekitar 0,286. Itu batas jujur dari menghitung kata,
+dan menembusnya butuh ukuran semantik yang tidak disediakan framework Apple
+untuk Bahasa Indonesia.
+
+**Kata tanya dibuang dari perbandingan.** "What happens to RAM when the device
+is switched off?" dan "What does adding RAM let a device do?" sama-sama punya
+`what` dan `device`, dan tanpa aturan ini dinilai kembar. Kata tanya adalah
+cara bertanya, bukan isi pertanyaan — dan justru kata itulah yang membuat lima
+kartu ya/tidak terlihat serupa. Daftarnya dipisah dari `stopwords` supaya
+aturan nomor 1 yang sudah dikalibrasi tidak ikut bergeser.
+
+**Bahasa kartu dinilai per kartu, bukan per kelompok.** Diukur: gabungan
+"1 kartu Indonesia + 2 kartu Inggris" tetap terbaca `id 1.00` — salah. Per
+kartu benar di 12 dari 12 kasus. Penilaian memakai tanya + jawab + penjelasan
+sekaligus; benar sampai 30 karakter (id 1,00 / en 0,97). Sepuluh kartu
+Indonesia yang penuh istilah `Sendable`, `actor`, `MainActor`, `struct` semua
+terbaca `id 1.00` dengan Melayu di 0,00, jadi kedua bahasa serumpun itu tidak
+tertukar. Kartu yang terlalu pendek untuk dinilai **diloloskan**, bukan
+ditebak — tebakan di sini membuang kartu benar, persis kerusakan yang aturan
+ini cegah.
+
+**Aturan bahasa diperiksa sebelum aturan nomor 1, dan itu disengaja.** Kartu
+berbahasa salah gagal di keduanya. Waktu bug 17.1 terjadi, log berkata
+`answerNotInSource` untuk semua kartu — terbaca seperti model yang ngawur.
+Kalau log berkata `wrongLanguage`, penyebabnya sudah ada di layar sejak
+menit pertama.
 
 ---
 

@@ -27,6 +27,7 @@ enum Verifier {
         case answerNotAmongOptions
         case duplicateOfExisting
         case duplicateWithinBatch
+        case wrongLanguage
         case overCardLimit
     }
 
@@ -34,6 +35,40 @@ enum Verifier {
     static let maximumQuestionLength = 120
     static let maximumCardsPerNote = 5
     static let minimumOptions = 3
+
+    /// Two questions whose significant words overlap this much are asking the
+    /// same thing (14).
+    ///
+    /// Overlap rather than `SimilarityService`, because the embedding cannot
+    /// do this job. Measured: it has no Indonesian model at all, so it refuses
+    /// an Indonesian question outright — and a question short enough to slip
+    /// past its language guard comes back scored anyway, 0.794 for two cards
+    /// about entirely different topics. Even in English it reads two unrelated
+    /// questions at 0.529 and two related ones at 0.581; nothing separates
+    /// there. Word overlap separates in both languages and scores the same in
+    /// each (17.4).
+    ///
+    /// Measured, and the measurement is not flattering:
+    ///
+    /// ```
+    /// kelompok bagus, Indonesia   0.000-0.167
+    /// kelompok bagus, Inggris     0.000-0.333
+    /// pasangan kembar sejati      0.286-0.800
+    /// ```
+    ///
+    /// The bands overlap. Word counting cannot separate "is Sendable a marker
+    /// protocol" from "does Sendable mark safe types" — those share almost no
+    /// words and are almost the same card. So the value is chosen for which
+    /// mistake it makes, not for accuracy: a false positive deletes a correct
+    /// card and says nothing, a false negative leaves a repeat the user can
+    /// see and delete. 0.45 sits in the widest clean gap, 0.375 to 0.500, well
+    /// clear of the worst honest pair at 0.333.
+    ///
+    /// What it therefore catches: blatant restatements. What it misses: the
+    /// same fact asked from a different angle, around 0.286. That is the
+    /// honest limit of counting words, and buying more would mean a semantic
+    /// measure no Apple framework offers in Indonesian.
+    static let duplicateQuestionOverlap = 0.45
 
     /// Returns the cards worth keeping, already built as models.
     ///
@@ -50,12 +85,14 @@ enum Verifier {
     static func accept(
         _ generated: [GeneratedCard],
         sourceText: String,
+        language: Locale.Language,
         existing: [Card]
     ) -> [Card] {
         var kept: [Card] = []
         var rejections: [Rejection: Int] = [:]
         let haystack = normalise(sourceText)
-        let existingQuestions = existing.map { normalise($0.question) }
+        let existingQuestions = existing.map(\.question).map(questionKey)
+        var acceptedQuestions: [QuestionKey] = []
 
         for candidate in generated {
             if kept.count >= maximumCardsPerNote {
@@ -65,12 +102,14 @@ enum Verifier {
             if let reason = reject(
                 candidate,
                 haystack: haystack,
+                language: language,
                 existingQuestions: existingQuestions,
-                acceptedQuestions: kept.map { normalise($0.question) }
+                acceptedQuestions: acceptedQuestions
             ) {
                 rejections[reason, default: 0] += 1
                 continue
             }
+            acceptedQuestions.append(questionKey(candidate.question))
             kept.append(card(from: candidate))
         }
 
@@ -87,14 +126,23 @@ enum Verifier {
     private static func reject(
         _ card: GeneratedCard,
         haystack: String,
-        existingQuestions: [String],
-        acceptedQuestions: [String]
+        language: Locale.Language,
+        existingQuestions: [QuestionKey],
+        acceptedQuestions: [QuestionKey]
     ) -> Rejection? {
         let question = card.question.trimmingCharacters(in: .whitespacesAndNewlines)
         let answer = card.answer.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !question.isEmpty, !answer.isEmpty else { return .emptyField }
         guard question.count <= maximumQuestionLength else { return .questionTooLong }
+
+        // Checked before the source rule, and deliberately so. A card in the
+        // wrong language fails both, and this is the failure worth naming: in
+        // 17.1 every correct Indonesian card was thrown away as unsupported,
+        // and the log said `answerNotInSource` on all of them. It read as a
+        // model that could not stay on topic. Had the log said `wrongLanguage`
+        // the cause would have been on the screen the first time.
+        if isWrongLanguage(card, expected: language) { return .wrongLanguage }
 
         // Rule 1, the one that matters most: the answer has to come from the
         // material. Matched on significant words rather than as a substring —
@@ -113,10 +161,79 @@ enum Verifier {
             }
         }
 
-        let normalisedQuestion = normalise(question)
-        if existingQuestions.contains(normalisedQuestion) { return .duplicateOfExisting }
-        if acceptedQuestions.contains(normalisedQuestion) { return .duplicateWithinBatch }
+        let key = questionKey(question)
+        if isDuplicate(key, of: existingQuestions) { return .duplicateOfExisting }
+        if isDuplicate(key, of: acceptedQuestions) { return .duplicateWithinBatch }
         return nil
+    }
+
+    /// True when the card is not written in the language the note is in.
+    ///
+    /// Judged on the whole card rather than the question alone: a question is
+    /// a handful of words, and question plus answer plus explanation is long
+    /// enough to read reliably. Cards too short to judge are let through — a
+    /// guess here would throw away correct cards, which is the exact damage
+    /// this rule exists to prevent.
+    private static func isWrongLanguage(_ card: GeneratedCard, expected: Locale.Language) -> Bool {
+        guard let wanted = expected.languageCode?.identifier else { return false }
+        let whole = [card.question, card.answer, card.explanation].joined(separator: " ")
+        guard let found = LanguageDetector.languageOfCard(whole)?.languageCode?.identifier else {
+            return false
+        }
+        return found != wanted
+    }
+
+    /// A question reduced to what the duplicate rules compare: the whole
+    /// normalised string, and the set of words that carry its meaning.
+    private struct QuestionKey {
+        let normalised: String
+        let words: Set<String>
+    }
+
+    private static func questionKey(_ question: String) -> QuestionKey {
+        QuestionKey(
+            normalised: normalise(question),
+            words: Set(significantWords(in: question)).subtracting(questionWords)
+        )
+    }
+
+    /// How much two questions overlap, 0...1, exactly as the duplicate rules
+    /// measure it. Internal rather than private so the calibration above can
+    /// be asserted directly instead of restated in a test.
+    static func questionOverlap(_ a: String, _ b: String) -> Double {
+        overlap(questionKey(a), questionKey(b))
+    }
+
+    private static func overlap(_ a: QuestionKey, _ b: QuestionKey) -> Double {
+        guard !a.words.isEmpty, !b.words.isEmpty else { return 0 }
+        return Double(a.words.intersection(b.words).count)
+            / Double(a.words.union(b.words).count)
+    }
+
+    /// How a question is asked, as opposed to what it is about.
+    ///
+    /// Kept apart from `stopwords`, which rule 1 uses on answers and which is
+    /// calibrated. These belong only to the duplicate rules, and they are the
+    /// whole reason the rule works: "What happens to RAM when the device is
+    /// switched off?" and "What does adding RAM let a device do?" are
+    /// different questions that shared `what` and `device` and were called
+    /// duplicates. Strip the asking and only the subject is compared.
+    private static let questionWords: Set<String> = [
+        "what", "does", "where", "whose", "whom", "were", "will", "shall",
+        "should", "would", "could", "must", "many", "much", "name",
+        "apakah", "mengapa", "kapan", "bagaimana", "siapa", "berapa",
+        "manakah", "sebutkan", "jelaskan", "disebut", "maksud"
+    ]
+
+    /// Exact match first, overlap second. The exact test is not redundant:
+    /// a question made entirely of stopwords and short words has no
+    /// significant words at all, and overlap alone would call two identical
+    /// ones different.
+    private static func isDuplicate(_ key: QuestionKey, of others: [QuestionKey]) -> Bool {
+        others.contains { other in
+            other.normalised == key.normalised
+                || overlap(key, other) >= duplicateQuestionOverlap
+        }
     }
 
     /// True when enough of the answer's significant words appear in the

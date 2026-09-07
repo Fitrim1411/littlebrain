@@ -38,6 +38,9 @@ struct CaptureAgent {
         case translating
         case reading(chunk: Int, of: Int)
         case checking
+        /// The first set was thrown away for something the model can fix, and
+        /// it is being asked again with the reason (2).
+        case retrying
         case done
 
         var label: String {
@@ -47,6 +50,7 @@ struct CaptureAgent {
             case .reading(let chunk, let total):
                 return total > 1 ? "Membuat kartu, bagian \(chunk) dari \(total)" : "Membuat kartu"
             case .checking: return "Memeriksa kartu"
+            case .retrying: return "Kartunya kurang bagus, mencoba sekali lagi"
             case .done: return "Selesai"
             }
         }
@@ -62,6 +66,10 @@ struct CaptureAgent {
                 let span = 0.65 / Double(max(total, 1))
                 return 0.3 + span * Double(chunk - 1)
             case .checking: return 0.95
+            // Backwards, and deliberately: a retry means the bar has to give
+            // ground. Pretending otherwise would leave it stuck at 95% for
+            // another twenty seconds, which reads as a hang.
+            case .retrying: return 0.6
             case .done: return 1
             }
         }
@@ -142,61 +150,155 @@ struct CaptureAgent {
             AppLog.agent.notice("Capture truncated note=\(noteID), \(dropped) section(s) dropped")
         }
 
-        var collected: [GeneratedCard] = []
-        var summary = ""
-        var tags: [String] = []
-        var skipReason = ""
-
-        for chunk in chunks {
-            await report(.reading(chunk: chunk.index + 1, of: chunks.count))
-            do {
-                let set = try await generate(
-                    chunk: chunk,
-                    note: note,
-                    store: store,
-                    replyIn: language
-                )
-                if summary.isEmpty { summary = set.summary }
-                tags.append(contentsOf: set.tags)
-                collected.append(contentsOf: set.cards)
-                if set.cards.isEmpty, skipReason.isEmpty { skipReason = set.skipReason }
-            } catch let error as AgentError {
-                // One bad section does not lose the others.
-                AppLog.agent.error("Chunk \(chunk.index) failed: \(error.logLabel, privacy: .public)")
-                if chunks.count == 1 { return .failed(error) }
-            } catch {
-                if chunks.count == 1 { return .failed(.failed("unexpected")) }
-            }
+        var pass: Draft
+        do {
+            pass = try await read(chunks, note: note, store: store, language: language,
+                                  correction: "", report: report)
+        } catch let error as AgentError {
+            return .failed(error)
+        } catch {
+            return .failed(.failed("unexpected"))
         }
 
-        guard !collected.isEmpty else {
+        guard !pass.cards.isEmpty else {
             AppLog.agent.notice("Capture produced no cards for note=\(noteID)")
             // Still saved: the translation and summary are worth keeping even
             // when no card survived, and the note must not look unprocessed.
             _ = await save(noteID: noteID, modelText: modelText, grounding: modelText,
-                           language: language, summary: summary, tags: tags, cards: [])
-            return .skipped(reason: skipReason.isEmpty ? "Materinya belum cukup untuk dijadikan kartu." : skipReason)
+                           language: language, summary: pass.summary, tags: pass.tags, cards: [])
+            return .skipped(
+                reason: pass.skipReason.isEmpty
+                    ? "Materinya belum cukup untuk dijadikan kartu."
+                    : pass.skipReason
+            )
         }
 
         await report(.checking)
         let grounding = await Self.groundingText(
             modelText: modelText, rawText: note.rawText, cardLanguage: language
         )
-        let (saved, rejection) = await save(
+        var proposed = pass.cards.count
+        var (saved, rejection) = await save(
             noteID: noteID, modelText: modelText, grounding: grounding,
-            language: language, summary: summary, tags: tags, cards: collected
+            language: language, summary: pass.summary, tags: pass.tags, cards: pass.cards
         )
+
+        // "result not ok -> ulang", which the loop 1 diagram has always said
+        // and the code never did (2).
+        //
+        // Found in real use, not in a test: material about error tracking
+        // produced three cards, all of them answerable with yes or no, all
+        // three thrown away, and the user got nothing from two thousand words.
+        // The guard was right and the outcome was still wrong.
+        //
+        // One retry, and only when the guard's complaint is something a model
+        // can act on. The complaint is handed back in words rather than as a
+        // rule appended to the instructions, because a rule appended to the
+        // instructions is exactly what was measured not to work (EVAL.md,
+        // percobaan 1) — this is the model being told what it just did.
+        if saved == 0, let reason = rejection, let complaint = Self.correction(for: reason) {
+            AppLog.agent.notice("Capture retrying after \(reason.rawValue, privacy: .public)")
+            await report(.retrying)
+            if let second = try? await read(chunks, note: note, store: store, language: language,
+                                            correction: complaint, report: report),
+               !second.cards.isEmpty {
+                proposed += second.cards.count
+                let result = await save(
+                    noteID: noteID, modelText: modelText, grounding: grounding,
+                    language: language, summary: second.summary.isEmpty ? pass.summary : second.summary,
+                    tags: second.tags.isEmpty ? pass.tags : second.tags, cards: second.cards
+                )
+                saved = result.saved
+                rejection = result.rejection
+            }
+        }
+
         await report(.done)
-        AppLog.agent.notice("Capture done note=\(noteID) proposed=\(collected.count) saved=\(saved)")
+        AppLog.agent.notice("Capture done note=\(noteID) proposed=\(proposed) saved=\(saved)")
         await MainActor.run {
             trace(
             noteID: noteID, started: started, clock: clock, tools: toolsUsed,
-            proposed: collected.count, kept: saved,
+            proposed: proposed, kept: saved,
             outcome: saved == 0 ? "Semua kartu tersaring Verifier" : "\(saved) kartu dibuat"
             )
         }
         if saved == 0 { return .allRejected(rejection) }
         return dropped > 0 ? .createdPartially(cards: saved, sectionsDropped: dropped) : .created(cards: saved)
+    }
+
+    /// What to tell the model about its own last attempt, or nothing when the
+    /// complaint is not something a second try can fix.
+    ///
+    /// English, because that is what the model reads (3B.2, 17.5). Written as
+    /// an observation about what just happened rather than as a rule, since a
+    /// rule in the instructions was measured not to change the behaviour at
+    /// all — the ban on yes/no cards was already there, and the run after it
+    /// was tightened produced six of them (EVAL.md).
+    static func correction(for rejection: Verifier.Rejection) -> String? {
+        switch rejection {
+        case .guessableAnswer:
+            return "Your last attempt was rejected: every answer was just yes or no, which can be guessed. Ask what, why or how, and make each answer a fact taken from the material."
+        case .answerRepeatsQuestion:
+            return "Your last attempt was rejected: each answer only repeated its own question. The answer must supply what the question asks for."
+        case .answerNotInSource:
+            return "Your last attempt was rejected: the answers were not in the material. Use only what the material actually states."
+        case .duplicateWithinBatch:
+            return "Your last attempt was rejected: the cards repeated each other. Cover different ideas from the material."
+        case .questionTooLong:
+            return "Your last attempt was rejected: the questions were too long. Keep every question under 120 characters."
+        case .tooFewOptions, .answerNotAmongOptions, .repeatedOption:
+            return "Your last attempt was rejected: the multiple choice options were wrong. Give at least three different options, one of which is exactly the correct answer."
+        case .wrongLanguage:
+            return "Your last attempt was rejected: the cards were written in the wrong language. Follow the language rule in the instructions for every field."
+        // Nothing a second attempt changes: the material genuinely repeats a
+        // note the user already has, or there were simply more than five good
+        // cards, which is not a failure at all.
+        case .duplicateOfExisting, .overCardLimit, .emptyField:
+            return nil
+        }
+    }
+
+    /// One pass over the material.
+    struct Draft {
+        var cards: [GeneratedCard] = []
+        var summary = ""
+        var tags: [String] = []
+        var skipReason = ""
+    }
+
+    /// Reads every section once. `correction` is empty on the first pass and
+    /// carries the Verifier's complaint on the retry.
+    private func read(
+        _ chunks: [TextChunker.Chunk],
+        note: NoteSnapshot,
+        store: NoteStore,
+        language: Locale.Language,
+        correction: String,
+        report: @Sendable (Stage) async -> Void
+    ) async throws -> Draft {
+        var draft = Draft()
+        for chunk in chunks {
+            if correction.isEmpty {
+                await report(.reading(chunk: chunk.index + 1, of: chunks.count))
+            }
+            do {
+                let set = try await generate(
+                    chunk: chunk, note: note, store: store,
+                    replyIn: language, correction: correction
+                )
+                if draft.summary.isEmpty { draft.summary = set.summary }
+                draft.tags.append(contentsOf: set.tags)
+                draft.cards.append(contentsOf: set.cards)
+                if set.cards.isEmpty, draft.skipReason.isEmpty { draft.skipReason = set.skipReason }
+            } catch let error as AgentError {
+                // One bad section does not lose the others.
+                AppLog.agent.error("Chunk \(chunk.index) failed: \(error.logLabel, privacy: .public)")
+                if chunks.count == 1 { throw error }
+            } catch {
+                if chunks.count == 1 { throw AgentError.failed("unexpected") }
+            }
+        }
+        return draft
     }
 
     // MARK: - Model
@@ -205,7 +307,8 @@ struct CaptureAgent {
         chunk: TextChunker.Chunk,
         note: NoteSnapshot,
         store: NoteStore,
-        replyIn language: Locale.Language
+        replyIn language: Locale.Language,
+        correction: String = ""
     ) async throws -> GeneratedCardSet {
         // No tools, and this is the most consequential decision in the file.
         //
@@ -228,9 +331,13 @@ struct CaptureAgent {
             instructions: try AgentInstructions.capture(replyIn: language)
         )
 
+        // The complaint goes first, where a short instruction is read, rather
+        // than after two thousand words of material.
+        let preface = correction.isEmpty ? "" : correction + "\n\n"
+
         do {
             let response = try await session.respond(
-                to: context + chunk.promptText,
+                to: preface + context + chunk.promptText,
                 generating: GeneratedCardSet.self
             )
             return response.content

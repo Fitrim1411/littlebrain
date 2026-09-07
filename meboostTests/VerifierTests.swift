@@ -595,4 +595,38 @@ struct VerifierTests {
         #expect(verdict.cards.count == 1)
         #expect(verdict.dominant == nil)
     }
+
+    // MARK: - "result not ok -> ulang" (2)
+
+    /// Every complaint a model can act on gets words to act on. A rejection
+    /// with no correction means the retry is skipped, so a new rule added
+    /// later cannot quietly become a silent dead end again.
+    @Test func fixableRejectionsCarryACorrectionAndOthersDoNot() {
+        let fixable: Set<Verifier.Rejection> = [
+            .guessableAnswer, .answerRepeatsQuestion, .answerNotInSource,
+            .duplicateWithinBatch, .questionTooLong, .tooFewOptions,
+            .answerNotAmongOptions, .repeatedOption, .wrongLanguage
+        ]
+        for reason in Verifier.Rejection.allCases {
+            let correction = CaptureAgent.correction(for: reason)
+            if fixable.contains(reason) {
+                let text = try? #require(correction)
+                #expect(text?.isEmpty == false, "\(reason) tidak punya kalimat perbaikan")
+            } else {
+                #expect(correction == nil, "\(reason) tidak bisa diperbaiki dengan mencoba lagi")
+            }
+        }
+    }
+
+    /// English, because the prompt is English and one Indonesian line in it
+    /// makes the model refuse the whole request (17.5).
+    @Test func correctionsAreWrittenInTheLanguageTheModelReads() {
+        for reason in Verifier.Rejection.allCases {
+            guard let correction = CaptureAgent.correction(for: reason) else { continue }
+            #expect(
+                LanguageDetector.language(of: correction).languageCode?.identifier == "en",
+                "\(reason): kalimat perbaikan bukan Bahasa Inggris"
+            )
+        }
+    }
 }

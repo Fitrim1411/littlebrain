@@ -43,7 +43,7 @@ Dua loop terpisah.
 Capture (share teks terpilih / screenshot)
   |
 +--- Planning -> Reflection ----------------+   tanpa tool (17.6)
-|      (LanguageModelSession)               |   konteks dihitung di kode
+|      (LanguageModelSession)               |   "result not ok" -> ulang 1x
 +-------------------------------------------+
   |
 Verification    validasi di kode (BUKAN model)
@@ -2986,6 +2986,57 @@ menunjuknya bukan hiburan melainkan jalan keluarnya.
 
 **Diuji untuk seluruh `Rejection.allCases`**, jadi aturan yang ditambahkan
 nanti tidak bisa diam-diam kembali jadi jalan buntu.
+
+---
+
+### 17.10 Penjaga yang benar tetap bisa menghasilkan nol kartu
+
+Ditemukan dari pemakaian sungguhan, dengan materi tentang Sentry sepanjang
+3.002 huruf. Model membuat tiga kartu, ketiganya berjawaban ya/tidak,
+`guessableAnswer` membuang ketiganya, dan pengguna mendapat nol dari dua ribu
+kata. **Penjaganya benar dan hasilnya tetap salah.**
+
+Diagram Loop 1 sudah menuliskan jawabannya sejak awal — `"result not ok" ->
+ulang` — dan tidak pernah dikerjakan. Sekarang dikerjakan: kalau seluruh kartu
+gugur karena sebab yang bisa diperbaiki model, keluhannya diserahkan kembali
+kepada model dalam bahasa Inggris, satu kali.
+
+**Keluhan, bukan aturan baru.** Menambahkan larangan ke `capture.txt` sudah
+diukur tidak mengubah apa pun (EVAL.md, percobaan 1): larangan kartu ya/tidak
+sudah ada di berkas itu sejak awal, dan jalan setelah dipertegas justru
+menghasilkan enam. Yang berbeda di sini adalah model diberi tahu apa yang baru
+saja *dia* lakukan, bukan aturan umum yang harus diingatnya.
+
+**Diukur, lima jalan pada materi asli itu:**
+
+```
+sebelum   0 kartu (satu jalan yang diukur)
+sesudah   2, 2, 1, 1, 0 kartu
+```
+
+Dan satu jalan memperlihatkan mekanismenya bekerja utuh:
+
+```
+Rejected 3 card(s): answerRepeatsQuestion
+Capture retrying after answerRepeatsQuestion
+Rejected 2 card(s): guessableAnswer
+proposed=7 saved=2
+```
+
+Tanpa percobaan kedua, jalan itu nol kartu. Dengan percobaan kedua, dua kartu
+yang layak.
+
+**Sekali, bukan sampai berhasil.** Percobaan kedua memakan belasan detik lagi,
+dan `duplicateOfExisting` maupun `overCardLimit` tidak akan berubah berapa kali
+pun diulang — keduanya tidak punya kalimat perbaikan, jadi tidak memicu ulangan.
+
+**Tes yang menuntut angka pasti dari model ikut diperbaiki.** Dua tes menuntut
+"tepat 3 kartu" dan "ringkasan tidak sama dengan materi", lalu memerah pada
+jalan yang sebenarnya wajar. `schedule.txt` sendiri berkata *"It is fine to
+send fewer"*. Kualitas yang berbeda tiap jalan adalah urusan evaluasi yang
+menggabungkan banyak jalan (15C.4), bukan urusan suite yang jadi merah karena
+satu lemparan dadu — suite yang sering merah tanpa sebab mengajari orang
+mengabaikan warnanya.
 
 ---
 

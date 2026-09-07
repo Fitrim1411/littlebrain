@@ -251,7 +251,11 @@ struct DemoDataTests {
             print("  \(index + 1). [\(topic)] box \(card.leitnerBox) — \(plan.reasons[index])")
         }
 
-        #expect(plan.cards.count == 3)
+        // A range, not a number, and `schedule.txt` is why: "It is fine to
+        // send fewer if there is nothing worth sending." Demanding exactly
+        // three asserts against the agent's own licence to judge, and it went
+        // red on a run that chose two perfectly sensible cards.
+        #expect((1...3).contains(plan.cards.count), "\(plan.cards.count) kartu dipilih")
         #expect(
             plan.reasons.allSatisfy { $0 != ScheduleAgent.fallbackReason },
             "jatuh ke cadangan — model menolak promptnya"

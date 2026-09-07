@@ -3073,6 +3073,36 @@ on-device, dan Verifier menjaga bentuk, bukan kebenaran.
 
 ---
 
+### 17.12 Dua daftar "saat app dibuka" yang berbeda isinya
+
+Dilaporkan sebagai *"kok gak otomatis bikin kartu, aku harus masuk ke
+catatannya dulu"*, dan memang begitu adanya.
+
+`HomeView` punya dua jalur yang menangani kedatangan: `.task`, yang menyala
+sekali saat layar pertama muncul, dan `onChange(of: scenePhase)`, yang menyala
+tiap kali app kembali ke depan sesudahnya. **Yang kedua itulah jalur biasa**,
+bukan yang langka: share dari Safari meninggalkan app di latar, jadi kembali
+ke app menjalankan yang kedua dan bukan yang pertama.
+
+`CaptureCoordinator.processPending` ada di daftar pertama dan tidak ada di
+daftar kedua. Akibatnya teks yang di-share ke app yang sedang hidup dikuras
+dari antrean menjadi catatan, lalu **berhenti di situ** — catatan tanpa kartu,
+tanpa proses berjalan, dan tak bisa dibedakan dari yang gagal. Baru mulai
+setelah ada yang membuat layarnya muncul dari awal lagi.
+
+**Perbaikannya bukan menambah satu baris ke daftar kedua**, karena dua daftar
+yang sama isinya akan berbeda lagi lain kali. Keduanya sekarang memanggil satu
+fungsi `comeForward()`. Yang tetap di `.task` cuma penyemaian catatan contoh,
+karena itu milik peluncuran pertama, bukan milik tiap kembali dari latar.
+
+**Batas yang disengaja:** kartu tidak pernah dibuat tanpa app dibuka sama
+sekali. Share Extension tidak boleh membuka `ModelContainer` (15D.1) dan satu
+panggilan model makan puluhan detik, jauh melebihi umur sebuah extension.
+"Otomatis" di sini berarti "begitu app dibuka, tanpa kamu menyentuh apa pun" —
+dan itu memang yang sekarang terjadi.
+
+---
+
 ## 18. Capability & permission
 
 **Signing & Capabilities:**

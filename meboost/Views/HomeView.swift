@@ -39,20 +39,8 @@ struct HomeView: View {
                 }
             }
             .task {
-                CaptureImporter.drain(context: context)
-                AnswerImporter.drain(context: context)
-                ReviewService.wakeSnoozedCards(context: context)
                 SampleNotes.insertIfNeeded(context: context)
-                // Notes that arrived while the app was closed, or whose
-                // generation was interrupted, are picked up here (15E.1).
-                CaptureCoordinator.shared.processPending(context: context)
-                // Loop 2's dependable half. `BGAppRefreshTask` may never fire
-                // — iOS decides — so the plan is also made here, at most once
-                // a day, and it reschedules the reminders itself. Falls back
-                // to a plain reschedule on the days it decides to skip.
-                if await ScheduleAgent.runDailyIfNeeded(container: context.container) == nil {
-                    await NotificationService.reschedule(for: cards)
-                }
+                await comeForward()
             }
             // Deleting a note removes its cards from the store, but the
             // reminders already handed to iOS keep their copy of the card text
@@ -66,12 +54,8 @@ struct HomeView: View {
                 Task { await NotificationService.reschedule(for: cards) }
             }
             .onChange(of: scenePhase) { _, phase in
-                // Text shared while the app was backgrounded lands here.
                 guard phase == .active else { return }
-                CaptureImporter.drain(context: context)
-                AnswerImporter.drain(context: context)
-                ReviewService.wakeSnoozedCards(context: context)
-                Task { await NotificationService.reschedule(for: cards) }
+                Task { await comeForward() }
             }
             .onChange(of: router.shouldStartReview) { _, wantsReview in
                 guard wantsReview else { return }
@@ -278,6 +262,38 @@ struct HomeView: View {
             context.delete(note)
         }
         save()
+    }
+
+    /// Everything that has to happen when the app arrives in front of the
+    /// user, in one place.
+    ///
+    /// One function because there were two lists and they drifted. `.task`
+    /// fires once, when the screen first appears; `onChange(of: scenePhase)`
+    /// fires every time the app comes forward after that — which is the
+    /// *usual* path, since sharing from Safari leaves the app in the
+    /// background. `processPending` was in the first list and not the second,
+    /// so text shared into an already-running app was drained out of the queue
+    /// and then sat there: a note with no cards, nothing happening, and no way
+    /// to tell it apart from one that had failed. It only started once
+    /// something made the screen appear afresh, which from outside looks like
+    /// an app that will not begin until poked (15E.1).
+    ///
+    /// Seeding the samples stays in `.task`: it belongs to a first run, not to
+    /// every return from the background.
+    private func comeForward() async {
+        CaptureImporter.drain(context: context)
+        AnswerImporter.drain(context: context)
+        ReviewService.wakeSnoozedCards(context: context)
+        // Notes that arrived while the app was closed or backgrounded, and
+        // notes whose generation was interrupted, are picked up here (15E.1).
+        CaptureCoordinator.shared.processPending(context: context)
+        // Loop 2's dependable half. `BGAppRefreshTask` may never fire — iOS
+        // decides — so the plan is also made here, at most once a day, and it
+        // reschedules the reminders itself. Falls back to a plain reschedule
+        // on the days it decides to skip.
+        if await ScheduleAgent.runDailyIfNeeded(container: context.container) == nil {
+            await NotificationService.reschedule(for: cards)
+        }
     }
 
     private func save() {

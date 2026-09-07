@@ -197,8 +197,9 @@ otomatis sekecil mungkin: `Shared/AnswerQueue.swift`, `AnswerImporter`, dan
 ### Uji
 - [x] Buka app lain, picu notifikasi dari panel debug
 - [x] Long press banner, jawab, feedback muncul
-- [ ] Tap Lanjut, kartu berikutnya muncul
-- [ ] Buka app, jawaban terproses, box berubah
+- [x] Tap Lanjut, kartu berikutnya muncul — diuji di perangkat, notifikasinya
+      tidak tertutup di antara kartu
+- [x] Buka app, jawaban terproses, box berubah
 
 **Selesai kalau:** bisa jawab 3 kartu berturut tanpa keluar dari app lain.
 
@@ -441,8 +442,11 @@ Prompt: *"Kerjakan tahap 15: ScheduleAgent, loop 2. Pakai instructions dari Agen
       membuktikan promptnya tidak ditolak. Penjaganya membuang 9 pilihan
       dalam jalan itu (4 di luar jangkauan, 2 kembar, 2 melebihi batas,
       1 terlalu banyak dari satu catatan)
-- [ ] **Butuh tanganmu:** buka panel debug, tekan dua tombol itu, dan lihat
-      apakah 3 yang dipilih masuk akal menurutmu
+- [x] **Diuji di perangkat, pada catatan sungguhan milik pengguna** (Sentry,
+      MLflow, BoT-SORT, Kubernetes): lima kartu dipilih dengan alasan
+      masing-masing, dan **kedua temuan pola muncul** — topik bermasalah
+      diturunkan seluruh kartunya (8B.2), dan satu topik dilaporkan hafal
+      definisi tapi belum bisa membedakan (8B.7)
 
 **Selesai kalau:** agent memilih dengan alasan, bukan acak.
 

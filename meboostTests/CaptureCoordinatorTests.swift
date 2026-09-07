@@ -126,4 +126,52 @@ struct CaptureCoordinatorTests {
         #expect(message.contains("3"))
         #expect(message.contains("2"))
     }
+
+    // MARK: - Getting out of an empty note (20)
+
+    /// The recovery path must not depend on anything held in memory.
+    ///
+    /// It used to: the retry was offered only while `lastOutcome` still said
+    /// `.failed`, and that map is rebuilt empty on every launch. A note that
+    /// came back with nothing, then outlived one relaunch, had no cards, no
+    /// reason on screen, and no button — the app had quietly stopped offering
+    /// a way out of a state it put the user in.
+    @Test func aNoteWithNoCardsCanAlwaysBeAskedAgain() throws {
+        let context = try makeContext()
+        let coordinator = coordinator
+        let note = Note(sourceType: .text, rawText: "Materi yang gagal jadi kartu.")
+        note.modelText = "Material that produced nothing."
+        context.insert(note)
+        try context.save()
+
+        // Nothing remembered about it: exactly the state after a relaunch.
+        #expect(coordinator.lastOutcome[note.id] == nil)
+
+        // `processPending` leaves it alone, because it was already read once
+        // and an automatic second attempt on every appearance would spend the
+        // model on the same note forever.
+        coordinator.processPending(context: context)
+        #expect(coordinator.inFlight.isEmpty)
+
+        // The deliberate ask still starts it.
+        coordinator.retry(noteID: note.id, container: context.container)
+        #expect(coordinator.inFlight.contains(note.id))
+    }
+
+    /// A note that already has cards is a different request — asking again
+    /// would only pile more on — so nothing offers it automatically.
+    @Test func aNoteThatAlreadyHasCardsIsNotPickedUpAgain() throws {
+        let context = try makeContext()
+        let coordinator = coordinator
+        let note = Note(sourceType: .text, rawText: "Materi yang sudah jadi kartu.")
+        note.modelText = "Material that worked."
+        let card = Card(format: .flashcard, state: .active, question: "Apa?", answer: "Itu")
+        card.note = note
+        context.insert(note)
+        context.insert(card)
+        try context.save()
+
+        coordinator.processPending(context: context)
+        #expect(coordinator.inFlight.isEmpty)
+    }
 }

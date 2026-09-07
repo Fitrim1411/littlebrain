@@ -218,14 +218,26 @@ struct HomeView: View {
         }
     }
 
-    /// Offered when the last attempt ended in something the user can act on
-    /// — a missing language pack, a service that was not ready, a model that
-    /// was busy. Not for notes the agent read and judged not worth cards:
-    /// those succeeded, and retrying would only spend the model again.
+    /// Offered to any note that ended up with no cards.
+    ///
+    /// It used to require `lastOutcome == .failed`, and that was wrong twice
+    /// over. A note whose cards were all rejected by the Verifier got no offer
+    /// at all, so the only way out was deleting it and sharing the text again.
+    /// And `lastOutcome` lives in memory, so after the app was relaunched even
+    /// a failed note showed nothing: no cards, no reason, no button. Recovery
+    /// depended on state that does not survive being closed (20).
+    ///
+    /// The note itself is the durable signal, and it is the honest one: a note
+    /// with no cards is a note the app has not delivered on, whatever the
+    /// reason was and whether or not anyone still remembers it.
+    ///
+    /// Worth spending the model on, and this is measured rather than assumed:
+    /// the same material produced 0, 1, 2, 2 and 1 cards across five runs
+    /// (EVAL.md). Asking again is often exactly the right move, and it stays a
+    /// deliberate swipe rather than anything automatic.
     private func canRetry(_ note: Note) -> Bool {
         guard !CaptureCoordinator.shared.isProcessing(note.id) else { return false }
-        guard case .failed = CaptureCoordinator.shared.lastOutcome[note.id] else { return false }
-        return true
+        return note.cards.isEmpty
     }
 
     /// What the scheduled reminders depend on: which cards are active, and

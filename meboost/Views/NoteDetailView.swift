@@ -61,6 +61,19 @@ struct NoteDetailView: View {
                 } label: {
                     Label("Tambah kartu", systemImage: "plus")
                 }
+                // The other way out, and usually the cheaper one: the same
+                // material produced 0, 1, 2, 2 and 1 cards across five runs
+                // (EVAL.md), so asking again often works where the first
+                // attempt came back empty. Only offered when there is nothing
+                // to lose — a note that already has cards would only collect
+                // more, which is a different request.
+                if note.cards.isEmpty && !coordinator.isProcessing(note.id) {
+                    Button {
+                        coordinator.retry(noteID: note.id, container: context.container)
+                    } label: {
+                        Label("Coba buat lagi", systemImage: "arrow.clockwise")
+                    }
+                }
             }
 
             Section("Teks asli") {

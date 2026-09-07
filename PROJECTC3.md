@@ -3103,6 +3103,36 @@ dan itu memang yang sekarang terjadi.
 
 ---
 
+### 17.13 Jalan keluar yang hilang begitu app ditutup
+
+Catatan yang kartunya gugur semua punya dua jalan keluar di layar: "Tambah
+kartu" untuk membuatnya sendiri, dan "Coba lagi" untuk meminta model sekali
+lagi. Yang kedua **tidak pernah muncul** untuk kasus itu, dan yang muncul pun
+hilang begitu app ditutup.
+
+Dua sebab, keduanya sama-sama merugikan:
+
+- Tawaran "Coba lagi" mensyaratkan `lastOutcome == .failed`. Kartu yang gugur
+  di Verifier bukan `.failed`, jadi satu-satunya cara keluar adalah menghapus
+  catatannya lalu membagikan teksnya lagi.
+- `lastOutcome` hidup di memori. Sesudah app diluncurkan ulang, catatan yang
+  gagal tidak punya kartu, tidak punya sebab di layar, dan tidak punya tombol
+  apa pun. Pemulihannya bergantung pada keadaan yang tidak selamat dari
+  ditutupnya app.
+
+**Sinyal yang tahan lama adalah catatannya sendiri.** Catatan tanpa kartu
+adalah catatan yang belum dipenuhi aplikasinya, apa pun sebabnya dan apakah
+sebabnya masih diingat atau tidak. Itu yang sekarang menentukan tawarannya.
+
+**Dan meminta ulang memang sering jawabannya.** Diukur: materi yang sama
+menghasilkan 0, 1, 2, 2, dan 1 kartu pada lima jalan. Percobaan kedua bukan
+harapan kosong, melainkan lemparan dadu berikutnya pada dadu yang sudah
+diketahui berat sebelahnya. Tetap disengaja — geser untuk "Coba lagi", atau
+tombol di layar catatan — tidak pernah otomatis, karena percobaan otomatis
+tiap layar muncul akan menghabiskan model pada catatan yang sama selamanya.
+
+---
+
 ## 18. Capability & permission
 
 **Signing & Capabilities:**

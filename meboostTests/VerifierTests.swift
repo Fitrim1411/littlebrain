@@ -565,6 +565,18 @@ struct VerifierTests {
         }
     }
 
+    /// The list row gets the cause, the note screen gets the cause and the
+    /// way out. Measured on a real screen: the full sentence as a list
+    /// subtitle ran to four lines and buried every other note.
+    @Test func theListRowGetsTheCauseWithoutTheInstruction() {
+        for reason in Verifier.Rejection.allCases {
+            let outcome = CaptureAgent.Outcome.allRejected(reason)
+            #expect(!outcome.shortMessage.contains("Tambah kartu"))
+            #expect(outcome.shortMessage.count < outcome.message.count)
+            #expect(outcome.message.hasPrefix(outcome.shortMessage), "sebabnya harus sama persis di dua tempat")
+        }
+    }
+
     /// Even when the cause cannot be named — no rejection was recorded at all
     /// — the way forward still is.
     @Test func anUnknownCauseStillOffersTheWayForward() {

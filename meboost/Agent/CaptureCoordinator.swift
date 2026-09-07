@@ -149,9 +149,30 @@ extension CaptureAgent.Outcome {
         case .skipped(let reason):
             return reason
         case .allRejected(let reason):
-            return Self.rejectionMessage(reason)
+            return "\(Self.cause(reason)). \(Self.wayForward)"
         case .failed(let error):
             return error.errorDescription ?? "Belum berhasil membuat kartu."
+        }
+    }
+
+    /// The same news, short enough for a list row.
+    ///
+    /// `message` is written for the note screen, where there is room to say
+    /// what happened and what to do about it. In the notes list it became four
+    /// lines of subtitle under one title, which buried every other note on the
+    /// screen — the fix for a dead end must not create a wall.
+    ///
+    /// The cause survives, the instruction does not: someone scanning the list
+    /// needs to know which note came up empty, and the way forward is one tap
+    /// away on the note itself.
+    var shortMessage: String {
+        switch self {
+        case .created, .createdPartially, .failed:
+            return message
+        case .skipped:
+            return "Tidak dijadikan kartu"
+        case .allRejected(let reason):
+            return Self.cause(reason)
         }
     }
 
@@ -164,8 +185,13 @@ extension CaptureAgent.Outcome {
     /// Every line ends with something the user can actually do. "Tambah kartu"
     /// is real and one tap away on the note screen, so pointing at it is not a
     /// consolation — it is the way through.
-    private static func rejectionMessage(_ reason: Verifier.Rejection?) -> String {
-        let cause: String = switch reason {
+    /// The one tap that fixes it, named because it exists: "Tambah kartu" is
+    /// on the note screen and always available (20).
+    private static let wayForward =
+        "Catatannya tetap tersimpan — buka dan tap Tambah kartu untuk membuatnya sendiri."
+
+    private static func cause(_ reason: Verifier.Rejection?) -> String {
+        switch reason {
         case .answerNotInSource:
             "Jawaban yang dibuat model tidak ada di materinya"
         case .wrongLanguage:
@@ -187,7 +213,6 @@ extension CaptureAgent.Outcome {
         case .overCardLimit, .none:
             "Kartunya tidak lolos pemeriksaan"
         }
-        return "\(cause). Catatannya tetap tersimpan — buka dan tap Tambah kartu untuk membuatnya sendiri."
     }
 
     /// Whether the user needs to do something. A skipped note is a decision,

@@ -338,7 +338,9 @@ private struct NoteRow: View {
         }
         if coordinator.isProcessing(note.id) { return "Sedang membuat kartu · \(age)" }
         if let outcome = coordinator.lastOutcome[note.id], outcome.needsAttention {
-            return "\(outcome.message) · \(age)"
+            // Short form here. The full sentence, with what to do about it,
+            // is on the note screen where there is room for it.
+            return "\(outcome.shortMessage) · \(age)"
         }
         guard !note.cards.isEmpty else { return "Belum ada kartu · \(age)" }
         let boxes = note.cards.map(\.leitnerBox)

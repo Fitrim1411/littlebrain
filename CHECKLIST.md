@@ -544,6 +544,16 @@ Hanya kalau waktu tersisa:
 
 ---
 
+## Batas yang diketahui, terlihat saat dipakai sungguhan
+
+- **Kartu bisa benar bentuknya tapi salah faktanya.** Terukur: materi
+  Kubernetes menghasilkan *"Apa unit terbesar yang dikelola Kubernetes?"* →
+  *"Pod"*, padahal Pod yang terkecil. Verifier menjaga bentuk, bukan
+  kebenaran, dan mengecek arah perbandingan bukan pekerjaan pencocokan kata
+- **Materi berat kadang tetap nol kartu.** Pada materi Sentry 3.002 huruf,
+  satu dari lima jalan tetap kosong meski sudah ada percobaan ulang. Jalan
+  keluarnya ada dan disebutkan: Tambah kartu di layar catatan
+
 ## Sebelum presentasi
 
 - [ ] **Tutup Kamera dan apa pun yang memakai mikrofon.** Foundation Models

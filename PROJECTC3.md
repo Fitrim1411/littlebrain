@@ -3040,6 +3040,39 @@ mengabaikan warnanya.
 
 ---
 
+### 17.11 Satu berita, dua panjang
+
+Perbaikan jalan buntu 17.9 hampir membuat masalah baru. Kalimat yang menyebut
+sebab **dan** jalan keluarnya ditulis untuk layar catatan, tetapi satu-satunya
+tempat ia muncul adalah subjudul di daftar catatan — empat baris di bawah satu
+judul, menenggelamkan setiap catatan lain di layar.
+
+Lebih buruk lagi: **layar catatan tidak pernah menampilkan hasilnya sama
+sekali.** Catatan yang gagal membuahkan kartu membuka ke bagian "Kartu" yang
+kosong tanpa penjelasan di mana pun. Kalimat "buka dan tap Tambah kartu"
+menunjuk ke layar yang tidak memuat kalimat itu.
+
+Sekarang:
+
+| tempat | isi |
+|---|---|
+| Daftar catatan | sebabnya saja, satu baris |
+| Layar catatan | sebab + jalan keluarnya, di atas ringkasan |
+
+Diuji supaya keduanya tidak berpisah: sebab yang muncul di daftar wajib jadi
+awalan persis dari kalimat panjang, jadi memperbaiki salah satunya tidak bisa
+diam-diam membuat keduanya berbeda.
+
+**Yang tidak bisa ditangkap kode, dan tercatat apa adanya.** Pada materi
+Kubernetes, satu jalan menghasilkan kartu yang faktanya terbalik: *"Apa unit
+terbesar yang dikelola Kubernetes?"* dijawab *"Pod"*, padahal materinya
+menyebut Pod sebagai yang **terkecil**. Verifier tidak bisa menolaknya — "Pod"
+memang ada di materi, dan mengecek arah sebuah perbandingan bukan pekerjaan
+pencocokan kata. Ini batas yang sama dengan 17.5 dan kedalaman kartu: model 3B
+on-device, dan Verifier menjaga bentuk, bukan kebenaran.
+
+---
+
 ## 18. Capability & permission
 
 **Signing & Capabilities:**

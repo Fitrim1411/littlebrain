@@ -12,9 +12,25 @@ struct NoteDetailView: View {
     @Bindable var note: Note
     @Environment(\.modelContext) private var context
     @State private var editor: CardEdit?
+    private var coordinator: CaptureCoordinator { .shared }
 
     var body: some View {
         List {
+            // What happened to this note, and what to do about it.
+            //
+            // This screen showed nothing at all until stage 17: the outcome
+            // lived only as a subtitle in the notes list, which meant the one
+            // sentence naming the way out was on the screen with the least
+            // room for it and absent from the screen it pointed at. A note
+            // that produced no cards opened onto an empty "Kartu" section with
+            // no explanation anywhere (20).
+            if let outcome = coordinator.lastOutcome[note.id], outcome.needsAttention {
+                Section {
+                    Text(outcome.message)
+                        .font(.callout)
+                }
+            }
+
             Section("Ringkasan") {
                 TextField(
                     "Belum ada ringkasan",

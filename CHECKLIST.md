@@ -519,8 +519,8 @@ Prompt: *"Kerjakan tahap 17: TraceView, LogViewerView, ScenarioBuilder, SeedData
 
 ### Kotak yang tidak bisa dipenuhi, dan kenapa
 
-- [ ] ~~Dua input berbeda → jumlah tool call berbeda~~ — **tidak berlaku
-      lagi.** Kedua loop tidak memakai tool sama sekali: loop 1 karena tool
+- **~~Dua input berbeda → jumlah tool call berbeda~~ — tidak berlaku
+  lagi.** Kedua loop tidak memakai tool sama sekali: loop 1 karena tool
       menghabiskan context window-nya (54 panggilan melawan budget 2), loop 2
       karena keluaran tool berbahasa pengguna dan memicu 17.5. `toolCalls`
       selalu kosong, jadi tidak ada yang bisa berbeda. Yang menggantikannya

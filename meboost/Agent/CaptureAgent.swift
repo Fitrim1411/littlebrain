@@ -127,9 +127,11 @@ struct CaptureAgent {
             }
         }
 
-        // The tools offered are the trace's record of what was available;
-        // the framework does not report which it actually chose.
-        toolsUsed = ["extractContent", "searchNotes", "findRelated"]
+        // Empty, and honestly so. This loop offers no tools — see `generate`
+        // for the measurement that decided it — and naming three here made
+        // the trace claim work the model never did. What the tools would have
+        // computed is computed in code and handed over as context instead.
+        toolsUsed = []
 
         let chunks = TextChunker.chunks(of: modelText)
         guard !chunks.isEmpty else { return .failed(.emptyInput) }
@@ -233,7 +235,7 @@ struct CaptureAgent {
             )
             return response.content
         } catch let error as LanguageModelSession.GenerationError {
-            throw Self.map(error)
+            throw Self.mapped(error)
         }
     }
 
@@ -364,7 +366,9 @@ struct CaptureAgent {
         return parts.joined(separator: "\n")
     }
 
-    private static func map(_ error: LanguageModelSession.GenerationError) -> AgentError {
+    /// Internal, because loop 2 fails in exactly the same ways and there is
+    /// no reason for two lists of these cases to drift apart.
+    static func mapped(_ error: LanguageModelSession.GenerationError) -> AgentError {
         switch error {
         case .exceededContextWindowSize: return .textTooLong
         case .guardrailViolation, .refusal: return .refused

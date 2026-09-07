@@ -52,7 +52,11 @@ enum NotificationService {
 
     /// Recomputed every time the app comes forward. Only the coming day is
     /// ever scheduled, so at most three requests are pending at once.
-    static func reschedule(for cards: [Card]) async {
+    /// `preferring` is loop 2's decision: the card ids it chose, in send
+    /// order. Empty means nobody chose, and the Leitner order stands — which
+    /// is what happens whenever the model is unavailable, so this parameter
+    /// is an improvement on the default rather than a requirement for it.
+    static func reschedule(for cards: [Card], preferring order: [UUID] = []) async {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: identifiers)
         // Delivered ones too. A banner already sitting in Notification Center
@@ -89,7 +93,7 @@ enum NotificationService {
             content.body = body(forDueCount: count)
             content.sound = .default
             content.categoryIdentifier = NotificationPayload.categoryIdentifier
-            content.userInfo = payload(for: dueByThen).encoded()
+            content.userInfo = payload(for: dueByThen, preferring: order).encoded()
 
             let trigger = UNTimeIntervalNotificationTrigger(
                 timeInterval: max(1, date.timeIntervalSince(now)),
@@ -218,10 +222,20 @@ enum NotificationService {
 
     /// Everything the banner needs travels with it, so the extension never
     /// has to search for anything (15F). Capped by the user's session limit.
-    private static func payload(for cards: [Card]) -> NotificationPayload {
+    private static func payload(for cards: [Card], preferring order: [UUID] = []) -> NotificationPayload {
         let limit = min(ReviewSettings.cardsPerSession, NotificationPayload.maxCards)
+        // The agent's order first, then everything it did not rank, still by
+        // due date. Cards it chose that are no longer in this batch simply do
+        // not appear — a stale plan degrades to the old behaviour instead of
+        // dropping the reminder.
+        let rank = Dictionary(uniqueKeysWithValues: order.enumerated().map { ($1, $0) })
         let session = cards
-            .sorted { ($0.nextReviewAt ?? .distantPast) < ($1.nextReviewAt ?? .distantPast) }
+            .sorted { left, right in
+                let leftRank = rank[left.id] ?? Int.max
+                let rightRank = rank[right.id] ?? Int.max
+                guard leftRank == rightRank else { return leftRank < rightRank }
+                return (left.nextReviewAt ?? .distantPast) < (right.nextReviewAt ?? .distantPast)
+            }
             .prefix(limit)
             .map {
                 NotificationCard(

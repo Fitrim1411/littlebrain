@@ -51,6 +51,11 @@ struct DebugPanelView: View {
     /// and @AppStorage also redraws the view when the value changes.
     @AppStorage(TimeScale.storageKey) private var scale: TimeScale = .production
 
+    // Stage 15: loop 2, without waiting for BGAppRefreshTask — which iOS may
+    // not grant for days on a fresh install.
+    @State private var plan: ScheduleAgent.Plan?
+    @State private var isPlanning = false
+
     var body: some View {
         List {
             Section {
@@ -189,6 +194,59 @@ struct DebugPanelView: View {
                 Text("Dua tombol teratas menjatuhtempokan seluruh kartu lalu menjawabnya lewat ReviewService yang sama seperti sesi biasa. Tekan \"naik satu kotak\" empat kali dan semua kartu sampai kotak 5. \"Jatuh tempokan\" dipakai kalau kamu mau mencoba sesi review sungguhan lewat tombol Mulai.")
             }
 
+            Section {
+                Button("Siapkan 12 kartu jatuh tempo", action: makeTwelveDue)
+                    .disabled(cards.filter { $0.state == .active }.count < 12)
+
+                Button {
+                    Task { await runSchedule() }
+                } label: {
+                    if isPlanning {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                            Text("Agent sedang memilih…")
+                        }
+                    } else {
+                        Text("Jalankan ScheduleAgent")
+                    }
+                }
+                .disabled(isPlanning || dueCount == 0)
+
+                if let plan {
+                    if plan.isEmpty {
+                        Text("Tidak ada yang dipilih.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    ForEach(Array(plan.cards.enumerated()), id: \.element.id) { index, card in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("\(index + 1). \(card.question)")
+                                .font(.footnote.weight(.medium))
+                            Text(plan.reasons.indices.contains(index) ? plan.reasons[index] : "—")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Text("box \(card.leitnerBox) · \(card.topic.isEmpty ? "tanpa topik" : card.topic)")
+                                .font(.caption2)
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+                    if let topic = plan.strugglingTopic {
+                        Label("Topik bermasalah: \(topic) — seluruh kartunya diturunkan", systemImage: "arrow.down.circle")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
+                    if let topic = plan.shallowTopic {
+                        Label("Hafal definisi tapi belum bisa membedakan: \(topic)", systemImage: "questionmark.circle")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
+                }
+            } header: {
+                Text("Loop 2 — penjadwalan")
+            } footer: {
+                Text("\(dueCount) kartu jatuh tempo sekarang. Agent hanya memilih kalau yang jatuh tempo lebih banyak daripada batas sesi (\(ReviewSettings.cardsPerSession)); di bawah itu semuanya dikirim tanpa memanggil model. Tombol ini mengabaikan jeda sehari, jadi bisa ditekan berkali-kali.")
+            }
+
             Section("Catatan") {
                 Button("Muat catatan contoh", action: loadSamples)
                 NavigationLink {
@@ -279,8 +337,11 @@ struct DebugPanelView: View {
         }
     }
 
+    /// Active only, like every other count of "due" in the app. Without the
+    /// state filter this row included snoozed and rejected cards, so it read
+    /// higher than the number of cards a session would ever show.
     private var dueCount: Int {
-        cards.filter { LeitnerScheduler.isDue($0.nextReviewAt) }.count
+        cards.filter { $0.state == .active && LeitnerScheduler.isDue($0.nextReviewAt) }.count
     }
 
     private func intervalText(forBox box: Int) -> String {
@@ -351,6 +412,37 @@ struct DebugPanelView: View {
         }
         let label = result == .remembered ? "naik" : "turun ke kotak 1"
         finish("\(active.count) kartu \(label).")
+    }
+
+    /// Twelve, because that is the number the stage asks for and because it is
+    /// comfortably more than any session limit — the agent has to actually
+    /// choose rather than send everything.
+    private func makeTwelveDue() {
+        let active = cards.filter { $0.state == .active }
+        let now = Date()
+        for (index, card) in active.enumerated() {
+            // Spread across boxes and due dates so the choice has something to
+            // be made on. All twelve identical would prove nothing.
+            card.leitnerBox = (index % LeitnerScheduler.lastBox) + 1
+            card.nextReviewAt = index < 12
+                ? now.addingTimeInterval(-Double(index + 1) * TimeScale.current.unit)
+                : LeitnerScheduler.nextReviewDate(forBox: card.leitnerBox, from: now)
+        }
+        finish("\(min(12, active.count)) kartu dijatuhtempokan, kotak diacak merata.")
+    }
+
+    private func runSchedule() async {
+        isPlanning = true
+        plan = nil
+        defer { isPlanning = false }
+
+        // The daily gate is cleared first: this button exists to be pressed
+        // repeatedly, and silently doing nothing is the worst debug tool
+        // there is.
+        ScheduleAgent.lastPlannedAt = nil
+        let result = await ScheduleAgent.runDaily(container: context.container)
+        plan = result
+        finish("ScheduleAgent memilih \(result.cards.count) kartu.")
     }
 
     private func loadSamples() {

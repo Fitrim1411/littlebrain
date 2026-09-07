@@ -1,0 +1,313 @@
+//
+//  ScheduleAgentTests.swift
+//  meboostTests
+//
+
+import Testing
+import SwiftData
+import Foundation
+@testable import meboost
+
+/// The guard that stands outside loop 2 (17.3).
+///
+/// None of these need the model. The model's answer is a list of numbers and
+/// labels, and every rule about what may be done with them is decidable here.
+@Suite("Rencana ScheduleAgent")
+@MainActor
+struct ScheduleAgentTests {
+
+    private func card(
+        note: UUID = UUID(),
+        topic: String = "jaringan",
+        box: Int = 1,
+        format: CardFormat = .flashcard
+    ) -> CardSnapshot {
+        CardSnapshot(
+            id: UUID(), noteID: note, question: "Apa itu bandwidth?",
+            answer: "Jumlah data per satuan waktu", topic: topic,
+            leitnerBox: box, nextReviewAt: Date(), format: format
+        )
+    }
+
+    private func generated(
+        _ numbers: [Int],
+        struggling: String = "",
+        shallow: String = ""
+    ) -> GeneratedSchedule {
+        GeneratedSchedule(
+            choices: numbers.map { GeneratedChoice(number: $0, reason: "Kotak rendah.") },
+            strugglingTopic: struggling,
+            shallowTopic: shallow
+        )
+    }
+
+    private func accept(
+        _ schedule: GeneratedSchedule,
+        _ candidates: [CardSnapshot],
+        limit: Int = 3
+    ) -> ScheduleAgent.Plan {
+        SchedulePlan.accept(
+            schedule, candidates: candidates,
+            topics: TopicLabels(cards: candidates), limit: limit
+        )
+    }
+
+    // MARK: - Choosing by number
+
+    @Test func chosenNumbersBecomeTheCardsAtThoseNumbers() {
+        let candidates = (0..<5).map { _ in card(note: UUID()) }
+        let plan = accept(generated([3, 1]), candidates)
+
+        #expect(plan.cards.map(\.id) == [candidates[2].id, candidates[0].id])
+        #expect(plan.reasons.count == plan.cards.count)
+    }
+
+    /// The reason numbers were chosen over identifiers. A model that invents
+    /// one produces a number out of range, which is nothing — never someone
+    /// else's card.
+    @Test func numbersOutsideTheListAreDropped() {
+        let candidates = (0..<3).map { _ in card(note: UUID()) }
+        let plan = accept(generated([0, 4, 99, -1, 2]), candidates)
+
+        #expect(plan.cards.count == 1)
+        #expect(plan.cards.first?.id == candidates[1].id)
+    }
+
+    @Test func theSameCardChosenTwiceIsSentOnce() {
+        let candidates = (0..<3).map { _ in card(note: UUID()) }
+        #expect(accept(generated([2, 2, 2]), candidates).cards.count == 1)
+    }
+
+    @Test func theLimitIsNeverExceeded() {
+        let candidates = (0..<8).map { _ in card(note: UUID()) }
+        #expect(accept(generated([1, 2, 3, 4, 5]), candidates, limit: 3).cards.count == 3)
+    }
+
+    /// Variety, so a three-card session is not one long question about one
+    /// note (schedule.txt, "Balance").
+    @Test func noMoreThanTwoCardsComeFromOneNote() {
+        let note = UUID()
+        let candidates = [
+            card(note: note), card(note: note), card(note: note), card(note: UUID())
+        ]
+        let plan = accept(generated([1, 2, 3, 4]), candidates, limit: 4)
+
+        #expect(plan.cards.count == 3)
+        #expect(plan.cards.filter { $0.noteID == note }.count == SchedulePlan.maximumPerNote)
+    }
+
+    @Test func everyChosenCardCarriesItsOwnReason() {
+        let candidates = (0..<3).map { _ in card(note: UUID()) }
+        let schedule = GeneratedSchedule(
+            choices: [
+                GeneratedChoice(number: 1, reason: "  Belum pernah benar.  "),
+                GeneratedChoice(number: 2, reason: "   ")
+            ],
+            strugglingTopic: "", shallowTopic: ""
+        )
+        let plan = accept(schedule, candidates)
+
+        #expect(plan.reasons == ["Belum pernah benar.", "Dipilih oleh agent."])
+    }
+
+    @Test func anOverlongReasonIsCut() {
+        let candidates = [card()]
+        let schedule = GeneratedSchedule(
+            choices: [GeneratedChoice(number: 1, reason: String(repeating: "a", count: 400))],
+            strugglingTopic: "", shallowTopic: ""
+        )
+        #expect(accept(schedule, candidates).reasons.first?.count == SchedulePlan.maximumReasonLength)
+    }
+
+    /// The model repeated one sentence across every card on device. A reason
+    /// true of all three is evidence for none.
+    @Test func repeatedReasonsAreReplacedWithFactsAboutEachCard() {
+        let candidates = [
+            card(note: UUID(), topic: "jaringan", box: 2),
+            card(note: UUID(), topic: "memori", box: 4)
+        ]
+        let schedule = GeneratedSchedule(
+            choices: [
+                GeneratedChoice(number: 1, reason: "Kartu ini penting."),
+                GeneratedChoice(number: 2, reason: "kartu ini penting.")
+            ],
+            strugglingTopic: "", shallowTopic: ""
+        )
+        let plan = accept(schedule, candidates)
+
+        #expect(plan.reasons[0] == "Kartu ini penting.", "yang pertama dipertahankan")
+        #expect(plan.reasons[1] != plan.reasons[0])
+        #expect(plan.reasons[1].contains("Kotak 4"))
+        #expect(plan.reasons[1].contains("memori"))
+    }
+
+    @Test func reasonsThatDifferAreLeftAlone() {
+        let candidates = [card(note: UUID()), card(note: UUID())]
+        let schedule = GeneratedSchedule(
+            choices: [
+                GeneratedChoice(number: 1, reason: "Belum pernah dijawab benar."),
+                GeneratedChoice(number: 2, reason: "Topiknya paling sering lupa.")
+            ],
+            strugglingTopic: "", shallowTopic: ""
+        )
+        #expect(accept(schedule, candidates).reasons
+            == ["Belum pernah dijawab benar.", "Topiknya paling sering lupa."])
+    }
+
+    // MARK: - Topics as labels
+
+    @Test func labelsAreHandedOutInOrderAndResolveBack() {
+        let candidates = [
+            card(topic: "jaringan"), card(topic: "jaringan"),
+            card(topic: "memori"), card(topic: "")
+        ]
+        let topics = TopicLabels(cards: candidates)
+
+        #expect(topics.label(for: candidates[0]) == "T1")
+        #expect(topics.label(for: candidates[2]) == "T2")
+        #expect(topics.label(for: candidates[3]) == "T0")
+        #expect(topics.topic(forLabel: "T2") == "memori")
+        #expect(topics.topic(forLabel: "t1") == "jaringan")
+    }
+
+    /// A label nobody handed out resolves to nothing, so an invented finding
+    /// demotes no one. This is the whole point of labelling.
+    @Test func aLabelThatWasNeverHandedOutResolvesToNothing() {
+        let topics = TopicLabels(cards: [card(topic: "jaringan")])
+
+        #expect(topics.topic(forLabel: "T9") == nil)
+        #expect(topics.topic(forLabel: "T0") == nil)
+        #expect(topics.topic(forLabel: "jaringan") == nil)
+        #expect(topics.topic(forLabel: "") == nil)
+    }
+
+    @Test func aStrugglingTopicIsReportedByName() {
+        let candidates = [card(topic: "jaringan"), card(note: UUID(), topic: "memori")]
+        let plan = accept(generated([1], struggling: "T2", shallow: "T1"), candidates)
+
+        #expect(plan.strugglingTopic == "memori")
+        #expect(plan.shallowTopic == "jaringan")
+    }
+
+    @Test func anInventedFindingIsIgnored() {
+        let candidates = [card(topic: "jaringan")]
+        let plan = accept(generated([1], struggling: "T7", shallow: "networking"), candidates)
+
+        #expect(plan.strugglingTopic == nil)
+        #expect(plan.shallowTopic == nil)
+    }
+
+    // MARK: - Demoting a whole topic (8B.2)
+
+    /// Standard Leitner would move only the card just missed. This is the
+    /// difference the agent buys.
+    @Test func demotingATopicMovesEveryCardOnIt() throws {
+        let container = try ModelContainer(
+            for: Note.self, Card.self, ReviewLog.self, AgentTrace.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = ModelContext(container)
+
+        let networking = Note(sourceType: .text, rawText: "materi", tags: ["jaringan"])
+        let memory = Note(sourceType: .text, rawText: "materi", tags: ["memori"])
+        context.insert(networking)
+        context.insert(memory)
+
+        let onTopic = (3...5).map { box in
+            Card(format: .flashcard, state: .active, question: "q\(box)", answer: "a", leitnerBox: box)
+        }
+        let elsewhere = Card(format: .flashcard, state: .active, question: "lain", answer: "a", leitnerBox: 4)
+        for card in onTopic { card.note = networking }
+        elsewhere.note = memory
+        for card in onTopic + [elsewhere] { context.insert(card) }
+        try context.save()
+
+        let moved = ReviewService.demoteTopic("jaringan", context: context)
+
+        #expect(moved == 3)
+        #expect(onTopic.allSatisfy { $0.leitnerBox == LeitnerScheduler.firstBox })
+        #expect(elsewhere.leitnerBox == 4, "kartu topik lain tidak boleh ikut turun")
+    }
+
+    @Test func demotingAnUnknownOrEmptyTopicChangesNothing() throws {
+        let container = try ModelContainer(
+            for: Note.self, Card.self, ReviewLog.self, AgentTrace.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = ModelContext(container)
+
+        #expect(ReviewService.demoteTopic("", context: context) == 0)
+        #expect(ReviewService.demoteTopic("   ", context: context) == 0)
+        #expect(ReviewService.demoteTopic("tidak ada", context: context) == 0)
+    }
+
+    // MARK: - The real path (perangkat saja)
+
+    /// The reason the prompt is numbers and labels rather than questions and
+    /// topic names, proven rather than argued.
+    ///
+    /// Every card here is Indonesian. If any of it reached the model, the
+    /// request would come back `unsupportedLanguageOrLocale` and the plan
+    /// would be the Leitner fallback — which is exactly what 17.5 looked like
+    /// from the outside, and exactly what this test would miss if it only
+    /// checked that *something* came back. So it checks the reasons: the
+    /// fallback writes a fixed sentence, and the model does not.
+    @Test func indonesianCardsReachTheModelWithoutTrippingSeventeenFive() async throws {
+        #if targetEnvironment(simulator)
+        print("Dilewati — loop 2 butuh perangkat sungguhan.")
+        #else
+        guard FoundationModelsProvider().availability.isReady else {
+            print("Dilewati — model tidak tersedia."); return
+        }
+
+        let container = try ModelContainer(
+            for: Note.self, Card.self, ReviewLog.self, AgentTrace.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = ModelContext(container)
+
+        let topics = ["jaringan", "memori", "penyimpanan"]
+        let questions = [
+            "Apa yang membedakan latency dari bandwidth?",
+            "Mengapa isi RAM hilang saat perangkat dimatikan?",
+            "Bagaimana router meneruskan paket antar jaringan?",
+            "Apa yang terjadi ketika RAM penuh?"
+        ]
+        for index in 0..<12 {
+            let note = Note(
+                sourceType: .text,
+                rawText: "Materi belajar tentang \(topics[index % topics.count]).",
+                tags: [topics[index % topics.count]]
+            )
+            context.insert(note)
+            let card = Card(
+                format: index.isMultiple(of: 3) ? .multipleChoice : .flashcard,
+                state: .active,
+                question: questions[index % questions.count],
+                answer: "Jawaban singkat dalam Bahasa Indonesia.",
+                explanation: "Penjelasan singkat dalam Bahasa Indonesia.",
+                options: index.isMultiple(of: 3)
+                    ? ["Jawaban singkat dalam Bahasa Indonesia.", "Pilihan kedua", "Pilihan ketiga"]
+                    : [],
+                leitnerBox: (index % LeitnerScheduler.lastBox) + 1
+            )
+            card.note = note
+            card.nextReviewAt = Date().addingTimeInterval(-Double(index + 1) * 86_400)
+            context.insert(card)
+        }
+        try context.save()
+
+        let plan = await ScheduleAgent(container: container).run(limit: 3)
+
+        print("Dipilih \(plan.cards.count):")
+        for (index, reason) in plan.reasons.enumerated() { print("  \(index + 1). \(reason)") }
+
+        #expect(plan.cards.count == 3)
+        #expect(Set(plan.cards.map(\.id)).count == 3, "kartu yang sama tidak boleh dikirim dua kali")
+        #expect(
+            plan.reasons.allSatisfy { $0 != ScheduleAgent.fallbackReason },
+            "jatuh ke cadangan — model menolak promptnya, periksa 17.5"
+        )
+        #endif
+    }
+}

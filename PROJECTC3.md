@@ -2801,6 +2801,54 @@ bahasa dan panjang — tanpa isi — langsung menyelesaikan keduanya.
 
 ---
 
+### 17.6 Loop 2 tidak memakai tool, dan promptnya tanpa kata pengguna
+
+`schedule.txt` versi lama menyuruh model *"always call both tools"*. Itu tidak
+bisa dijalankan, karena dua sebab yang keduanya terukur.
+
+**Pertama, tool loop 2 mengembalikan teks berbahasa pengguna.** `getReviewDue`
+mengembalikan pertanyaan kartu, `getRecallHistory` mengembalikan nama topik.
+Keduanya masuk transcript, dan 17.5 berlaku persis sama: satu baris yang tidak
+terbaca menjatuhkan seluruh permintaan, bukan cuma baris itu.
+
+**Kedua, tool loop 1 sudah membuktikan apa yang terjadi tanpa langit-langit:**
+54 panggilan melawan budget 2, karena pesan penolakan budget itu sendiri adalah
+hasil tool, jadi tiap penolakan menambah giliran sampai context window meledak.
+
+Jadi keduanya dihitung di kode dan diserahkan sebagai konteks, sama seperti
+loop 1. `AgentTrace.toolCalls` untuk loop 2 memang kosong, dan itu jujur.
+
+**Prompt loop 2 tidak memuat satu pun kata pengguna:**
+
+```
+Recall over the last 30 days, by topic:
+T1: forgotten 3 of 4
+T2: forgotten 1 of 6
+
+Cards due, numbered. Choose at most 3, by number.
+1. box 2, flashcard, topic T1, overdue 5d
+2. box 4, choice, topic T2, overdue 1d
+```
+
+Kartu jadi nomor, topik jadi label. **17.5 tidak mungkin terjadi di loop ini,
+dalam bahasa apa pun**, dan itu sifat konstruksinya, bukan hasil kehati-hatian
+yang bisa lupa. Nomor juga menutup masalah kedua: model 3B yang dimintai UUID
+mengembalikan UUID karangan, sedangkan nomor di luar jangkauan itu bukan
+apa-apa. Label topik bekerja sama: `T9` yang tidak pernah dibagikan tidak
+menurunkan kartu siapa pun.
+
+Alasan pemilihan tetap datang dalam Bahasa Indonesia, karena itu keluaran,
+bukan masukan.
+
+**Alasan kembar diganti fakta.** Terukur di perangkat: diminta memilih tiga
+kartu, model menulis kalimat yang sama persis tiga kali. Kalimat yang benar
+untuk semua kartu bukan bukti untuk satu pun, sedangkan syarat tahap ini
+justru "memilih dengan alasan, bukan acak". Pengulangan kedua dan seterusnya
+diganti fakta kartu itu sendiri — kotak, lama menunggu, topik — dengan kata
+aplikasi sendiri. Bukan karangan: itu persis yang ditunjukkan ke model.
+
+---
+
 ## 18. Capability & permission
 
 **Signing & Capabilities:**

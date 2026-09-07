@@ -25,6 +25,15 @@ struct meboostApp: App {
         // decides what the capture path can offer, and it does not change
         // while the app is running.
         AppLog.agent.notice("Apple Intelligence: \(ModelAvailability.current.logLabel, privacy: .public)")
+
+        // Registered here and nowhere else: BGTaskScheduler requires every
+        // identifier to be claimed before launch finishes, and traps if one
+        // arrives later. Only possible when the store opened — with no
+        // container there is nothing for the task to plan.
+        if case .success(let container) = container {
+            BackgroundRefresh.register(container: container)
+            BackgroundRefresh.schedule()
+        }
     }
 
     var body: some Scene {

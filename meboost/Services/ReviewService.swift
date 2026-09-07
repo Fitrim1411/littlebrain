@@ -99,6 +99,38 @@ enum ReviewService {
         save(context, "snoozed \(group.count) cards in one topic")
     }
 
+    /// The one thing loop 2 is allowed to change in the store (8B.2).
+    ///
+    /// Standard Leitner demotes the card that was just missed. This demotes
+    /// the whole topic, including cards not due and cards already in box 4 —
+    /// because when three cards fail across one topic from different notes,
+    /// the concept has not formed, and the ones answered right were probably
+    /// luck. That inference is the model's; the arithmetic stays here, and the
+    /// dates still come from `LeitnerScheduler` like every other date (15D.3).
+    ///
+    /// Returns how many moved, so the caller can say so rather than change
+    /// the user's schedule silently.
+    @discardableResult
+    static func demoteTopic(_ topic: String, context: ModelContext) -> Int {
+        let wanted = topic.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !wanted.isEmpty else { return 0 }
+
+        let cards = (try? context.fetch(FetchDescriptor<Card>())) ?? []
+        let group = cards.filter {
+            $0.state == .active
+                && $0.note?.topic == wanted
+                && $0.leitnerBox > LeitnerScheduler.firstBox
+        }
+        guard !group.isEmpty else { return 0 }
+
+        for card in group {
+            card.leitnerBox = LeitnerScheduler.firstBox
+            card.nextReviewAt = LeitnerScheduler.nextReviewDate(forBox: LeitnerScheduler.firstBox)
+        }
+        save(context, "demoted \(group.count) cards in one topic")
+        return group.count
+    }
+
     /// "Kartu ini kurang bagus": never comes back, and stands as a quality
     /// signal for the instructions that produced it (15H.4).
     static func reject(_ card: Card, context: ModelContext) {

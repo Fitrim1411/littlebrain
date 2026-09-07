@@ -46,7 +46,13 @@ struct HomeView: View {
                 // Notes that arrived while the app was closed, or whose
                 // generation was interrupted, are picked up here (15E.1).
                 CaptureCoordinator.shared.processPending(context: context)
-                await NotificationService.reschedule(for: cards)
+                // Loop 2's dependable half. `BGAppRefreshTask` may never fire
+                // — iOS decides — so the plan is also made here, at most once
+                // a day, and it reschedules the reminders itself. Falls back
+                // to a plain reschedule on the days it decides to skip.
+                if await ScheduleAgent.runDailyIfNeeded(container: context.container) == nil {
+                    await NotificationService.reschedule(for: cards)
+                }
             }
             // Deleting a note removes its cards from the store, but the
             // reminders already handed to iOS keep their copy of the card text

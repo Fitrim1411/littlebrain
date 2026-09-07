@@ -402,18 +402,47 @@ lebih jauh tanpa dataset yang lebih besar.
 
 Prompt: *"Kerjakan tahap 15: ScheduleAgent, loop 2. Pakai instructions dari Agent/Instructions/schedule.txt."*
 
-- [ ] `ScheduleAgent.swift`
-- [ ] `BGAppRefreshTask` terdaftar
-- [ ] **Cadangan: hitung ulang saat app dibuka** (BackgroundTask tidak dijamin)
-- [ ] Prioritisasi sesuai batas user
-- [ ] Deteksi pola: salah 3x setopik → turunkan seluruh kelompok
-- [ ] Deteksi flashcard benar + MC salah
-- [ ] Alasan pemilihan disimpan di trace
+- [x] `ScheduleAgent.swift`
+- [x] `BGAppRefreshTask` terdaftar — identifier sudah ada di Info.plist, tapi
+      `UIBackgroundModes` cuma `processing`; `fetch` ditambahkan, tanpa itu
+      permintaannya ditolak diam-diam
+- [x] **Cadangan: hitung ulang saat app dibuka.** Satu fungsi dipakai kedua
+      pemanggil supaya tidak bisa berbeda, dengan jeda sehari yang ikut
+      `TimeScale` — kalau iOS tidak pernah membangunkan app, pengguna tidak
+      kehilangan apa pun
+- [x] Prioritisasi sesuai batas user (`ReviewSettings.cardsPerSession`)
+- [x] Deteksi pola: salah 3x setopik → `ReviewService.demoteTopic` menurunkan
+      seluruh kelompok, termasuk kartu belum jatuh tempo dan yang sudah di
+      kotak 4
+- [x] Deteksi flashcard benar + MC salah → `shallowTopic`
+- [x] Alasan pemilihan disimpan di trace (`AgentTrace.reasons`)
+
+### Keputusan yang mengubah rencana
+
+- [x] **Tanpa tool, dan ini bukan pilihan gaya.** `schedule.txt` lama menyuruh
+      "always call both tools". Kedua tool itu mengembalikan teks berbahasa
+      pengguna — pertanyaan kartu dan nama topik — yang masuk transcript dan
+      memicu 17.5 persis seperti pagi ini. Semuanya dihitung di kode
+- [x] **Prompt-nya kebal bahasa secara konstruksi.** Kartu jadi nomor, topik
+      jadi label `T1`, `T2`. Tidak ada satu pun kata pengguna yang sampai ke
+      model, jadi 17.5 tidak mungkin terjadi di loop ini, dalam bahasa apa pun
+- [x] Nomor, bukan UUID — model 3B mengarang UUID, dan nomor di luar jangkauan
+      itu bukan apa-apa, bukan kartu orang lain
+- [x] Alasan kembar diganti fakta kartunya sendiri. Terukur: diminta tiga
+      kartu, model menulis kalimat yang sama tiga kali — benar untuk semuanya,
+      jadi bukti untuk tidak satu pun
 
 ### Uji
-- [ ] Panel debug: siapkan 12 kartu due
-- [ ] Jalankan ScheduleAgent
-- [ ] Cek 3 yang dipilih masuk akal, lihat alasannya di trace
+
+- [x] Panel debug: siapkan 12 kartu jatuh tempo, kotak diacak merata
+- [x] Jalankan ScheduleAgent — mengabaikan jeda sehari, bisa ditekan berulang
+- [x] Tes di perangkat dengan 12 kartu **berbahasa Indonesia**: 3 terpilih,
+      tidak ada yang kembar, dan alasannya bukan kalimat cadangan — yang
+      membuktikan promptnya tidak ditolak. Penjaganya membuang 9 pilihan
+      dalam jalan itu (4 di luar jangkauan, 2 kembar, 2 melebihi batas,
+      1 terlalu banyak dari satu catatan)
+- [ ] **Butuh tanganmu:** buka panel debug, tekan dua tombol itu, dan lihat
+      apakah 3 yang dipilih masuk akal menurutmu
 
 **Selesai kalau:** agent memilih dengan alasan, bukan acak.
 

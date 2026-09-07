@@ -31,6 +31,13 @@ final class AgentTrace {
     var instructionsVersion: String
     /// One line, in the app's own words. Never model output verbatim.
     var outcome: String
+    /// Loop 2 only: why each chosen card was chosen, in send order.
+    ///
+    /// The one place model text is stored rather than summarised, and it earns
+    /// that: "3 kartu dipilih" is not evidence of reasoning, and the reason is
+    /// the whole claim loop 2 makes. Trimmed and capped by `SchedulePlan`
+    /// before it arrives, never shown in a notification.
+    var reasons: [String] = []
     /// Marked traces survive the 50-entry cap, for the demo.
     var isPinned: Bool
 
@@ -45,6 +52,7 @@ final class AgentTrace {
         cardsKept: Int = 0,
         instructionsVersion: String = "",
         outcome: String = "",
+        reasons: [String] = [],
         isPinned: Bool = false
     ) {
         self.id = id
@@ -57,6 +65,7 @@ final class AgentTrace {
         self.cardsKept = cardsKept
         self.instructionsVersion = instructionsVersion
         self.outcome = outcome
+        self.reasons = reasons
         self.isPinned = isPinned
     }
 

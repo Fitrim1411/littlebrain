@@ -3133,6 +3133,38 @@ tiap layar muncul akan menghabiskan model pada catatan yang sama selamanya.
 
 ---
 
+### 17.14 Bukti mengalahkan tebakan: paket bahasa yang "belum diunduh"
+
+Dilaporkan dari pemakaian: layar Pengaturan berkata **"Belum diunduh"** setiap
+kali dibuka, sementara log di menit yang sama berbunyi
+`Translated 417 chars to 390`. Paketnya jelas ada dan jelas bekerja.
+
+Sebabnya `LanguageAvailability`. Layanan itu gagal ke satu arah tertentu:
+ketika koneksi XPC-nya putus — dan hari itu lognya penuh
+`Text translation connection error` — ia menjawab bahwa bahasanya
+**unsupported**, jawaban paling permanen yang ia punya. Kode lalu memetakannya
+jadi "belum diunduh" tanpa pernah bertanya apakah paketnya ada, dan
+mengirim pengguna mengunduh sesuatu yang sudah dimilikinya. Komentar di berkas
+itu sendiri sudah memperingatkannya, lalu cabang di bawahnya melakukannya.
+
+**Perbaikannya menambah bukti, bukan tebakan yang lebih pintar.** Terjemahan
+yang pernah berhasil sekali membuktikan paketnya ada di perangkat, jauh lebih
+kuat daripada pendapat layanan yang barusan gagal. Keberhasilan itu dicatat;
+`readiness` memakainya sebagai lantai, jadi layanan yang sedang sakit paling
+banter menghasilkan "sedang bersiap", bukan "belum diunduh".
+
+Bendera itu tidak bisa hidup melebihi kebenarannya: begitu paketnya benar-benar
+hilang, upaya berikutnya melempar `translationUnavailable` dan menghapusnya.
+
+**Dan satu label yang berbohong.** ScheduleAgent menulis "menunggu 82 hari"
+untuk catatan yang disimpan sejam sebelumnya. Aritmetikanya benar — di mode
+debug satu satuan adalah satu menit (15B.1) — tetapi kalimatnya tetap
+mengatakan "hari". Sekarang satuannya ikut `TimeScale.unitName`, karena angka
+yang lewat `TimeScale` dan label yang tidak, selalu berakhir saling
+membantah.
+
+---
+
 ## 18. Capability & permission
 
 **Signing & Capabilities:**

@@ -417,7 +417,10 @@ enum SchedulePlan {
         let waited = card.nextReviewAt.map {
             max(0, Int(Date().timeIntervalSince($0) / TimeScale.current.unit))
         } ?? 0
-        let wait = waited > 0 ? ", menunggu \(waited) hari" : ""
+        // Through `TimeScale`, like the arithmetic above it: in debug mode a
+        // unit is a minute, and "82 hari" for a note saved an hour ago is a
+        // sentence the user has every reason to disbelieve.
+        let wait = waited > 0 ? ", menunggu \(waited) \(TimeScale.current.unitName)" : ""
         let topic = card.topic.isEmpty ? "" : ", topik \(card.topic)"
         return "Kotak \(card.leitnerBox)\(wait)\(topic)."
     }

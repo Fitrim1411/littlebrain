@@ -71,6 +71,27 @@ enum TranslationService {
         await status(from: language, to: nil) == .installed
     }
 
+    /// Whether a translation into the model's language has ever succeeded.
+    ///
+    /// Evidence, kept because inference keeps getting it wrong. Every check
+    /// below asks Apple's availability service, and that service is flaky in a
+    /// specific direction: when its XPC connection drops it reports the
+    /// language *unsupported*, the most permanent-sounding answer it has. The
+    /// app then told the user to download a pack they had already installed
+    /// and were successfully translating with — measured, with
+    /// `Translated 417 chars to 390` in the log at the same time as the screen
+    /// said "Belum diunduh".
+    ///
+    /// A pack that has translated once is on the device. If it is later
+    /// removed, the next attempt throws `translationUnavailable` and clears
+    /// this, so the flag cannot outlive the truth by more than one capture.
+    private static let provenKey = "translationProven"
+
+    private static var hasTranslatedBefore: Bool {
+        get { AppGroup.defaults?.bool(forKey: provenKey) ?? false }
+        set { AppGroup.defaults?.set(newValue, forKey: provenKey) }
+    }
+
     static func readiness(for language: Locale.Language) async -> Readiness {
         switch await status(from: language, to: modelLanguage) {
         case .installed:
@@ -79,7 +100,10 @@ enum TranslationService {
             // The pair is not ready, but that does not mean nothing was
             // downloaded. Asking the pack directly separates "you never got
             // it" from "it is not warmed up yet".
-            return await isPackPresent(language) ? .preparing : .needsDownload
+            // `hasTranslatedBefore` is the tiebreaker when the pack check
+            // itself comes back wrong, which it does whenever the same service
+            // that just failed is the one being asked.
+            return await isPackPresent(language) || hasTranslatedBefore ? .preparing : .needsDownload
         default:
             // `status(from:to:)` cannot throw, so a transient failure of the
             // translation XPC service comes back as `.unsupported` — the one
@@ -93,7 +117,10 @@ enum TranslationService {
             let known = await knownLanguageCodes()
             if let code = language.languageCode?.identifier, known.contains(code) {
                 AppLog.agent.error("Availability said unsupported for a known language; treating as recoverable")
-                return .needsDownload
+                // Not `needsDownload` unless it really is missing. This branch
+                // is reached when the service is unwell, and the pack question
+                // has a better answer than the service's own panic.
+                return await isPackPresent(language) || hasTranslatedBefore ? .preparing : .needsDownload
             }
             return .unsupported
         }
@@ -125,6 +152,7 @@ enum TranslationService {
                 let session = TranslationSession(installedSource: language, target: modelLanguage)
                 let response = try await session.translate(text)
                 AppLog.agent.notice("Translated \(text.count) chars to \(response.targetText.count), attempt \(attempt + 1)")
+                hasTranslatedBefore = true
                 return response.targetText
             } catch {
                 let mapped = Self.map(error)
@@ -156,6 +184,8 @@ enum TranslationService {
             throw AgentError.translationNotReady
         }
         AppLog.agent.error("Translation failed: pack missing")
+        // The pack really is gone, so the evidence above no longer holds.
+        hasTranslatedBefore = false
         throw AgentError.translationUnavailable
     }
 

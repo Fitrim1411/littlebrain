@@ -24,6 +24,19 @@ nonisolated enum TimeScale: String, CaseIterable {
         case .debug: return "Debug (1 hari = 1 menit)"
         }
     }
+
+    /// What one unit is actually called right now.
+    ///
+    /// Every interval in the app is a multiple of `unit`, so in debug mode a
+    /// card waiting one unit has waited a minute — and calling that "1 hari"
+    /// on screen is simply false. Seen in the wild: a note saved an hour
+    /// earlier was described as "menunggu 82 hari".
+    var unitName: String {
+        switch self {
+        case .production: return "hari"
+        case .debug: return "menit"
+        }
+    }
 }
 
 /// Explicitly `nonisolated`: an extension does not inherit it from the type,

@@ -187,6 +187,24 @@ struct ScheduleAgentTests {
         #expect(accept(schedule, candidates).reasons.first == "Topiknya paling sering terlupakan bulan ini.")
     }
 
+    /// The label has to follow the scale, because the arithmetic does. In
+    /// debug mode a unit is a minute, and a note saved an hour ago was being
+    /// described as "menunggu 82 hari".
+    @Test func theWaitIsNamedInWhateverAUnitCurrentlyIs() {
+        let waiting = CardSnapshot(
+            id: UUID(), noteID: UUID(), question: "Apa itu bandwidth?",
+            answer: "Jumlah data per satuan waktu", topic: "jaringan",
+            leitnerBox: 2,
+            nextReviewAt: Date().addingTimeInterval(-3 * TimeScale.current.unit),
+            format: .flashcard
+        )
+        let reason = SchedulePlan.factual(waiting)
+
+        #expect(reason.contains("menunggu 3 \(TimeScale.current.unitName)"))
+        #expect(reason.contains("Kotak 2"))
+        #expect(reason.contains("jaringan"))
+    }
+
     // MARK: - Topics as labels
 
     @Test func labelsAreHandedOutInOrderAndResolveBack() {

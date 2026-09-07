@@ -8,7 +8,7 @@ import OSLog
 
 /// One answer waiting to reach SwiftData. The notification extension and the
 /// widget write these; only the main app applies them (3E, 15D.1).
-struct PendingAnswer: Codable, Sendable, Identifiable {
+nonisolated struct PendingAnswer: Codable, Sendable, Identifiable {
     let id: UUID
     let cardID: UUID
     let result: ReviewResult
@@ -32,7 +32,12 @@ struct PendingAnswer: Codable, Sendable, Identifiable {
 
 /// Answers queued in the App Group. Writing here takes milliseconds, so it
 /// finishes long before iOS stops the extension's process (3E).
-enum AnswerQueue {
+/// Explicitly `nonisolated`: this is `UserDefaults` access and nothing more,
+/// and both an App Intent and a notification extension reach it from off the
+/// main actor. Under `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` it would
+/// otherwise be main-actor bound, forcing a hop onto exactly the queue write
+/// that has to finish before iOS stops the process.
+nonisolated enum AnswerQueue {
     private static let key = "pendingAnswers"
 
     static func enqueue(_ answer: PendingAnswer) {

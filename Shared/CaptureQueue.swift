@@ -8,7 +8,7 @@ import OSLog
 
 /// One captured text waiting to become a Note. Extensions write these;
 /// only the main app turns them into SwiftData rows (15D.1).
-struct PendingCapture: Codable, Sendable, Identifiable {
+nonisolated struct PendingCapture: Codable, Sendable, Identifiable {
     let id: UUID
     let rawText: String
     let sourceType: SourceType
@@ -32,7 +32,12 @@ struct PendingCapture: Codable, Sendable, Identifiable {
 
 /// Queue of incoming text in the App Group, written by extensions and
 /// drained by the main app (15D.1).
-enum CaptureQueue {
+/// Explicitly `nonisolated`: this is `UserDefaults` access and nothing more,
+/// and both an App Intent and a notification extension reach it from off the
+/// main actor. Under `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` it would
+/// otherwise be main-actor bound, forcing a hop onto exactly the queue write
+/// that has to finish before iOS stops the process.
+nonisolated enum CaptureQueue {
     private static let key = "pendingCaptures"
 
     static func enqueue(_ capture: PendingCapture) {

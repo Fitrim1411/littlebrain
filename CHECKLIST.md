@@ -452,13 +452,30 @@ Prompt: *"Kerjakan tahap 15: ScheduleAgent, loop 2. Pakai instructions dari Agen
 
 Prompt: *"Kerjakan tahap 16: App Intents dan AppShortcutsProvider."*
 
-- [ ] `NoteEntity.swift`
-- [ ] `SaveNoteIntent.swift`
-- [ ] `SearchNotesIntent.swift`
-- [ ] `StartReviewIntent.swift`
-- [ ] `AnswerCardIntent.swift`
-- [ ] `AppShortcuts.swift` — frasa Bahasa Indonesia
-- [ ] Uji tiap frasa lewat Siri
+- [x] `NoteEntity.swift` — nilai, bukan `@Model`. `Note` tidak `Sendable` dan
+      sistem menyalin apa pun yang diberikan lintas proses
+- [x] `SaveNoteIntent.swift` — menulis ke **antrean App Group**, bukan
+      SwiftData. Intent bisa dijalankan saat app tidak hidup, dalam peluncuran
+      yang sistem boleh potong kapan saja; menulis antrean itu milidetik,
+      menyimpan catatan plus menjalankan agent puluhan detik
+- [x] `SearchNotesIntent.swift` — satu-satunya yang menjawab tanpa membuka
+      app. Menyebut jumlah dan judul saja, tidak pernah isi catatan — Siri
+      bersuara, dan catatan yang dibacakan itu kebocoran dengan penonton (16)
+- [x] `StartReviewIntent.swift` — lewat router yang sama dengan ketukan
+      notifikasi, jadi satu jalan masuk. Nol kartu jatuh tempo tidak membuka
+      sesi kosong, tapi bilang latihan bebas masih bisa
+- [x] `AnswerCardIntent.swift` — `openAppWhenRun = false` disengaja: gunanya
+      menjawab dari widget justru supaya app tidak terbuka
+- [x] `AppShortcuts.swift` — 10 frasa Bahasa Indonesia untuk 3 intent
+- [x] `AppContainer.swift` — satu container dipakai app dan intent. Dua
+      container ke berkas yang sama akan punya cache sendiri-sendiri, dan
+      catatan yang baru disimpan Siri tidak ada saat app melihat
+- [x] 8 tes yang **menjalankan** intent-nya, bukan sekadar memastikan tipenya
+      ada — termasuk teks kosong dan id kartu yang tidak bisa dibaca
+
+### Butuh HP, tidak bisa kuuji sendiri
+
+- [ ] Uji tiap frasa lewat Siri — ucapkan tiga yang berbeda
 - [ ] Cek muncul di app Shortcuts
 
 **Selesai kalau:** Siri merespons minimal 3 frasa berbeda.

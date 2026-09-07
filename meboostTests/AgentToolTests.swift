@@ -58,9 +58,25 @@ struct AgentToolTests {
         #expect(output.contains("empty"))
     }
 
+    /// The two tools below score text, and scoring needs `NLEmbedding`'s
+    /// English sentence model — an on-demand asset that a simulator often does
+    /// not have at all ("Unable to locate Asset for sentence embedding model
+    /// for local en"). `SimilarityTests` already skips on this; these two
+    /// asserted instead, so they failed for a missing asset rather than for
+    /// anything wrong with the tool.
+    ///
+    /// The tools' behaviour without a score is checked separately below, and
+    /// that part runs everywhere.
+    private func requireEmbedding() async -> Bool {
+        let available = await SimilarityService.shared.isAvailable
+        if !available { print("Dilewati — embedding Inggris tidak ada di mesin ini.") }
+        return available
+    }
+
     // MARK: - searchNotes
 
     @Test func searchNotesFindsANearIdenticalNote() async throws {
+        guard await requireEmbedding() else { return }
         let (store, _) = try await makeStore([("WiFi", wifi), ("Rendang", rendang)])
         let tool = SearchNotesTool(store: store, similarity: SimilarityService.shared, budget: ToolBudget(limit: 6))
 
@@ -90,6 +106,7 @@ struct AgentToolTests {
     // MARK: - findRelated
 
     @Test func findRelatedRanksTheClosestFirst() async throws {
+        guard await requireEmbedding() else { return }
         let (store, _) = try await makeStore([("Rendang", rendang), ("Router", router)])
         let tool = FindRelatedTool(store: store, similarity: SimilarityService.shared, excludingNoteID: nil, budget: ToolBudget(limit: 6))
 

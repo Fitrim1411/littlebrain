@@ -18,7 +18,10 @@ struct meboostApp: App {
     private let notificationDelegate = NotificationDelegate()
 
     init() {
-        container = Result { try AppSchema.makeContainer() }
+        // The same container the App Intents read from. Two containers onto
+        // one file would each hold their own cache, and a note saved by Siri
+        // would not be there when the app looked (15D.1).
+        container = AppContainer.shared
         UNUserNotificationCenter.current().delegate = notificationDelegate
         NotificationService.registerCategory()
         // Checked once at launch (11): the reason the model is unavailable

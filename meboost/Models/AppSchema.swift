@@ -36,7 +36,13 @@ enum AppMigrationPlan: SchemaMigrationPlan {
 enum AppSchema {
     /// The store lives in the App Group so extensions can read it later.
     /// Only the main app ever opens this container (15D.1).
-    static func makeContainer() throws -> ModelContainer {
+    ///
+    /// Explicitly `nonisolated`: under `SWIFT_DEFAULT_ACTOR_ISOLATION =
+    /// MainActor` this would be main-actor bound, and `AppContainer.shared`
+    /// has to be reachable from an App Intent, which is not. Opening a store
+    /// is not main-actor work and `ModelContainer` is `Sendable`, so this is
+    /// the isolation stated correctly rather than relaxed.
+    nonisolated static func makeContainer() throws -> ModelContainer {
         let schema = Schema(versionedSchema: SchemaV1.self)
         let configuration = ModelConfiguration(
             schema: schema,

@@ -2915,6 +2915,43 @@ kartu yang kalimatnya menyebut "menunggu 15.840 hari". Sekarang keduanya lewat
 
 ---
 
+### 17.8 App Intents: antrean, bukan SwiftData
+
+Intent boleh dijalankan saat aplikasi tidak hidup. Sistem meluncurkannya di
+latar, dan boleh memotong peluncuran itu kapan saja. Maka aturan yang sama
+dengan extension berlaku, walau alasannya berbeda: `SaveNoteIntent` dan
+`AnswerCardIntent` **menulis ke antrean App Group**, bukan ke SwiftData.
+Menulis antrean itu milidetik; menyimpan catatan lalu menjalankan
+CaptureAgent puluhan detik, dan yang kedua tidak dijamin selesai.
+
+Konsekuensinya harus jujur di kalimat yang diucapkan Siri: *"Tersimpan.
+Kartunya dibuat begitu me.boost terbuka."* — bukan "kartunya sudah jadi".
+
+**Satu container, bukan satu per intent.** `AppContainer.shared` dipakai
+bersama aplikasi dan seluruh intent. Membuka container baru tiap intent
+berarti dua cache bebas atas berkas yang sama, dan catatan yang baru disimpan
+lewat Siri tidak ada saat aplikasi melihat.
+
+**Nama aplikasi wajib ada di tiap frasa.** `\(.applicationName)` bukan
+tempelan: frasa tanpa itu ditolak saat registrasi, diam-diam, dan
+shortcut-nya tidak pernah menyala. Tidak bisa diuji dari kode — `AppShortcut`
+sengaja tidak membuka frasanya saat runtime, karena frasa dikompilasi jadi
+metadata — jadi yang menegakkannya adalah pemroses metadata App Intents milik
+Xcode saat build.
+
+**Siri bersuara.** `SearchNotesIntent` menyebut jumlah dan judul, tidak pernah
+isi catatan. Aturan 16 melarang mencatat isi; membacakannya keras-keras di
+ruangan berisi orang lain lebih buruk daripada mencatatnya.
+
+**Batas simulator yang ikut ketahuan.** `NLEmbedding` model kalimat Inggris
+adalah aset on-demand yang sering tidak ada di simulator sama sekali —
+*"Unable to locate Asset for sentence embedding model for local en"*.
+`SimilarityTests` sudah melewati diri sendiri kalau begitu; `AgentToolTests`
+dulu tidak, jadi dua tesnya gagal karena aset yang hilang, bukan karena
+tool-nya salah. Sekarang keduanya memakai penjaga yang sama.
+
+---
+
 ## 18. Capability & permission
 
 **Signing & Capabilities:**

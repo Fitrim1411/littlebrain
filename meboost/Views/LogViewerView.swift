@@ -102,9 +102,14 @@ struct LogViewerView: View {
         .task { await load() }
     }
 
-    /// How far back to read. Longer is slower, and the store is scanned from
-    /// the position on every load.
-    private static let window = 30
+    /// How far back to read, in minutes. Longer is slower, and the store is
+    /// scanned from that position on every load.
+    ///
+    /// Explicitly `nonisolated`: under `SWIFT_DEFAULT_ACTOR_ISOLATION =
+    /// MainActor` this would otherwise be main-actor bound, and `read()` runs
+    /// off the main actor on purpose. An immutable `Int` is safe to share, so
+    /// this is the isolation being stated correctly rather than suppressed.
+    nonisolated private static let window = 30
 
     private var visible: [Entry] {
         category == Category.all ? entries : entries.filter { $0.category == category }

@@ -30,9 +30,19 @@ enum BackgroundRefresh {
 
     /// Registered once, during launch, before the app finishes starting —
     /// `BGTaskScheduler` requires that and traps if it happens later.
+    ///
+    /// **The queue is `.main`, and passing `nil` here would be a crash.**
+    /// Apple's own header says it: *"queue: A queue for executing the task.
+    /// Pass nil to use a default background queue."* The handler below reaches
+    /// `ScheduleAgent` and `NotificationService`, both main-actor bound, so
+    /// `assumeIsolated` off a background queue would trip its precondition the
+    /// first time iOS granted a wake — a crash no test can reach, on a path
+    /// that only runs when nobody is watching.
     static func register(container: ModelContainer) {
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: nil) { task in
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: .main) { task in
             guard let task = task as? BGAppRefreshTask else { return }
+            // Safe because of the queue above, and only because of it: work on
+            // the main dispatch queue runs on the main actor's executor.
             MainActor.assumeIsolated {
                 handle(task, container: container)
             }

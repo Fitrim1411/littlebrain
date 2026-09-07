@@ -42,9 +42,9 @@ Dua loop terpisah.
 ```
 Capture (share teks terpilih / screenshot)
   |
-+--- Planning -> Tool use -> Reflection ---+   max 6 tool call
-|      (LanguageModelSession)              |   "result not ok" -> ulang
-+------------------------------------------+
++--- Planning -> Reflection ----------------+   tanpa tool (17.6)
+|      (LanguageModelSession)               |   konteks dihitung di kode
++-------------------------------------------+
   |
 Verification    validasi di kode (BUKAN model)
   |
@@ -913,8 +913,18 @@ kartu individual.
 
 ## 7. Tools (yang dipanggil model)
 
-Lima. Tambah hanya kalau ada kebutuhan nyata — model kecil mulai keliru memilih
-di atas enam tool.
+**Kelimanya ada dan diuji, tetapi tidak satu pun ditawarkan ke model lagi.**
+Diukur di tahap 13 dan 15: ditawarkan sebagai tool, komputasi yang sama
+menghabiskan context window loop 1 dan akan menjatuhkan loop 2 lewat 17.5.
+Keduanya kini menghitung di kode dan menyerahkan hasilnya sebagai konteks —
+"tool menghitung, model menafsirkan" tetap utuh, yang hilang cuma model memilih
+*kapan* melihat, dan pilihan itulah yang menghabiskan kartunya. Selengkapnya di
+17.6.
+
+Bagian ini tetap berlaku sebagai definisi komputasinya, dan `CalibrationView`
+masih memanggil kelimanya satu per satu (7.1). Batas lama — jangan lebih dari
+enam, karena model kecil mulai keliru memilih — dicatat sebagai temuan, bukan
+sebagai aturan yang masih mengikat.
 
 **Batasan protokol yang menentukan bentuk semuanya.** `Tool` wajib `Sendable`
 dan `call` bertanda `@concurrent`, sehingga tool berjalan **di luar main
@@ -1634,7 +1644,7 @@ me.boost/
 |   +-- SettingsView.swift
 |   +-- DebugPanelView.swift      #if DEBUG
 |   +-- LogViewerView.swift       OSLogStore, lihat 15H.3
-|   +-- TraceView.swift           demo: urutan tool call
+|   +-- TraceView.swift           demo: usulan vs lolos, alasan
 +-- Debug/
 |   +-- SeedData.swift            dataset demo 4 minggu
 |   +-- SampleNotes.swift         3-4 contoh untuk hari pertama, lihat 15E.2
@@ -1689,7 +1699,7 @@ Kerjakan berurutan. Build (Cmd+R) setelah setiap tahap.
 | 14 | Verifier + evaluasi kartu | kartu buruk tersaring |
 | 15 | ScheduleAgent (loop 2) | prioritisasi harian jalan |
 | 16 | App Intents + Siri | Siri merespons frasa Indonesia |
-| 17 | TraceView + data seed demo | urutan tool call terlihat |
+| 17 | TraceView + data seed demo | usulan vs lolos terlihat |
 
 ### 15.2 Scope opsional — kerjakan bila waktu tersisa
 
@@ -2414,11 +2424,22 @@ tanpa internet bukan keterbatasan melainkan bukti.
 ### 15I.3 Urutan demo yang disarankan
 
 1. Blok teks materi, Share ke me.boost — tunjukkan kecepatannya
-2. Buka TraceView — tunjukkan urutan tool call
+2. Buka TraceView — tunjukkan **berapa kartu diusulkan versus berapa yang
+   lolos Verifier**, lama jalannya, dan versi instructions-nya
 3. Simpan materi kedua yang setopik — tunjukkan kartu penghubung muncul
 4. Picu notifikasi — jawab tanpa membuka app
-5. Panel debug: skenario salah 3x — tunjukkan agent menurunkan seluruh kelompok
-6. Bandingkan dua trace dengan jumlah tool call berbeda
+5. Panel debug: skenario 8B.2 — tunjukkan agent menurunkan seluruh kelompok,
+   termasuk kartu yang belum jatuh tempo. Ini pembeda terkuatnya dari Leitner
+   biasa, yang hanya menurunkan kartu yang barusan salah
+6. Jalankan ScheduleAgent pada skenario 8B.1 — tunjukkan **alasan per kartu**,
+   dan bahwa topik yang sudah dikuasai tidak mendominasi pilihannya
+
+**Langkah 2 dan 6 dulunya berbunyi "tunjukkan urutan tool call" dan
+"bandingkan dua trace dengan jumlah tool call berbeda". Keduanya tidak bisa
+didemokan lagi** — kedua loop tidak memakai tool sama sekali (17.6), jadi
+`toolCalls` selalu kosong. Yang menggantikannya lebih menjelaskan: usulan
+versus yang lolos memperlihatkan Verifier bekerja, dan alasan per kartu adalah
+seluruh klaim loop 2.
 
 ---
 
@@ -2502,7 +2523,8 @@ menyisakan layar tanpa langkah berikutnya.
 
 **Ketahanan**
 - Cek `SystemLanguageModel.default.availability` sebelum tiap sesi
-- Batasi tool call maksimal 6 per sesi
+- Tanpa tool di kedua loop; kalau suatu saat ditawarkan lagi, batasi maksimal
+  6 per sesi dan pastikan keluarannya berbahasa model (17.5, 17.6)
 - Batasi kartu maksimal 5 per catatan
 - Batasi notifikasi maksimal 3 per hari
 - **Tidak boleh ada jalan buntu.** Setiap catatan tersimpan harus menghasilkan

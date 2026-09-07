@@ -18,15 +18,6 @@ import OSLog
 /// it — deciding the language, translating when the model cannot read the
 /// material, capping the tool calls, and refusing to trust the result.
 struct CaptureAgent {
-    /// Four, not six, and enforced by `ToolBudget` rather than asserted.
-    ///
-    /// The arithmetic is what sets it. The on-device context window holds
-    /// roughly 16,000 characters. Instructions alone are about 5,400, and a
-    /// chunk can be 3,000, so tool results have perhaps 7,000 between them.
-    /// Two tools with two calls each fits; six calls did not, and the failure
-    /// arrived as `exceededContextWindowSize` on material of 2,000 characters.
-    static let maximumToolCalls = 2
-
     let container: ModelContainer
 
     /// Built where it is used rather than injected with a default: the

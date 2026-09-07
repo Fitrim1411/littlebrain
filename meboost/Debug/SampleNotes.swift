@@ -70,8 +70,14 @@ enum SampleNotes {
     static func insertForDebug(context: ModelContext) -> Int {
         // Replace rather than append: pressing the button twice used to leave
         // duplicate copies of every sample.
-        let stored = (try? context.fetch(FetchDescriptor<Note>())) ?? []
-        for note in stored where note.isSample { context.delete(note) }
+        //
+        // Through `SeedData.clear`, and that is the fix for a real leak.
+        // Deleting the notes here by hand left their `ReviewLog`s behind —
+        // logs are nullified rather than cascaded so they survive their card
+        // (15D.6) — so pressing this after installing the four-week seed
+        // orphaned 57 entries that still counted towards every forgetting
+        // rate the agent reads.
+        SeedData.clear(context: context)
         let notes = makeNotes()
         for note in notes { context.insert(note) }
         try? context.save()

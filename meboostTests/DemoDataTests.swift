@@ -74,6 +74,25 @@ struct DemoDataTests {
         #expect(remaining.first?.tags == ["punyaku"])
     }
 
+    /// The two demo datasets share the `isSample` marker, so loading one
+    /// clears the other — that part is intended. What was not intended: the
+    /// sample loader deleted the seeded notes without their `ReviewLog`s,
+    /// which are nullified rather than cascaded so they survive their card
+    /// (15D.6). Fifty-seven orphans stayed in the store and kept counting
+    /// towards every forgetting rate the agent reads.
+    @Test func loadingTheSmallSamplesLeavesNoOrphanedHistory() throws {
+        let context = try store()
+        SeedData.install(context: context)
+        #expect(try context.fetch(FetchDescriptor<ReviewLog>()).count >= 50)
+
+        _ = SampleNotes.insertForDebug(context: context)
+
+        let liveCardIDs = Set(try cards(context).map(\.id))
+        let orphans = try context.fetch(FetchDescriptor<ReviewLog>())
+            .filter { !liveCardIDs.contains($0.cardID) }
+        #expect(orphans.isEmpty, "\(orphans.count) riwayat menggantung tanpa kartunya")
+    }
+
     // MARK: - The patterns the agent has to read
 
     /// 8B.2. Without this the demotion demo has nothing to demote.

@@ -529,6 +529,11 @@ Hanya kalau waktu tersisa:
 
 ## Sebelum presentasi
 
+- [ ] **Tutup Kamera dan apa pun yang memakai mikrofon.** Foundation Models
+      menolak berjalan selama keduanya aktif, jadi merekam layar dengan mic
+      menyala akan mematikan seluruh pembuatan kartu di tengah demo
+- [ ] HP tidak terkunci dan layar tidak tidur — tes dan build lewat Wi-Fi
+      berhenti diam-diam kalau HP terkunci
 - [ ] Data seed terpasang
 - [ ] Semua skenario 8B bisa didemokan
 - [ ] Skenario cadangan tanpa internet disiapkan

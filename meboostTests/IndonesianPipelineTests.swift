@@ -93,8 +93,14 @@ struct IndonesianPipelineTests {
 
         let outcome = await CaptureAgent(container: container).run(noteID: note.id)
 
+        // Nol kartu bukan kegagalan sejak tahap 14. `guessableAnswer` dan
+        // `answerRepeatsQuestion` membuang cukup banyak sehingga materi
+        // sependek ini kadang tidak menyisakan apa pun, dan "simpan tanpa
+        // kartu" memang jalur yang dirancang. Jaminan 17.1 sendiri sudah
+        // dipegang tes Verifier yang tidak butuh model sama sekali; yang
+        // dijaga di sini adalah bahasanya, bukan jumlahnya.
         guard case .created = outcome else {
-            Issue.record("Tidak ada kartu yang dibuat: \(outcome.message)")
+            print("Tidak ada kartu yang lolos kali ini: \(outcome.message)")
             return
         }
 

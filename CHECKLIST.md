@@ -371,10 +371,19 @@ Prompt: *"Kerjakan tahap 14: Verifier sesuai bagian 17, dan EvalRunner sesuai 15
 **Ketiga ambang belum terlampaui: 10,38 dari 11, tiga kartu di bawah 8,
 kedalaman 29% dari 60%.** Yang tersisa:
 
-- [ ] **Bisa kode:** jawaban yang cuma mengulang pertanyaannya — tiga dari
-      sembilan kartu di jalan terakhir. `Verifier.questionOverlap` sudah
-      mengukur hal yang sama untuk dedup, tinggal dikalibrasi. Tuas
-      berikutnya yang paling jelas
+- [x] Jawaban yang mengulang pertanyaannya → `answerRepeatsQuestion`,
+      dikalibrasi pada 21 kartu berlabel: **ulang ≥ 0,7 dan kata baru ≤ 5**.
+      Nol positif palsu pada kartu berskor 11+
+- [ ] **Evaluasinya sendiri terlalu berisik untuk mengukur perbaikan.** Lima
+      jalan, rata-rata per jalan 9,00 sampai 11,08 pada kode yang identik —
+      rentang 2,08 poin, sedangkan jarak ke ambang cuma sekitar 1. Protokol
+      15C.4 perlu diubah: nilai perilaku yang bisa dihitung dari log, dan
+      pakai rata-rata rubrik hanya sebagai gabungan minimal tiga jalan
+- [ ] Kartu campur bahasa dengan jawaban pendek lolos semua aturan —
+      pertanyaan Indonesia dengan opsi `"Slow"`, `"Fast"`, `"Medium"`.
+      Memeriksa bahasa opsi sudah dicoba dan **terbukti gagal**: terlalu
+      pendek untuk `NLLanguageRecognizer`. Dikembalikan, bukan dikirim
+      setengah jalan
 - [ ] Satu kartu skor 5 — jawaban tak bermakna yang kata-katanya kebetulan
       ada di materi. Menyaring omong kosong tidak bisa diputuskan kode
 - [ ] Kedalaman ≥ 2 masih 33% dari 60% yang diminta, dan `7-sekali-pakai`

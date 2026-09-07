@@ -29,6 +29,7 @@ enum Verifier {
         case duplicateWithinBatch
         case wrongLanguage
         case guessableAnswer
+        case answerRepeatsQuestion
         case repeatedOption
         case overCardLimit
     }
@@ -37,6 +38,32 @@ enum Verifier {
     static let maximumQuestionLength = 120
     static let maximumCardsPerNote = 5
     static let minimumOptions = 3
+
+    /// An answer that hands back this much of what the question already said,
+    /// while adding no more than `echoNewWords` words of its own, is not an
+    /// answer (14).
+    ///
+    /// Two numbers rather than one, because one does not separate. Measured
+    /// on 21 real cards from four device runs, labelled by the rubric scores
+    /// they were actually given:
+    ///
+    /// ```
+    ///                 mengulang         baik
+    /// ulang           0.500-1.000   0.000-1.000
+    /// ```
+    ///
+    /// Completely overlapping. But among the cards that repeat 0.7 or more,
+    /// the separation is total: every restatement adds 0 to 4 new words, and
+    /// the one good card up there — a definition, "What is a cache?" answered
+    /// with what a cache is — adds 7. So the rule reads both.
+    ///
+    /// 0.7 sits in the gap between a real answer at 0.600 and the lowest
+    /// restatement at 0.714. Five sits in the gap between 4 and 7, one step
+    /// clear of the worst restatement rather than flush against it: a false
+    /// positive silently deletes a correct card, a false negative leaves a
+    /// weak one the user can see and delete.
+    static let echoRepeat = 0.7
+    static let echoNewWords = 5
 
     /// Two questions whose significant words overlap this much are asking the
     /// same thing (14).
@@ -151,6 +178,11 @@ enum Verifier {
         // so a yes/no card passes rule 1 and the log would say nothing.
         guard !isGuessable(answer) else { return .guessableAnswer }
 
+        let echoed = echo(question: question, answer: answer)
+        guard echoed.repeated < echoRepeat || echoed.added > echoNewWords else {
+            return .answerRepeatsQuestion
+        }
+
         // Rule 1, the one that matters most: the answer has to come from the
         // material. Matched on significant words rather than as a substring —
         // the model rephrases, and demanding a literal match would throw away
@@ -239,6 +271,21 @@ enum Verifier {
     /// be asserted directly instead of restated in a test.
     static func questionOverlap(_ a: String, _ b: String) -> Double {
         overlap(questionKey(a), questionKey(b))
+    }
+
+    /// How much of what the question asked the answer simply hands back, and
+    /// how many words it adds that the question did not already contain.
+    ///
+    /// Internal so the calibration below can be measured through the rule
+    /// itself rather than through a copy of it that can drift.
+    static func echo(question: String, answer: String) -> (repeated: Double, added: Int) {
+        let asked = Set(significantWords(in: question)).subtracting(questionWords)
+        let given = Set(significantWords(in: answer))
+        guard !asked.isEmpty else { return (0, given.count) }
+        return (
+            Double(asked.intersection(given).count) / Double(asked.count),
+            given.subtracting(asked).count
+        )
     }
 
     private static func overlap(_ a: QuestionKey, _ b: QuestionKey) -> Double {

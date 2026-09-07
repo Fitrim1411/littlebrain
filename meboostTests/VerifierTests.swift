@@ -473,4 +473,81 @@ struct VerifierTests {
         )
         #expect(kept.count == 1)
     }
+
+    // MARK: - Rule 6: the answer has to answer (14, EVAL.md)
+
+    /// Every one of these is a real card from a device run, kept with its
+    /// wording intact. Inventing examples here would prove nothing: the rule
+    /// exists because of what this model actually writes.
+    private let restatements: [(String, String)] = [
+        ("Berapa banyak data yang dapat ditransfer per unit waktu pada bandwidth?",
+         "Bandwidth adalah jumlah data yang dapat ditransfer per unit waktu."),
+        ("Apakah latency adalah waktu yang dibutuhkan untuk satu paket data mencapai penerima dari pengirim?",
+         "Latency adalah waktu yang dibutuhkan untuk satu paket data mencapai penerima dari pengirim."),
+        ("Mengapa transfers memori ke penyimpanan jauh lebih lambat daripada memori?",
+         "Transfers memori ke penyimpanan jauh lebih lambat daripada memori karena prosesnya lebih kompleks dan memakan waktu."),
+        ("Mengapa sinyal Wi-Fi seringnya lemah di ruang jauh dari router?",
+         "Sinyal Wi-Fi seringnya lemah di ruang jauh dari router karena gelombangnya tidak sampai ke keadaan yang utuh."),
+        ("Bagaimana RAM memengaruhi jumlah aplikasi yang dapat berjalan secara bersamaan?",
+         "Memungkinkan berapa banyak aplikasi yang dapat berjalan secara bersamaan.")
+    ]
+
+    /// Cards the rubric scored 11 or better. None of these may be lost.
+    private let realAnswers: [(String, String)] = [
+        ("What is a cache?", "A cache is a storage layer between a slow store and a fast consumer."),
+        ("What happens to cached data if the source changes?", "Cached data can disagree with the source."),
+        ("Where does a cache sit in a data system?", "Between a slow store and a fast consumer."),
+        ("Mengapa perangkat dengan penyimpanan besar tetapi RAM kecil merasa lambat?",
+         "Ketika RAM penuh, sistem memindahkan konten ke penyimpanan yang jauh lebih lambat."),
+        ("Apa yang terjadi ketika RAM penuh?", "Sistem memindahkan beberapa konten ke penyimpanan."),
+        ("Jenis gelombang apa yang digunakan Wi-Fi?", "Gelombang radio"),
+        ("Berapa banyak frekuensi yang digunakan WiFi?", "Dua"),
+        ("Berapa lama waktu yang dibutuhkan untuk paket data mencapai destinasi?", "Latency")
+    ]
+
+    /// The band the threshold sits in, asserted rather than restated in prose.
+    /// A card that repeats 0.7 or more of the question is only kept when it
+    /// brings more than five words of its own.
+    @Test func theCalibrationHolds() {
+        for (question, answer) in restatements {
+            let measured = Verifier.echo(question: question, answer: answer)
+            #expect(
+                measured.repeated >= Verifier.echoRepeat && measured.added <= Verifier.echoNewWords,
+                "lolos: \(measured)"
+            )
+        }
+        for (question, answer) in realAnswers {
+            let measured = Verifier.echo(question: question, answer: answer)
+            #expect(
+                measured.repeated < Verifier.echoRepeat || measured.added > Verifier.echoNewWords,
+                "tertangkap padahal benar: \(measured)"
+            )
+        }
+    }
+
+    /// A definition answered with the definition repeats the question almost
+    /// entirely, and is still a good card. It survives on the words it adds,
+    /// which is exactly why one number could not do this job.
+    @Test func aDefinitionIsNotARestatement() {
+        let kept = Verifier.accept(
+            [card("What is RAM?",
+                  answer: "RAM holds data temporarily while an app runs, and its contents vanish when the device is switched off.")],
+            sourceText: source, language: english, existing: []
+        )
+        #expect(kept.count == 1)
+    }
+
+    /// The limit, kept as a passing test rather than left unsaid.
+    ///
+    /// "Bagaimana WiFi menggunakan gelombang radio?" answered "Gelombang
+    /// radio" gives back only half the question, so it stays below the floor
+    /// and survives — even though the question contains its own answer.
+    /// Catching it needs a second rule, and one data point does not justify
+    /// one.
+    @Test func aQuestionThatContainsItsOwnAnswerIsNotAlwaysCaught() {
+        let measured = Verifier.echo(
+            question: "Bagaimana WiFi menggunakan gelombang radio?", answer: "Gelombang radio"
+        )
+        #expect(measured.repeated < Verifier.echoRepeat)
+    }
 }

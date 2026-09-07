@@ -188,3 +188,61 @@ Ketiganya punya bentuk yang sama: **yang bisa diperiksa kode sudah pindah ke
 kode dan langsung berhasil; sisanya butuh penilaian, dan model 3B on-device
 tidak memberikannya.** Itu batas yang jujur untuk tahap ini, bukan daftar
 tugas yang belum dikerjakan.
+
+---
+
+## Percobaan 3 — `answerRepeatsQuestion`. **Dipertahankan, tapi tidak terukur.**
+
+Cacat terbanyak setelah kartu ya/tidak hilang. Dikalibrasi pada 21 kartu
+sungguhan dari empat jalan, dilabeli dengan skor rubrik yang sudah diberikan:
+tolak kalau **ulang ≥ 0,7 dan kata baru ≤ 5**. Rinciannya di PROJECTC3 17.3.
+
+Lalu dijalankan **tiga kali**, dan di sinilah kejutannya:
+
+| | jalan A | jalan B | jalan C | gabungan |
+|---|---|---|---|---|
+| Kartu | 6 | 7 | 10 | 23 |
+| Rata-rata | 9,00 | 9,57 | 10,60 | **9,87** |
+
+Lebih rendah dari 10,38 sebelumnya. Aturan barunya sendiri cuma berbunyi
+**sekali** di seluruh tiga jalan.
+
+**Aturannya tidak dikembalikan**, dan alasannya bukan skor. Aturan itu terbukti
+benar pada 21 kartu berlabel dengan nol positif palsu, dan cacat yang
+disasarnya nyata. Yang tidak terbukti adalah bahwa evaluasi ini sanggup
+mengukurnya.
+
+### Temuan terpenting sesi ini: evaluasinya sendiri terlalu berisik
+
+Rata-rata per jalan pada **kode yang identik**:
+
+```
+sebelum aturan echo   11,08   9,44
+sesudah aturan echo    9,00   9,57   10,60
+```
+
+Rentangnya 9,00 sampai 11,08 — **2,08 poin**. Jarak dari rata-rata ke ambang
+cuma sekitar 1 poin. Artinya protokol yang sekarang, dua belas materi dijalankan
+sekali, **tidak bisa membedakan perbaikan sungguhan dari keberuntungan.**
+
+Ini menjelaskan kenapa percobaan 1 sempat terbaca "lebih buruk" dan percobaan
+2 sempat terbaca "lolos": keduanya di dalam derau. Yang benar-benar terukur
+adalah perubahan yang jauh lebih besar dari derau, dan cuma ada satu sejauh ini
+— kartu ya/tidak dari lima menjadi **nol**, terhitung langsung dari log
+penolakan, bukan dari rata-rata.
+
+**Sarannya untuk 15C.4:** nilai perilaku yang bisa dihitung dari log
+(`guessableAnswer` per jalan, kartu ya/tidak yang lolos, kasus yang menghasilkan
+nol kartu), dan pakai rata-rata rubrik hanya sebagai gabungan minimal tiga
+jalan. Satu jalan tidak menyimpulkan apa pun.
+
+### Cacat yang terlihat tapi tidak bisa ditutup
+
+Satu kartu berisi pertanyaan Indonesia dengan opsi `"Slow"`, `"Fast"`,
+`"Medium"`. Kucoba menutupnya dengan ikut memeriksa bahasa opsi — **gagal, dan
+tesnya membuktikan gagal**: `"Slow Fast Medium"` cuma 16 karakter, di bawah
+lantai 30 milik `NLLanguageRecognizer`, dan digabung dengan pertanyaan Indonesia
+hasilnya tetap terbaca `id`. Perubahannya dikembalikan alih-alih dikirim
+setengah jalan. Kartu campur-bahasa dengan jawaban pendek lolos kedua aturan,
+dan itu batas yang diketahui.
+

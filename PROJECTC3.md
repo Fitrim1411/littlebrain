@@ -2648,6 +2648,38 @@ naik dari lima, termasuk pertanyaan yang persis sama dengan yang dilarang.
 Instructions dikembalikan; aturannya hidup setelah pindah ke kode. Rata-rata
 naik dari 9,5 ke 11,08 dan kartu ya/tidak jadi nol.
 
+**Jawaban yang mengulang pertanyaannya (`answerRepeatsQuestion`).** Cacat
+terbanyak setelah kartu ya/tidak hilang: sepertiga kartu di satu jalan.
+*"Mengapa transfer memori ke penyimpanan lebih lambat?"* dijawab *"Transfer
+memori ke penyimpanan lebih lambat karena prosesnya lebih kompleks"*.
+
+Dikalibrasi pada 21 kartu sungguhan dari empat jalan di perangkat, dilabeli
+dengan skor rubrik yang sudah diberikan manual. **Satu angka tidak memisah:**
+
+```
+                mengulang       baik
+ulang           0,500-1,000   0,000-1,000
+```
+
+Tumpang-tindih penuh. Tetapi di antara kartu yang mengulang **0,7 atau
+lebih**, pemisahannya total: setiap pengulangan menambah 0 sampai 4 kata
+baru, sedangkan satu-satunya kartu baik di sana — sebuah definisi, *"What is
+a cache?"* dijawab dengan apa itu cache — menambah 7. Jadi aturannya membaca
+keduanya:
+
+> tolak kalau **ulang ≥ 0,7 dan kata baru ≤ 5**
+
+0,7 duduk di celah antara jawaban sungguhan di 0,600 dan pengulangan
+terendah di 0,714. Lima duduk di celah antara 4 dan 7, satu langkah dari
+pengulangan terburuk alih-alih menempel padanya — alasan yang sama dengan
+ambang 0,45 di 17.4: positif palsu membuang kartu benar tanpa bilang apa-apa,
+negatif palsu meninggalkan kartu lemah yang bisa dilihat dan dihapus sendiri.
+
+**Batasnya diakui dan dikunci sebagai tes.** *"Bagaimana WiFi menggunakan
+gelombang radio?"* dijawab *"Gelombang radio"* cuma mengembalikan separuh
+pertanyaan, jadi lolos — padahal pertanyaannya memuat jawabannya sendiri.
+Menangkapnya butuh aturan kedua, dan satu titik data tidak membenarkan itu.
+
 **Aturan bahasa diperiksa sebelum aturan nomor 1, dan itu disengaja.** Kartu
 berbahasa salah gagal di keduanya. Waktu bug 17.1 terjadi, log berkata
 `answerNotInSource` untuk semua kartu — terbaca seperti model yang ngawur.

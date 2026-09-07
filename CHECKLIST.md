@@ -480,7 +480,9 @@ Prompt: *"Kerjakan tahap 16: App Intents dan AppShortcutsProvider."*
 ### Butuh HP, tidak bisa kuuji sendiri
 
 - [ ] Uji tiap frasa lewat Siri — ucapkan tiga yang berbeda
-- [ ] Cek muncul di app Shortcuts
+- [x] Cek muncul di app Shortcuts — empat aksi tampil, dikelompokkan
+      Catatan (Cari, Simpan) dan Review (Jawab kartu, Mulai review).
+      "All Shortcuts" kosong itu wajar: di sana hanya pintasan buatan sendiri.
 
 **Selesai kalau:** Siri merespons minimal 3 frasa berbeda.
 

@@ -78,6 +78,12 @@ enum NotificationService {
             return
         }
 
+        // The widget gets its copy from the same place and at the same moment
+        // as the reminders, because they answer the same question — what is
+        // due — and two sources for one answer drift (15F).
+        WidgetStore.write(snapshot(of: cards, preferring: order))
+        WidgetRefresh.reload()
+
         var scheduled = 0
         for (index, date) in dates.enumerated() {
             let count = cards.filter {
@@ -218,6 +224,30 @@ enum NotificationService {
             }
         }
         return slots.sorted()
+    }
+
+    /// What the widget may know: the cards due now, in the order loop 2 chose,
+    /// and how many there are in total.
+    ///
+    /// Written even when nothing is due — an empty snapshot is what clears a
+    /// widget still showing yesterday's card, and a widget that lies is worse
+    /// than one that says there is nothing to do.
+    private static func snapshot(of cards: [Card], preferring order: [UUID]) -> WidgetSnapshot {
+        let due = cards.filter { $0.state == .active && LeitnerScheduler.isDue($0.nextReviewAt) }
+        let rank = Dictionary(uniqueKeysWithValues: order.enumerated().map { ($1, $0) })
+        let sorted = due.sorted { left, right in
+            let leftRank = rank[left.id] ?? Int.max
+            let rightRank = rank[right.id] ?? Int.max
+            guard leftRank == rightRank else { return leftRank < rightRank }
+            return (left.nextReviewAt ?? .distantPast) < (right.nextReviewAt ?? .distantPast)
+        }
+        return WidgetSnapshot(
+            cards: sorted.prefix(WidgetSnapshot.maximumCards).map {
+                WidgetCard(id: $0.id, question: $0.question, answer: $0.answer, leitnerBox: $0.leitnerBox)
+            },
+            dueCount: due.count,
+            updatedAt: Date()
+        )
     }
 
     /// Everything the banner needs travels with it, so the extension never

@@ -284,3 +284,33 @@ model. Regresi muncul sebagai angka yang berhenti nol.
 **3. Kalau ada yang mau diperbaiki, cek dulu tempatnya.** Bisa diputuskan
 kode → `Verifier` (17.3). Instructions hanya untuk yang benar-benar butuh
 penilaian, dan model 3B on-device sering tidak memberikannya.
+
+---
+
+## Percobaan 4 — percobaan ulang sekali. **Dipertahankan.**
+
+Kalau seluruh kartu gugur karena sebab yang bisa diperbaiki model, keluhan
+Verifier diserahkan kembali kepada model dalam Bahasa Inggris, satu kali (17.10).
+
+**Empat hitungan wajib tetap nol di ketiga jalan.** Kartu ya/tidak, opsi
+kembar, jawaban mengulang, pertanyaan kepanjangan: nol, nol, nol, nol.
+
+**Yang bergerak adalah jumlah kartu yang sampai ke pengguna:**
+
+| | jalan A | jalan B | jalan C | total |
+|---|---|---|---|---|
+| Sebelum percobaan ulang | 6 | 7 | 10 | **23** |
+| Sesudah | 8 | 13 | 10 | **31** |
+
+Kasus yang menghasilkan kartu, sesudah: 7, 9, dan 7 dari 12.
+
+Naik sekitar sepertiga, dan ini pengukuran yang **lebih layak dipercaya
+daripada rata-rata rubrik**: jumlah kartu dihitung mesin, tidak bergantung
+penilaian, dan digabung dari tiga jalan. Persis alasan protokolnya diubah di
+15C.4.
+
+**Yang tidak diukur di sini:** rata-rata rubrik atas 31 kartu itu belum dinilai
+manual. Yang bisa dipastikan adalah keempat cacat yang bisa diperiksa kode
+tetap nol, dan lebih banyak materi menghasilkan sesuatu alih-alih tidak sama
+sekali. Kedalaman kartu — target 60% yang belum pernah tercapai — tidak
+disentuh oleh perubahan ini dan tidak diklaim membaik.

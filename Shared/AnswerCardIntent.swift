@@ -10,6 +10,10 @@ import OSLog
 /// Answering a card from outside the app — the widget, and any Shortcut the
 /// user builds (3E, 15D.1).
 ///
+/// In `Shared` rather than with the other intents, because the widget runs in
+/// its own process and has to compile this too. Nothing here needs the app: it
+/// writes one queue entry and returns.
+///
 /// Never touches SwiftData. It writes one `PendingAnswer` to the App Group and
 /// returns; the main app applies it through the same `ReviewService` path a
 /// tap in the app uses, so the Leitner arithmetic exists in exactly one place

@@ -111,12 +111,47 @@ enum Verifier {
     /// with it and is rejected; measured on device, 0 of 3 correct Indonesian
     /// cards survived. The rule is sound — it was being asked the question in
     /// the wrong language (17.1).
+    /// What survived, and what did not.
+    ///
+    /// The counts are returned rather than only logged, because the user is
+    /// told when nothing survives and "Kartunya tidak lolos pemeriksaan" told
+    /// them nothing they could act on — a dead end, which this project does
+    /// not allow (20). The dominant reason becomes a sentence they can do
+    /// something about.
+    struct Verdict: Sendable {
+        let cards: [Card]
+        let rejections: [Rejection: Int]
+
+        /// The reason that threw away the most cards, which is the one worth
+        /// naming. Ties break on the rule's own order, so the same batch
+        /// always reports the same cause.
+        var dominant: Rejection? {
+            rejections
+                .sorted { left, right in
+                    left.value == right.value
+                        ? left.key.rawValue < right.key.rawValue
+                        : left.value > right.value
+                }
+                .first?.key
+        }
+    }
+
+    /// Kept for the many call sites that only care what survived.
     static func accept(
         _ generated: [GeneratedCard],
         sourceText: String,
         language: Locale.Language,
         existing: [Card]
     ) -> [Card] {
+        review(generated, sourceText: sourceText, language: language, existing: existing).cards
+    }
+
+    static func review(
+        _ generated: [GeneratedCard],
+        sourceText: String,
+        language: Locale.Language,
+        existing: [Card]
+    ) -> Verdict {
         var kept: [Card] = []
         var rejections: [Rejection: Int] = [:]
         let haystack = normalise(sourceText)
@@ -147,7 +182,7 @@ enum Verifier {
             AppLog.verifier.notice("Rejected \(count) card(s): \(reason.rawValue, privacy: .public)")
         }
         AppLog.verifier.notice("Verifier kept \(kept.count) of \(generated.count)")
-        return kept
+        return Verdict(cards: kept, rejections: rejections)
     }
 
     // MARK: - Rules

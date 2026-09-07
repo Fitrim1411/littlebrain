@@ -127,6 +127,10 @@ final class CaptureCoordinator {
             AppLog.agent.notice("Capture created \(cards) card(s), dropped \(dropped) section(s)")
         case .skipped:
             AppLog.agent.notice("Capture skipped note=\(noteID)")
+        case .allRejected(let reason):
+            AppLog.agent.notice(
+                "Capture rejected every card note=\(noteID) reason=\(reason?.rawValue ?? "none", privacy: .public)"
+            )
         case .failed(let error):
             AppLog.agent.error("Capture failed note=\(noteID): \(error.logLabel, privacy: .public)")
         }
@@ -144,9 +148,46 @@ extension CaptureAgent.Outcome {
             return "\(cards) kartu siap. \(dropped) bagian terakhir belum terbaca — bagi catatannya kalau mau semuanya."
         case .skipped(let reason):
             return reason
+        case .allRejected(let reason):
+            return Self.rejectionMessage(reason)
         case .failed(let error):
             return error.errorDescription ?? "Belum berhasil membuat kartu."
         }
+    }
+
+    /// Why nothing survived, and what to do about it.
+    ///
+    /// This replaced "Kartunya tidak lolos pemeriksaan", which was true and
+    /// useless: it named no cause and offered no next step, on the one screen
+    /// where the user has just watched twenty seconds of work produce nothing.
+    ///
+    /// Every line ends with something the user can actually do. "Tambah kartu"
+    /// is real and one tap away on the note screen, so pointing at it is not a
+    /// consolation — it is the way through.
+    private static func rejectionMessage(_ reason: Verifier.Rejection?) -> String {
+        let cause: String = switch reason {
+        case .answerNotInSource:
+            "Jawaban yang dibuat model tidak ada di materinya"
+        case .wrongLanguage:
+            "Kartunya keluar dalam bahasa yang berbeda dari catatanmu"
+        case .guessableAnswer:
+            "Kartunya cuma bisa dijawab ya atau tidak, jadi tidak mengukur ingatan"
+        case .answerRepeatsQuestion:
+            "Jawabannya cuma mengulang pertanyaannya"
+        case .duplicateOfExisting:
+            "Kartunya sama dengan yang sudah kamu punya"
+        case .duplicateWithinBatch:
+            "Kartunya mengulang satu sama lain"
+        case .questionTooLong:
+            "Pertanyaannya terlalu panjang untuk muat di notifikasi"
+        case .tooFewOptions, .answerNotAmongOptions, .repeatedOption:
+            "Pilihan gandanya tidak lengkap"
+        case .emptyField:
+            "Ada kartu yang kosong"
+        case .overCardLimit, .none:
+            "Kartunya tidak lolos pemeriksaan"
+        }
+        return "\(cause). Catatannya tetap tersimpan — buka dan tap Tambah kartu untuk membuatnya sendiri."
     }
 
     /// Whether the user needs to do something. A skipped note is a decision,
@@ -155,7 +196,7 @@ extension CaptureAgent.Outcome {
         switch self {
         case .created: return false
         // Worth showing: cards exist, but part of the material was not read.
-        case .createdPartially, .skipped, .failed: return true
+        case .createdPartially, .skipped, .allRejected, .failed: return true
         }
     }
 }

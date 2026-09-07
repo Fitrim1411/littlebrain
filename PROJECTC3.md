@@ -2952,6 +2952,43 @@ tool-nya salah. Sekarang keduanya memakai penjaga yang sama.
 
 ---
 
+### 17.9 "Kartunya tidak lolos pemeriksaan" adalah jalan buntu
+
+Ditemukan pada pemakaian sungguhan pertama, bukan oleh tes: teks di-share,
+dua puluh detik menunggu, lalu satu kalimat yang tidak menyebut sebab apa pun
+dan tidak menawarkan langkah apa pun. Komentar di kodenya sendiri sudah
+menuliskan aturannya — *"Never a bare failure — each names what they can do
+next (20)"* — dan kode di bawahnya melanggarnya.
+
+**Dua situasi berbeda tertumpuk jadi satu.** `Outcome.skipped` didokumentasikan
+sebagai *"model membacanya dan memutuskan tidak layak diingat — bukan
+kegagalan"*, tetapi jalur "Verifier membuang semua kartu" ikut memakainya.
+Dari luar keduanya terlihat sama, padahal responsnya berlawanan: yang satu
+penilaian yang perlu diterima, yang satu penjaga yang bisa disiasati. Sekarang
+`allRejected` berdiri sendiri.
+
+**Verifier mengembalikan sebabnya, bukan cuma jumlahnya.** `review` memberi
+`Verdict` berisi hitungan penolakan; `dominant` memilih sebab yang membuang
+kartu terbanyak, dengan pemecah seri tetap supaya batch yang sama selalu
+melaporkan sebab yang sama. `accept` tetap ada untuk pemanggil yang cuma
+peduli apa yang selamat.
+
+**Tiap sebab punya kalimatnya sendiri**, dan semuanya berakhir di satu tempat
+yang nyata:
+
+```
+Jawaban yang dibuat model tidak ada di materinya. Catatannya tetap
+tersimpan — buka dan tap Tambah kartu untuk membuatnya sendiri.
+```
+
+"Tambah kartu" memang ada dan satu ketukan jauhnya di layar catatan, jadi
+menunjuknya bukan hiburan melainkan jalan keluarnya.
+
+**Diuji untuk seluruh `Rejection.allCases`**, jadi aturan yang ditambahkan
+nanti tidak bisa diam-diam kembali jadi jalan buntu.
+
+---
+
 ## 18. Capability & permission
 
 **Signing & Capabilities:**

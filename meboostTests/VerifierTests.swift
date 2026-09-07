@@ -550,4 +550,49 @@ struct VerifierTests {
         )
         #expect(measured.repeated < Verifier.echoRepeat)
     }
+
+    // MARK: - What the user is told when nothing survives (20)
+
+    /// The dead end this replaced: "Kartunya tidak lolos pemeriksaan" named no
+    /// cause and offered no next step, on the one screen where someone had
+    /// just watched twenty seconds of work produce nothing.
+    @Test func everyRejectionNamesACauseAndAWayForward() {
+        for reason in Verifier.Rejection.allCases {
+            let message = CaptureAgent.Outcome.allRejected(reason).message
+            #expect(message.contains("Tambah kartu"), "\(reason) tidak menawarkan jalan keluar")
+            #expect(message.contains("tetap tersimpan"), "\(reason) tidak bilang catatannya selamat")
+            #expect(!message.hasPrefix("."), "\(reason) tidak menyebut sebabnya")
+        }
+    }
+
+    /// Even when the cause cannot be named — no rejection was recorded at all
+    /// — the way forward still is.
+    @Test func anUnknownCauseStillOffersTheWayForward() {
+        #expect(CaptureAgent.Outcome.allRejected(nil).message.contains("Tambah kartu"))
+    }
+
+    /// The reason reported is the one that did the most damage, not whichever
+    /// happened to be inserted first.
+    @Test func theReportedCauseIsTheOneThatThrewAwayTheMost() {
+        let verdict = Verifier.review(
+            [
+                card("Does RAM keep data without power?", answer: "No"),
+                card("Is storage permanent?", answer: "Yes"),
+                card("What is RAM made of?", answer: "Solid gold and hope")
+            ],
+            sourceText: source, language: english, existing: []
+        )
+        #expect(verdict.cards.isEmpty)
+        #expect(verdict.dominant == .guessableAnswer)
+        #expect(verdict.rejections[.guessableAnswer] == 2)
+    }
+
+    /// A note that produced cards reports nothing to fix.
+    @Test func aSuccessfulBatchRecordsNoRejection() {
+        let verdict = Verifier.review(
+            [card()], sourceText: source, language: english, existing: []
+        )
+        #expect(verdict.cards.count == 1)
+        #expect(verdict.dominant == nil)
+    }
 }

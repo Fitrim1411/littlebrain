@@ -78,6 +78,15 @@ struct CaptureAgent {
         /// The model read it and decided it was not worth remembering. Not a
         /// failure — the instructions ask for this rather than weak cards.
         case skipped(reason: String)
+        /// The model wrote cards and the Verifier threw all of them away.
+        ///
+        /// Kept apart from `skipped`, which is the model deciding the material
+        /// is not worth remembering. The two look identical from outside and
+        /// need opposite responses: one is a judgement to accept, the other is
+        /// a guard the user can work around. Conflating them is how "Kartunya
+        /// tidak lolos pemeriksaan" came to be shown for both, saying nothing
+        /// useful about either.
+        case allRejected(Verifier.Rejection?)
         case failed(AgentError)
     }
 
@@ -173,7 +182,7 @@ struct CaptureAgent {
         let grounding = await Self.groundingText(
             modelText: modelText, rawText: note.rawText, cardLanguage: language
         )
-        let saved = await save(
+        let (saved, rejection) = await save(
             noteID: noteID, modelText: modelText, grounding: grounding,
             language: language, summary: summary, tags: tags, cards: collected
         )
@@ -186,7 +195,7 @@ struct CaptureAgent {
             outcome: saved == 0 ? "Semua kartu tersaring Verifier" : "\(saved) kartu dibuat"
             )
         }
-        if saved == 0 { return .skipped(reason: "Kartunya tidak lolos pemeriksaan.") }
+        if saved == 0 { return .allRejected(rejection) }
         return dropped > 0 ? .createdPartially(cards: saved, sectionsDropped: dropped) : .created(cards: saved)
     }
 
@@ -413,11 +422,11 @@ struct CaptureAgent {
         summary: String,
         tags: [String],
         cards: [GeneratedCard]
-    ) async -> Int {
+    ) async -> (saved: Int, rejection: Verifier.Rejection?) {
         let context = ModelContext(container)
         var descriptor = FetchDescriptor<Note>(predicate: #Predicate { $0.id == noteID })
         descriptor.fetchLimit = 1
-        guard let note = try? context.fetch(descriptor).first else { return 0 }
+        guard let note = try? context.fetch(descriptor).first else { return (0, nil) }
 
         note.modelText = modelText
         note.modelLanguage = language.languageCode?.identifier ?? ""
@@ -428,9 +437,10 @@ struct CaptureAgent {
             note.tags = existing + Array(Set(tags.map { $0.lowercased() })).sorted()
         }
 
-        let accepted = Verifier.accept(
+        let verdict = Verifier.review(
             cards, sourceText: grounding, language: language, existing: note.cards
         )
+        let accepted = verdict.cards
         for card in accepted {
             // Setting one side is enough: SwiftData maintains the inverse, so
             // appending to `note.cards` and inserting separately were both
@@ -443,8 +453,8 @@ struct CaptureAgent {
             try context.save()
         } catch {
             AppLog.agent.error("Capture save failed: \(error.localizedDescription)")
-            return 0
+            return (0, nil)
         }
-        return accepted.count
+        return (accepted.count, verdict.dominant)
     }
 }

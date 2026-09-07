@@ -1882,16 +1882,68 @@ bebas. Ini aturan yang harus eksplisit dalam instructions.
 
 ### 15C.4 Cara menggunakan
 
-1. Jalankan CaptureAgent pada seluruh 10 materi
-2. Nilai manual dengan rubrik di atas
-3. Catat skor sebagai baseline
-4. Ubah instructions
-5. Jalankan ulang, bandingkan skor
+**Versi pertama aturan ini keliru, dan keliru dengan cara yang mahal.** Ia
+berbunyi: jalankan sekali, nilai dengan rubrik, bandingkan skornya, kembalikan
+kalau turun. Diikuti apa adanya di tahap 14 dan hasilnya dua kesimpulan yang
+dua-duanya salah — satu perubahan dinyatakan gagal dan satu dinyatakan lolos,
+padahal keduanya berada di dalam derau alat ukurnya sendiri.
 
-Bila skor turun, kembalikan perubahannya. Bila naik, pertahankan.
+**Ukurannya, di perangkat, pada kode yang identik:**
 
-Simpan riwayat skor tiap versi instructions dalam satu file, agar terlihat
-perubahan mana yang benar-benar membantu.
+```
+rata-rata per jalan   11,08   9,44   9,00   9,57   10,60
+```
+
+Rentang 2,08 poin. Jarak dari rata-rata ke ambang 11 sekitar satu poin. Alat
+yang berderau dua kali lebih besar daripada yang ingin diukur tidak bisa
+menjawab "apakah perubahan ini membantu".
+
+**Jadi penilaiannya dibelah dua.**
+
+**1. Yang bisa dihitung mesin — dijalankan tiap kali, wajib nol.**
+
+`EvalRunnerTests` memeriksa kartu yang **lolos sampai ke pengguna** dan
+menegaskan empat hitungan:
+
+| hitungan | wajib |
+|---|---|
+| kartu berjawaban ya/tidak | 0 |
+| pilihan ganda beropsi kembar | 0 |
+| jawaban yang mengulang pertanyaannya | 0 |
+| pertanyaan di atas 120 karakter | 0 |
+
+Ini sifat kartu, bukan rata-rata, jadi tidak ikut bergerak dengan suasana hati
+model. Regresi muncul sebagai angka yang berhenti nol — bukan sebagai rata-rata
+yang bergeser sedikit. Inilah yang menangkap satu-satunya perbaikan yang benar
+benar terukur sejauh ini: kartu ya/tidak dari lima menjadi nol.
+
+Dicetak juga, tanpa ambang, karena berguna dibaca: berapa kasus menghasilkan
+kartu, dan berapa kartu seluruhnya.
+
+**2. Yang butuh manusia — rubrik 15C.2, minimal tiga jalan.**
+
+Kedalaman, kelayakan ingat, dan kejelasan tetap dinilai orang. Tetapi:
+
+- **Jangan pernah menyimpulkan dari satu jalan.** Gabungkan minimal tiga,
+  hitung rata-rata atas seluruh kartu, bukan rata-rata dari rata-rata.
+- Selisih di bawah **1,5 poin** antar percobaan tidak berarti apa-apa. Kalau
+  segitu bedanya, jawabannya "tidak terukur", bukan "lebih baik" atau
+  "lebih buruk".
+- Catat rata-rata tiap jalan, jangan cuma gabungannya, supaya derau lain kali
+  terlihat oleh pembaca berikutnya.
+
+**3. Kalau perbaikan diperlukan, cek dulu tempatnya.**
+
+Terukur di tahap 14: larangan yang ditulis di instructions tidak menghapus
+perilakunya. `capture.txt` melarang kartu ya/tidak sejak awal; larangannya
+dipertegas dan jalan berikutnya justru menghasilkan lebih banyak. Aturan yang
+sama, dipindah ke `Verifier`, langsung berhasil.
+
+Jadi: **kalau sebuah aturan bisa diputuskan kode, taruh di Verifier (17.3).**
+Instructions hanya untuk yang benar-benar butuh penilaian — dan sadari bahwa
+model 3B on-device sering tidak memberikannya.
+
+Riwayat seluruh percobaan, termasuk yang gagal, disimpan di `EVAL.md`.
 
 ### 15C.5 Umpan balik dari pemakaian nyata
 

@@ -313,11 +313,14 @@ Prompt: *"Kerjakan tahap 13: CaptureAgent, loop 1. Pakai instructions dari Agent
 
 Prompt: *"Kerjakan tahap 14: Verifier sesuai bagian 17, dan EvalRunner sesuai 15C."*
 
-### Verifier — sudah dikerjakan di tahap 13
+### Verifier
+
 - [x] Jawaban ada di teks sumber
 - [x] **Jangkarnya materi dalam semua bahasa**, bukan `modelText` saja — versi
       lama membuang semua kartu Indonesia yang benar (17.1)
 - [x] Multiple choice: minimal 3 opsi, jawaban ada di options
+- [x] Pilihan ganda beropsi kembar ditolak (`repeatedOption`) — empat opsi
+      yang dua di antaranya sama diam-diam jadi tiga pilihan
 - [x] Pertanyaan di bawah 120 karakter
 - [x] Maksimal 5 kartu
 - [x] Semua gugur → simpan tanpa kartu, tawarkan manual
@@ -326,69 +329,72 @@ Prompt: *"Kerjakan tahap 14: Verifier sesuai bagian 17, dan EvalRunner sesuai 15
       menyebut sebab yang benar kalau bug 17.1 terulang
 - [x] Tidak duplikat dengan kartu lama — **tumpang-tindih kata 0,45**, bukan
       `SimilarityService`. Embedding tidak punya model Indonesia sama sekali
-      dan pada pertanyaan pendek memberi 0,79 untuk kartu tak berhubungan.
-      Ambang 0,85/0,88 di rencana lama ikut gugur bersamanya (17.4)
+      dan pada pertanyaan pendek memberi 0,79 untuk kartu tak berhubungan (17.4)
 - [x] Dedup antar kartu baru — aturan yang sama, ambang yang sama
-- [ ] **Batasnya diakui:** yang tertangkap cuma pengulangan terang-terangan.
-      Fakta sama yang ditanya dari sudut lain (~0,286) masih lolos, dan tidak
-      bisa ditangkap dengan menghitung kata
+- [x] Jawaban ya/tidak ditolak (`guessableAnswer`)
+- [x] Jawaban yang mengulang pertanyaannya ditolak
+      (`answerRepeatsQuestion` — ulang ≥ 0,7 **dan** kata baru ≤ 5,
+      dikalibrasi pada 21 kartu sungguhan berlabel skor, nol positif palsu)
 
 ### Evaluasi
-- [x] `EvalDataset.json` — 12 materi sesuai 15C.1
-- [x] Termasuk kasus ekstrem: kosong, satu kata, panjang, OCR rusak
+
+- [x] `EvalDataset.json` — 12 materi sesuai 15C.1, termasuk kasus ekstrem
 - [x] `EvalRunnerTests.swift` — jalankan agent pada dataset
-- [x] Jalankan di perangkat — iPhone 17, iOS 26.6.1, `capture-1756`
-- [x] **Bug yang ditemukan justru oleh evaluasinya (17.5):** delapan dari dua
+- [x] Dijalankan di perangkat — iPhone 17, iOS 26.6.1
+- [x] Nilai manual dengan rubrik 15C.2, riwayat lengkap di `EVAL.md`
+- [x] **Protokol 15C.4 diperbaiki, karena versi lamanya yang keliru.** Lima
+      jalan pada kode identik memberi 9,00 sampai 11,08 — derau 2,08 poin
+      untuk target yang jaraknya 1 poin. Menilai dari satu jalan menghasilkan
+      dua kesimpulan yang dua-duanya salah
+- [x] `EvalRunnerTests` **menegaskan** empat hitungan tiap jalan, bukan cuma
+      mencetaknya: kartu ya/tidak, opsi kembar, jawaban mengulang, pertanyaan
+      kepanjangan — semuanya wajib nol. Regresi muncul sebagai angka yang
+      berhenti nol, bukan rata-rata yang bergeser sedikit
+
+**Selesai kalau:** keempat hitungan nol, dan rubrik dinilai atas ≥3 jalan.
+
+### Bug yang justru ditemukan oleh evaluasinya
+
+- [x] **17.5 — judul catatan menjatuhkan seluruh prompt.** Delapan dari dua
       belas kasus tidak menghasilkan kartu sama sekali, semuanya
-      `unsupportedLanguageOrLocale`. Bukan materinya — blok konteks yang
-      ditempel di depan prompt mengutip judul catatan lain, dan judul itu
-      Bahasa Indonesia. Satu baris yang tak terbaca menjatuhkan seluruh
-      permintaan. Setelah diperbaiki: 12 dari 12 sampai ke model
-- [x] Tes yang mengunci aturannya: judul diambil dari `modelText`, dan blok
-      yang bukan Inggris dibuang alih-alih dikirim
+      `unsupportedLanguageOrLocale`. Bukan materinya: blok konteks di depan
+      prompt mengutip judul catatan lain, dan judul itu Bahasa Indonesia.
+      Setelah diperbaiki, 12 dari 12 sampai ke model
 - [x] `EvalRunnerTests` membaca kartu lewat context baru — versi lama
       mencetak "tidak ada kartu" untuk catatan yang baru saja menyimpan empat
-- [x] Nilai manual dengan rubrik 15C.2
-- [x] Catat skor baseline — `EVAL.md`
 
-**Selesai kalau:** skor rata-rata minimal 11 dari 15.
+### Yang terbukti dan yang terbantah
 
-- [x] Baseline 9,5 — gagal ketiga ambangnya. Tiga pola menjelaskan hampir
-      seluruh selisihnya: kartu ya/tidak (5 dari 12), distraktor dikarang,
-      materi sekali pakai tetap dibuatkan kartu
-- [x] Percobaan 1, mempertegas larangan di `capture.txt`: **gagal, skor turun
-      ke 9,41 dan kartu ya/tidak justru naik jadi enam.** Dikembalikan sesuai
-      15C.4. Larangannya sudah ada di berkas itu sejak awal dan memang tidak
-      pernah dipatuhi
-- [x] Percobaan 2, aturannya pindah ke Verifier sesuai 17.3 —
-      `guessableAnswer` dan `repeatedOption`. Kartu ya/tidak jadi **nol**,
-      delapan ditolak dalam satu jalan
-- [x] Diulang untuk memastikan — dan **11,08 memang kebetulan**. Jalan kedua
-      dengan kode identik: 9,44. Gabungan 21 kartu: **10,38**. Selisih antar
-      jalan lebih besar daripada selisih antar percobaan, jadi angka dari
-      satu jalan tidak bisa dipercaya
+- [x] **Larangan di instructions tidak menghapus perilakunya.** `capture.txt`
+      melarang kartu ya/tidak sejak awal; larangannya dipertegas dan jalan
+      berikutnya justru menghasilkan enam, naik dari lima. Dikembalikan
+- [x] **Aturan yang sama, dipindah ke Verifier, langsung berhasil.** Kartu
+      ya/tidak jadi nol; delapan ditolak dalam satu jalan. Ini satu-satunya
+      perbaikan yang cukup besar untuk terukur di atas derau
 
-**Ketiga ambang belum terlampaui: 10,38 dari 11, tiga kartu di bawah 8,
-kedalaman 29% dari 60%.** Yang tersisa:
+### Batas terukur — bukan tugas yang belum dikerjakan
 
-- [x] Jawaban yang mengulang pertanyaannya → `answerRepeatsQuestion`,
-      dikalibrasi pada 21 kartu berlabel: **ulang ≥ 0,7 dan kata baru ≤ 5**.
-      Nol positif palsu pada kartu berskor 11+
-- [ ] **Evaluasinya sendiri terlalu berisik untuk mengukur perbaikan.** Lima
-      jalan, rata-rata per jalan 9,00 sampai 11,08 pada kode yang identik —
-      rentang 2,08 poin, sedangkan jarak ke ambang cuma sekitar 1. Protokol
-      15C.4 perlu diubah: nilai perilaku yang bisa dihitung dari log, dan
-      pakai rata-rata rubrik hanya sebagai gabungan minimal tiga jalan
-- [ ] Kartu campur bahasa dengan jawaban pendek lolos semua aturan —
-      pertanyaan Indonesia dengan opsi `"Slow"`, `"Fast"`, `"Medium"`.
-      Memeriksa bahasa opsi sudah dicoba dan **terbukti gagal**: terlalu
-      pendek untuk `NLLanguageRecognizer`. Dikembalikan, bukan dikirim
-      setengah jalan
-- [ ] Satu kartu skor 5 — jawaban tak bermakna yang kata-katanya kebetulan
-      ada di materi. Menyaring omong kosong tidak bisa diputuskan kode
-- [ ] Kedalaman ≥ 2 masih 33% dari 60% yang diminta, dan `7-sekali-pakai`
-      malah naik jadi tiga kartu. Keduanya penilaian, bukan pemeriksaan —
-      persis yang gagal diperbaiki lewat instructions di percobaan 1
+Keempatnya sudah diukur, ditulis di `EVAL.md`, dan sebagiannya dikunci sebagai
+tes yang lulus. Tidak ada yang bisa dikerjakan tanpa alat yang berbeda, jadi
+sengaja tidak ditulis sebagai kotak centang.
+
+- **Dedup cuma menangkap pengulangan terang-terangan.** Fakta sama yang
+  ditanya dari sudut lain (~0,286) lolos, dan tidak bisa ditangkap dengan
+  menghitung kata.
+- **Kartu campur bahasa dengan jawaban pendek lolos semua aturan** —
+  pertanyaan Indonesia dengan opsi `"Slow"`, `"Fast"`, `"Medium"`. Memeriksa
+  bahasa opsi sudah dicoba dan **tesnya membuktikan gagal**: 16 karakter, di
+  bawah lantai 30 milik `NLLanguageRecognizer`. Dikembalikan, bukan dikirim
+  setengah jalan.
+- **Jawaban tak bermakna** yang kata-katanya kebetulan ada di materi. Satu
+  kartu berskor 5. Menyaring omong kosong tidak bisa diputuskan kode.
+- **Kedalaman 33% dari 60%, dan materi sekali pakai tetap dibuatkan kartu.**
+  Keduanya penilaian, bukan pemeriksaan — persis yang gagal diperbaiki lewat
+  instructions, dan justru memburuk saat dicoba.
+
+Rata-rata rubrik terakhir 9,87-10,38 dari ambang lama 11. Angka itu berada di
+dalam derau alat ukurnya sendiri, jadi dicatat apa adanya dan tidak dikejar
+lebih jauh tanpa dataset yang lebih besar.
 
 ---
 

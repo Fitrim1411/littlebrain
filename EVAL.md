@@ -246,3 +246,41 @@ hasilnya tetap terbaca `id`. Perubahannya dikembalikan alih-alih dikirim
 setengah jalan. Kartu campur-bahasa dengan jawaban pendek lolos kedua aturan,
 dan itu batas yang diketahui.
 
+
+---
+
+## Cara menilai sejak sekarang (15C.4 versi baru)
+
+Protokol lama — jalankan sekali, bandingkan rata-rata — **terbukti tidak bisa
+dipakai** dan menghasilkan dua kesimpulan yang dua-duanya salah. Diganti.
+
+**1. Empat hitungan yang diperiksa mesin, tiap jalan, wajib nol.**
+
+`EvalRunnerTests` memeriksa kartu yang lolos sampai ke pengguna dan
+*menegaskan* — bukan sekadar mencetak:
+
+```
+=== RINGKASAN (15C.4) ===
+kasus berkartu       : 6 dari 12
+kartu total          : 9
+kartu ya/tidak       : 0   (harus 0)
+opsi kembar          : 0   (harus 0)
+jawaban mengulang    : 0   (harus 0)
+pertanyaan > 120     : 0   (harus 0)
+```
+
+Ini sifat kartu, bukan rata-rata, jadi tidak ikut bergerak dengan suasana hati
+model. Regresi muncul sebagai angka yang berhenti nol.
+
+**2. Rubrik 15C.2 tetap dinilai orang, tapi minimal tiga jalan.**
+
+- Jangan pernah menyimpulkan dari satu jalan
+- Rata-rata dihitung atas seluruh kartu dari semua jalan, bukan rata-rata dari
+  rata-rata
+- Selisih di bawah **1,5 poin** antar percobaan artinya "tidak terukur", bukan
+  "lebih baik" atau "lebih buruk"
+- Catat rata-rata tiap jalan, bukan cuma gabungannya
+
+**3. Kalau ada yang mau diperbaiki, cek dulu tempatnya.** Bisa diputuskan
+kode → `Verifier` (17.3). Instructions hanya untuk yang benar-benar butuh
+penilaian, dan model 3B on-device sering tidak memberikannya.

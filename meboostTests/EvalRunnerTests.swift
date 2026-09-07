@@ -94,6 +94,9 @@ struct EvalRunnerTests {
         )
         let context = ModelContext(container)
 
+        var produced: [Card] = []
+        var emptyCases = 0
+
         print("\n=== EVALUASI \(dataset.cases.count) KASUS ===")
         print("instructions: \(AgentInstructions.version(of: "capture"))\n")
 
@@ -121,8 +124,56 @@ struct EvalRunnerTests {
                 if !card.options.isEmpty { print("        opsi: \(card.options)") }
             }
             if cards.isEmpty { print("      (tidak ada kartu)") }
+            produced.append(contentsOf: cards)
+            if cards.isEmpty { emptyCases += 1 }
         }
+
+        report(produced, emptyCases: emptyCases, total: dataset.cases.count)
         #endif
+    }
+
+    /// The half of 15C.4 that a machine can decide.
+    ///
+    /// Rubric averages cannot carry this on their own: five runs of identical
+    /// code scored 9,00 to 11,08, a spread of two points against a threshold
+    /// about one point away. Anything smaller than that spread is invisible,
+    /// and two experiments were read as a win and then a loss inside it.
+    ///
+    /// These four counts do not move with the model's mood. They are
+    /// properties of the cards that survived, so a regression shows up as a
+    /// number that stopped being zero rather than as an average that drifted.
+    @MainActor
+    private func report(_ cards: [Card], emptyCases: Int, total: Int) {
+        let guessable = cards.filter { Verifier.isGuessable($0.answer) }
+        let repeatedOptions = cards.filter { card in
+            !card.options.isEmpty
+                && Set(card.options.map { $0.lowercased() }).count != card.options.count
+        }
+        let restating = cards.filter { card in
+            let measured = Verifier.echo(question: card.question, answer: card.answer)
+            return measured.repeated >= Verifier.echoRepeat
+                && measured.added <= Verifier.echoNewWords
+        }
+        let overlong = cards.filter { $0.question.count > Verifier.maximumQuestionLength }
+
+        print("""
+
+            === RINGKASAN (15C.4) ===
+            kasus berkartu       : \(total - emptyCases) dari \(total)
+            kartu total          : \(cards.count)
+            kartu ya/tidak       : \(guessable.count)   (harus 0)
+            opsi kembar          : \(repeatedOptions.count)   (harus 0)
+            jawaban mengulang    : \(restating.count)   (harus 0)
+            pertanyaan > \(Verifier.maximumQuestionLength)     : \(overlong.count)   (harus 0)
+            """)
+
+        // Asserted, not merely printed. Each of these is a rule the Verifier
+        // already enforces; a non-zero count here means it stopped working on
+        // the real path, which no unit test would notice.
+        #expect(guessable.isEmpty, "kartu ya/tidak lolos ke pengguna")
+        #expect(repeatedOptions.isEmpty, "pilihan ganda beropsi kembar lolos")
+        #expect(restating.isEmpty, "jawaban yang mengulang pertanyaannya lolos")
+        #expect(overlong.isEmpty, "pertanyaan terlalu panjang untuk banner")
     }
 
     private func savedCards(of noteID: UUID, in container: ModelContainer) throws -> [Card] {

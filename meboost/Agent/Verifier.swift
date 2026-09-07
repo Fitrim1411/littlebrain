@@ -225,7 +225,10 @@ enum Verifier {
     ///
     /// Matched on the whole answer, not on words within it: a card whose
     /// answer merely *contains* "tidak" is usually a real answer.
-    private static func isGuessable(_ answer: String) -> Bool {
+    ///
+    /// Internal so the evaluation can assert that none survived, which is the
+    /// one measurement in 15C.4 that does not drown in run-to-run noise.
+    static func isGuessable(_ answer: String) -> Bool {
         guessableAnswers.contains(normalise(answer))
     }
 

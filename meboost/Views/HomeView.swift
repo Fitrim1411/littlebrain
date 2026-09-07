@@ -269,11 +269,15 @@ struct HomeView: View {
         save()
     }
 
+    /// Through `SampleNotes.removeAll`, which takes the seeded review history
+    /// with it. Deleting the notes here directly left the logs behind, and
+    /// those logs keep telling ScheduleAgent which topics the user forgets —
+    /// about cards that no longer exist.
     private func removeSamples() {
-        for note in notes where note.isSample {
-            context.delete(note)
-        }
-        save()
+        SampleNotes.removeAll(context: context)
+        #if DEBUG
+        Invariants.assertInvariants(context: context)
+        #endif
     }
 
     /// Everything that has to happen when the app arrives in front of the

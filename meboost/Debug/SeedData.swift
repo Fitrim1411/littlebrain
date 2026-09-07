@@ -68,20 +68,12 @@ enum SeedData {
     }
 
     /// Only what this seeded. A note the user actually saved is never touched.
+    ///
+    /// One implementation, in `SampleNotes`, because the same thing is done
+    /// from the notes list by anyone who taps "Hapus catatan contoh" — and
+    /// that copy forgot the review history, which is the whole difficulty.
     static func clear(context: ModelContext) {
-        let notes = (try? context.fetch(FetchDescriptor<Note>())) ?? []
-        let seeded = notes.filter { $0.tags.contains(SampleNotes.tag) }
-        let seededCardIDs = Set(seeded.flatMap { $0.cards.map(\.id) })
-
-        // Logs are nullified rather than cascaded when a card goes (15D.6), so
-        // they would otherwise pile up across repeated seeds and quietly skew
-        // the very history this exists to control.
-        let logs = (try? context.fetch(FetchDescriptor<ReviewLog>())) ?? []
-        for log in logs where seededCardIDs.contains(log.cardID) {
-            context.delete(log)
-        }
-        for note in seeded { context.delete(note) }
-        try? context.save()
+        SampleNotes.removeAll(context: context)
     }
 
     // MARK: - The patterns

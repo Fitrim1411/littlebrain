@@ -64,6 +64,34 @@ enum SampleNotes {
         #endif
     }
 
+    /// Removes every seeded note *and the review history that belongs to it*.
+    ///
+    /// The history is the part that is easy to forget, and getting it wrong is
+    /// invisible. `ReviewLog` is nullified rather than cascaded when its card
+    /// goes, so it survives on purpose (15D.6) — which means deleting the
+    /// notes by hand leaves the logs behind, still carrying their topic, still
+    /// counted by `recallHistory`, still shaping what ScheduleAgent believes
+    /// the user forgets. The seeded four weeks alone is 57 of them.
+    ///
+    /// Not debug-only, because the button that clears the samples is on the
+    /// notes list where anyone can reach it.
+    static func removeAll(context: ModelContext) {
+        let notes = (try? context.fetch(FetchDescriptor<Note>())) ?? []
+        let seeded = notes.filter(\.isSample)
+        guard !seeded.isEmpty else { return }
+
+        let cardIDs = Set(seeded.flatMap { $0.cards.map(\.id) })
+        let logs = (try? context.fetch(FetchDescriptor<ReviewLog>())) ?? []
+        var removedLogs = 0
+        for log in logs where cardIDs.contains(log.cardID) {
+            context.delete(log)
+            removedLogs += 1
+        }
+        for note in seeded { context.delete(note) }
+        try? context.save()
+        AppLog.queue.notice("Removed \(seeded.count) sample note(s) and \(removedLogs) log(s)")
+    }
+
 #if DEBUG
     /// Debug panel entry: seeds the samples even when the store already has
     /// notes, so the first-run screen can be checked without reinstalling.
@@ -71,13 +99,9 @@ enum SampleNotes {
         // Replace rather than append: pressing the button twice used to leave
         // duplicate copies of every sample.
         //
-        // Through `SeedData.clear`, and that is the fix for a real leak.
-        // Deleting the notes here by hand left their `ReviewLog`s behind —
-        // logs are nullified rather than cascaded so they survive their card
-        // (15D.6) — so pressing this after installing the four-week seed
-        // orphaned 57 entries that still counted towards every forgetting
-        // rate the agent reads.
-        SeedData.clear(context: context)
+        // Through `removeAll`, which takes the review history with it. See
+        // there for why doing this by hand was a leak.
+        removeAll(context: context)
         let notes = makeNotes()
         for note in notes { context.insert(note) }
         try? context.save()

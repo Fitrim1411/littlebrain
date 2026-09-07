@@ -93,6 +93,41 @@ struct DemoDataTests {
         #expect(orphans.isEmpty, "\(orphans.count) riwayat menggantung tanpa kartunya")
     }
 
+    /// The same leak, in the second place nobody checked: the button on the
+    /// notes list. It deleted the seeded notes and left their history, which
+    /// keeps telling ScheduleAgent which topics the user forgets — about cards
+    /// that no longer exist.
+    @Test func clearingTheSamplesFromTheListTakesTheHistoryWithIt() throws {
+        let context = try store()
+        SeedData.install(context: context)
+        #expect(try context.fetch(FetchDescriptor<ReviewLog>()).count >= 50)
+
+        SampleNotes.removeAll(context: context)
+
+        #expect(try context.fetch(FetchDescriptor<Note>()).isEmpty)
+        #expect(try context.fetch(FetchDescriptor<ReviewLog>()).isEmpty, "riwayat contoh tertinggal")
+    }
+
+    /// And it must leave the user's own history alone, however it is cleared.
+    @Test func clearingTheSamplesKeepsTheUsersOwnHistory() throws {
+        let context = try store()
+        SeedData.install(context: context)
+
+        let mine = Note(sourceType: .text, rawText: "Catatan saya sendiri.", tags: ["punyaku"])
+        let card = Card(format: .flashcard, state: .active, question: "Apa?", answer: "Itu")
+        card.note = mine
+        context.insert(mine)
+        context.insert(card)
+        context.insert(ReviewLog(cardID: card.id, result: .remembered, surface: .notification,
+                                 isScheduled: true, topic: "punyaku", card: card))
+        try context.save()
+
+        SampleNotes.removeAll(context: context)
+
+        #expect(try context.fetch(FetchDescriptor<Note>()).count == 1)
+        #expect(try context.fetch(FetchDescriptor<ReviewLog>()).count == 1)
+    }
+
     // MARK: - The patterns the agent has to read
 
     /// 8B.2. Without this the demotion demo has nothing to demote.

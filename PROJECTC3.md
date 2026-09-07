@@ -2633,6 +2633,21 @@ tertukar. Kartu yang terlalu pendek untuk dinilai **diloloskan**, bukan
 ditebak — tebakan di sini membuang kartu benar, persis kerusakan yang aturan
 ini cegah.
 
+**Aturan yang tidak bisa dititipkan ke instructions (ukuran, EVAL.md).**
+Dua aturan pindah ke sini setelah instructions gagal menegakkannya:
+
+- `guessableAnswer` — jawaban yang seluruhnya *ya/tidak/benar/salah* (juga
+  *yes/no/true/false*) ditolak. Dicocokkan pada jawaban utuh, bukan kata di
+  dalamnya, supaya jawaban sungguhan yang memuat kata "tidak" tetap lolos.
+- `repeatedOption` — pilihan ganda dengan dua opsi identik ditolak; empat
+  opsi yang dua di antaranya sama diam-diam jadi tiga pilihan.
+
+`capture.txt` sempat diberi larangan tegas *"never ask a question that can be
+answered yes or no"*. Jalan berikutnya menghasilkan enam kartu semacam itu,
+naik dari lima, termasuk pertanyaan yang persis sama dengan yang dilarang.
+Instructions dikembalikan; aturannya hidup setelah pindah ke kode. Rata-rata
+naik dari 9,5 ke 11,08 dan kartu ya/tidak jadi nol.
+
 **Aturan bahasa diperiksa sebelum aturan nomor 1, dan itu disengaja.** Kartu
 berbahasa salah gagal di keduanya. Waktu bug 17.1 terjadi, log berkata
 `answerNotInSource` untuk semua kartu — terbaca seperti model yang ngawur.

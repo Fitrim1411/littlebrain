@@ -423,4 +423,54 @@ struct VerifierTests {
         let junk = (0..<3).map { card("Invented question \($0)?", answer: "Something never mentioned anywhere") }
         #expect(Verifier.accept(junk, sourceText: source, language: english, existing: []).isEmpty)
     }
+
+    // MARK: - Rule 4: an answer that can be guessed (14, EVAL.md)
+
+    /// The rule the instructions could not enforce. Told in plain English
+    /// never to write one, the model wrote six on the next run.
+    @Test func aYesNoAnswerIsRejected() {
+        for answer in ["Yes", "No", "Ya", "Tidak", "tidak.", "  Iya  ", "Benar"] {
+            let kept = Verifier.accept(
+                [card("Does RAM keep its contents without power?", answer: answer)],
+                sourceText: source, language: english, existing: []
+            )
+            #expect(kept.isEmpty, "\(answer) lolos padahal bisa ditebak")
+        }
+    }
+
+    /// Only the whole answer counts. A real answer that happens to contain
+    /// "tidak" or "no" is a real answer.
+    @Test func anAnswerThatMerelyContainsNoSurvives() {
+        let kept = Verifier.accept(
+            [card(answer: "No data survives once power is cut")],
+            sourceText: source, language: english, existing: []
+        )
+        #expect(kept.count == 1)
+    }
+
+    // MARK: - Rule 5: options a reader can tell apart (15C.3)
+
+    @Test func multipleChoiceWithARepeatedOptionIsRejected() {
+        let kept = Verifier.accept(
+            [card(
+                answer: "Its contents vanish",
+                format: .multipleChoice,
+                options: ["Its contents vanish", "They are written to storage", "They are written to storage"]
+            )],
+            sourceText: source, language: english, existing: []
+        )
+        #expect(kept.isEmpty)
+    }
+
+    @Test func multipleChoiceWithDistinctOptionsSurvives() {
+        let kept = Verifier.accept(
+            [card(
+                answer: "Its contents vanish",
+                format: .multipleChoice,
+                options: ["Its contents vanish", "They are written to storage", "They are kept permanently"]
+            )],
+            sourceText: source, language: english, existing: []
+        )
+        #expect(kept.count == 1)
+    }
 }

@@ -79,3 +79,89 @@ menuliskan harapan kartu Indonesia (3B.2). Aturan Verifier sekarang — bahasa
 kartu = bahasa catatan — memang menghasilkan kartu Inggris. Salah satu dari
 keduanya perlu diperbaiki; sampai itu diputuskan, kartu ini dinilai apa
 adanya.
+
+---
+
+## Percobaan 1 — `capture-2328`, instructions diperketat. **Dikembalikan.**
+
+Tiga pola di atas ketiganya sudah dilarang di `capture.txt`, jadi larangannya
+dipertegas: jangan pernah bertanya yang bisa dijawab ya/tidak, distraktor
+wajib disalin dari teks, dan jadwal-berharga disebut eksplisit sebagai kasus
+yang harus menghasilkan nol kartu.
+
+| | baseline | percobaan 1 | |
+|---|---|---|---|
+| Rata-rata | 9,5 | **9,41** | turun |
+| Kartu di bawah 8 | 2 | **3** | turun |
+| Kedalaman ≥ 2 | 33% | **24%** | turun |
+| Kartu ya/tidak | 5 dari 12 | **6 dari 17** | tetap |
+| Kartu dari jadwal kereta | 1 | **2** | turun |
+
+Selisih rata-ratanya sendiri (9,5 vs 9,41) tidak berarti apa-apa — model
+sekecil ini berbeda-beda tiap dijalankan. Yang berarti adalah **perilaku yang
+disasar tidak bergeser sama sekali**:
+
+- *"Apakah WiFi menggunakan kabel?" → Tidak* muncul lagi, kata demi kata
+- `3-panjang` menghasilkan empat kartu, tiga di antaranya *Apakah…* → Ya/Tidak
+- Jadwal kereta naik dari satu kartu jadi dua
+- Distraktor masih dikarang: *"Singkat", "Panjang", "Lebih lama", "Tidak ada"*
+- `9-ocr-rusak` yang sebelumnya benar ditolak, kini menghasilkan satu kartu
+- Satu pilihan ganda punya **dua opsi yang persis sama**
+
+**Kesimpulannya, dan ini yang penting:** menuliskan larangan di instructions
+tidak menghapus perilakunya. Larangan pertama sudah ada di berkas itu sejak
+awal dan tetap dilanggar; mempertegasnya tidak mengubah apa pun. Ini
+pengulangan pelajaran yang sudah tercatat di berkas itu sendiri — bagian
+*"No examples here, on purpose"* — bahwa model sekecil ini tidak bisa
+diandalkan mengikuti prosa.
+
+Sesuai 15C.4 (*bila skor turun, kembalikan perubahannya*), `capture.txt`
+dikembalikan ke `capture-1756`.
+
+**Aturan yang bisa diperiksa kode pindah ke Verifier, sesuai 17.3.**
+
+---
+
+## Percobaan 2 — aturan pindah ke Verifier. **Dipertahankan.**
+
+`capture.txt` tetap `capture-1756`. Yang berubah hanya `Verifier`:
+
+- **`guessableAnswer`** — jawaban yang seluruhnya *ya, tidak, benar, salah,
+  yes, no, true, false* ditolak. Dicocokkan pada jawaban utuh, bukan kata di
+  dalamnya, supaya *"No data survives once power is cut"* tetap lolos.
+- **`repeatedOption`** — pilihan ganda dengan dua opsi identik ditolak.
+  Empat opsi yang dua di antaranya sama diam-diam berubah jadi tiga pilihan.
+
+| | baseline | percobaan 1 (instructions) | percobaan 2 (Verifier) |
+|---|---|---|---|
+| Rata-rata | 9,5 | 9,41 | **11,08** |
+| Kartu di bawah 8 | 2 | 3 | **1** |
+| Kedalaman ≥ 2 | 33% | 24% | **33%** |
+| Kartu ya/tidak lolos | 5 | 6 | **0** |
+
+Delapan kartu ditolak dengan `guessableAnswer` dalam satu jalan. Yang sama
+persis dilarang dengan kalimat tegas di percobaan 1 dan diabaikan seluruhnya.
+
+**Ambang rata-rata 11 terlampaui, dua ambang lain belum.**
+
+### Yang tersisa, dan kenapa tidak semuanya bisa diperbaiki dengan kode
+
+**Satu kartu skor 5:** *"Berapa kali konteks beralih pada proses yang
+berjalan?" → "kali-kali"*. Jawaban tak bermakna yang lolos rule 1 karena
+kata-katanya memang ada di materi. Menyaring omong kosong tidak bisa
+diputuskan dengan mencocokkan kata.
+
+**`7-sekali-pakai` menghasilkan tiga kartu**, naik dari satu di baseline —
+jadwal kereta, harga tiket, jam loket. Semuanya benar, semuanya tidak berguna
+minggu depan. "Layak diingat" adalah penilaian, bukan pemeriksaan; ini memang
+kerja model, dan model ini tidak melakukannya. Sudah dicoba lewat instructions
+di percobaan 1 dan justru bertambah buruk.
+
+**Kedalaman masih 33%.** Delapan dari dua belas kartu bertanya fakta
+permukaan. Menaikkannya berarti menyuruh model bertanya *mengapa* alih-alih
+*apa*, dan percobaan 1 menunjukkan permintaan semacam itu tidak dipatuhi.
+
+Ketiganya punya bentuk yang sama: **yang bisa diperiksa kode sudah pindah ke
+kode dan langsung berhasil; sisanya butuh penilaian, dan model 3B on-device
+tidak memberikannya.** Itu batas yang jujur untuk tahap ini, bukan daftar
+tugas yang belum dikerjakan.

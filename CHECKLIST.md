@@ -353,14 +353,26 @@ Prompt: *"Kerjakan tahap 14: Verifier sesuai bagian 17, dan EvalRunner sesuai 15
 
 **Selesai kalau:** skor rata-rata minimal 11 dari 15.
 
-- [ ] **Belum selesai. Baseline 9,5 — gagal ketiga ambangnya:** rata-rata 9,5
-      (perlu 11), dua kartu di bawah 8 (perlu nol), kedalaman ≥ 2 cuma 33%
-      (perlu 60%). Tiga pola menjelaskan hampir seluruh selisihnya: kartu
-      ya/tidak (5 dari 12), distraktor dikarang bukan diambil dari materi,
-      dan materi sekali pakai tetap dibuatkan kartu. Ketiganya sudah dilarang
-      di `capture.txt` tapi tidak dipatuhi — lihat `EVAL.md`
+- [x] Baseline 9,5 — gagal ketiga ambangnya. Tiga pola menjelaskan hampir
+      seluruh selisihnya: kartu ya/tidak (5 dari 12), distraktor dikarang,
+      materi sekali pakai tetap dibuatkan kartu
+- [x] Percobaan 1, mempertegas larangan di `capture.txt`: **gagal, skor turun
+      ke 9,41 dan kartu ya/tidak justru naik jadi enam.** Dikembalikan sesuai
+      15C.4. Larangannya sudah ada di berkas itu sejak awal dan memang tidak
+      pernah dipatuhi
+- [x] Percobaan 2, aturannya pindah ke Verifier sesuai 17.3 —
+      `guessableAnswer` dan `repeatedOption`. **Rata-rata 11,08, kartu
+      ya/tidak nol.** Delapan ditolak dalam satu jalan
+- [ ] Ulangi sekali lagi untuk memastikan 11,08 bukan kebetulan — model
+      sekecil ini berbeda tiap dijalankan, dan angkanya pas di ambang
 
-**Kalau di bawah:** perbaiki instructions, jalankan ulang, bandingkan.
+**Dua ambang 15C.2 yang lain belum terlampaui, dan sebabnya bukan kode:**
+
+- [ ] Satu kartu skor 5 — jawaban tak bermakna yang kata-katanya kebetulan
+      ada di materi. Menyaring omong kosong tidak bisa diputuskan kode
+- [ ] Kedalaman ≥ 2 masih 33% dari 60% yang diminta, dan `7-sekali-pakai`
+      malah naik jadi tiga kartu. Keduanya penilaian, bukan pemeriksaan —
+      persis yang gagal diperbaiki lewat instructions di percobaan 1
 
 ---
 

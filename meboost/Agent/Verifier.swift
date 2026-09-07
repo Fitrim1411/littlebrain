@@ -28,6 +28,8 @@ enum Verifier {
         case duplicateOfExisting
         case duplicateWithinBatch
         case wrongLanguage
+        case guessableAnswer
+        case repeatedOption
         case overCardLimit
     }
 
@@ -144,6 +146,11 @@ enum Verifier {
         // the cause would have been on the screen the first time.
         if isWrongLanguage(card, expected: language) { return .wrongLanguage }
 
+        // Checked before the source rule for the same reason: "Tidak" is a
+        // common enough word to be found in almost any Indonesian material,
+        // so a yes/no card passes rule 1 and the log would say nothing.
+        guard !isGuessable(answer) else { return .guessableAnswer }
+
         // Rule 1, the one that matters most: the answer has to come from the
         // material. Matched on significant words rather than as a substring —
         // the model rephrases, and demanding a literal match would throw away
@@ -159,6 +166,12 @@ enum Verifier {
             guard options.contains(where: { normalise($0) == normalise(answer) }) else {
                 return .answerNotAmongOptions
             }
+            // Measured: one run offered four options of which two were word
+            // for word identical, which quietly turns a four-way choice into
+            // a three-way one and makes a wrong answer unmarkable.
+            guard Set(options.map(normalise)).count == options.count else {
+                return .repeatedOption
+            }
         }
 
         let key = questionKey(question)
@@ -166,6 +179,30 @@ enum Verifier {
         if isDuplicate(key, of: acceptedQuestions) { return .duplicateWithinBatch }
         return nil
     }
+
+    /// An answer of yes or no, which is a coin toss rather than a memory.
+    ///
+    /// This rule lives here and not in the instructions, and that placement is
+    /// the measured result rather than a preference. `capture.txt` was given
+    /// an explicit ban — *never ask a question that can be answered yes or
+    /// no* — and the next run produced six such cards where the run before it
+    /// produced five, including the identical question the ban was written
+    /// against. The instructions were reverted (15C.4); the rule survived by
+    /// moving into code, which is what 17.3 says to do with anything a check
+    /// can decide.
+    ///
+    /// Matched on the whole answer, not on words within it: a card whose
+    /// answer merely *contains* "tidak" is usually a real answer.
+    private static func isGuessable(_ answer: String) -> Bool {
+        guessableAnswers.contains(normalise(answer))
+    }
+
+    /// Both languages, because the rule is about the shape of the answer and
+    /// the shape survives translation.
+    private static let guessableAnswers: Set<String> = [
+        "yes", "no", "true", "false",
+        "ya", "iya", "tidak", "bukan", "benar", "salah"
+    ]
 
     /// True when the card is not written in the language the note is in.
     ///

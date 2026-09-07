@@ -132,4 +132,60 @@ struct IndonesianPipelineTests {
         // English instructions is exactly what 3B.3 warns about.
         #expect(!FoundationModelsProvider.englishName(of: indonesian).contains("Bahasa"))
     }
+
+    // MARK: - The prompt, not just the material (17.5)
+
+    private func snapshot(modelText: String, title: String) -> NoteSnapshot {
+        NoteSnapshot(
+            id: UUID(), title: title, topic: "", createdAt: .now,
+            tags: [], cardCount: 0, modelText: modelText, rawText: modelText
+        )
+    }
+
+    private let indonesianNote = "Latency adalah waktu yang dibutuhkan satu paket data untuk sampai dari pengirim ke penerima, diukur dalam milidetik."
+    private let englishNote = "Latency is the time one packet of data takes to travel from sender to receiver, measured in milliseconds."
+
+    /// The bug that cost stage 14 its first eval run: the material was
+    /// translated and the note titles quoted beside it were not.
+    @Test func anIndonesianNoteIsNeverQuotedToTheModel() {
+        let note = snapshot(modelText: indonesianNote, title: "Latency dan bandwidth")
+        #expect(CaptureAgent.modelTitle(of: note) == nil)
+    }
+
+    @Test func anEnglishNoteIsQuoted() throws {
+        let note = snapshot(modelText: englishNote, title: "Latency dan bandwidth")
+        let title = try #require(CaptureAgent.modelTitle(of: note))
+        #expect(englishNote.hasPrefix(title))
+        #expect(title.count <= 80)
+    }
+
+    /// The title never comes from `title`, which is the user's own words even
+    /// when `modelText` is English. Asserted separately because reading the
+    /// wrong field is exactly the mistake that caused this.
+    @Test func theQuotedTitleComesFromTheTranslationNotTheUsersWords() throws {
+        let note = snapshot(modelText: englishNote, title: indonesianNote)
+        let title = try #require(CaptureAgent.modelTitle(of: note))
+        #expect(!indonesianNote.hasPrefix(title))
+    }
+
+    /// A note too short to judge is not guessed at. Dropping a title costs
+    /// the model a hint; sending the wrong one costs every card.
+    @Test func aNoteTooShortToJudgeIsNotQuoted() {
+        #expect(CaptureAgent.modelTitle(of: snapshot(modelText: "Router.", title: "Router")) == nil)
+    }
+
+    @Test func anEnglishContextBlockIsSent() {
+        let block = CaptureAgent.contextBlock([
+            "The user already saved something almost identical. Only make cards for what is genuinely new here."
+        ])
+        #expect(block.hasPrefix("Context:\n"))
+        #expect(block.hasSuffix("Material:\n"))
+    }
+
+    /// The backstop. Whatever gets past the title rule, a block the model
+    /// cannot read is dropped rather than sent — an empty context still makes
+    /// cards, a foreign one makes none.
+    @Test func aContextBlockThatIsNotEnglishIsDropped() {
+        #expect(CaptureAgent.contextBlock([indonesianNote]).isEmpty)
+    }
 }

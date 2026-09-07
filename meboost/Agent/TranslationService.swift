@@ -19,7 +19,7 @@ import OSLog
 @MainActor
 enum TranslationService {
     /// What the model can read. Everything else needs translating first.
-    static let modelLanguage = Locale.Language(identifier: "en")
+    nonisolated static let modelLanguage = Locale.Language(identifier: "en")
 
     enum Readiness: Equatable {
         /// Pack downloaded and authorised for this app; translation works

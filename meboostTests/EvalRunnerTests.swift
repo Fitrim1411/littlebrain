@@ -110,14 +110,25 @@ struct EvalRunnerTests {
             print("--- \(testCase.id) [\(testCase.tests)]")
             print("    harapan : \(testCase.expect)")
             print("    hasil   : \(outcome.message)  (\(elapsed))")
-            for card in note.cards {
+            // Read back through a fresh context. The agent saves through its
+            // own, and this one never sees those writes: the first run printed
+            // "no cards" for a note that had just saved four, which is the one
+            // thing this test exists to show.
+            let cards = try savedCards(of: note.id, in: container)
+            for card in cards {
                 print("      [\(card.format)] \(card.question)")
                 print("        -> \(card.answer)")
                 if !card.options.isEmpty { print("        opsi: \(card.options)") }
             }
-            if note.cards.isEmpty { print("      (tidak ada kartu)") }
+            if cards.isEmpty { print("      (tidak ada kartu)") }
         }
         #endif
+    }
+
+    private func savedCards(of noteID: UUID, in container: ModelContainer) throws -> [Card] {
+        let context = ModelContext(container)
+        let descriptor = FetchDescriptor<Note>(predicate: #Predicate { $0.id == noteID })
+        return try context.fetch(descriptor).first?.cards ?? []
     }
 }
 

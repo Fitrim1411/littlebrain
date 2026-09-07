@@ -2639,6 +2639,67 @@ berbahasa salah gagal di keduanya. Waktu bug 17.1 terjadi, log berkata
 Kalau log berkata `wrongLanguage`, penyebabnya sudah ada di layar sejak
 menit pertama.
 
+### 17.5 Seluruh prompt berbahasa model, bukan cuma materinya
+
+**Aturan:** apa pun yang masuk ke `LanguageModelSession` harus berbahasa
+Inggris — materi, konteks, judul catatan lain, semuanya. Model tidak menilai
+prompt bagian per bagian.
+
+Ini ditemukan waktu evaluasi tahap 14 pertama kali dijalankan di perangkat.
+Delapan dari dua belas kasus tidak menghasilkan kartu sama sekali, dan
+semuanya gagal dengan `unsupportedLanguageOrLocale` — pesan yang terbaca
+seolah materi penggunanya yang bermasalah.
+
+Materinya tidak bermasalah. Sebelas dari dua belas kasus sampai ke model
+sebagai `en` dengan benar. Yang tidak diterjemahkan adalah blok konteks yang
+ditempel di depan prompt oleh `CaptureAgent.priorContext`:
+
+```
+Related notes the user already has: "…", "…"
+```
+
+Judul itu diambil dari `NoteSnapshot.title`, yaitu `Note.displayTitle` — kata
+pengguna sendiri, jadi Bahasa Indonesia. Komentar di `NoteStore` sudah menulis
+aturannya (*"never sent to the model"*); baris di sebelahnya melanggarnya.
+
+**Ukurannya, dengan mencatat bahasa prompt (panjang + kode bahasa saja):**
+
+```
+ctxLang -     1-indonesia-teknis   4 kartu
+ctxLang id    2-inggris-teknis     gagal
+ctxLang en    3-panjang            3 kartu
+ctxLang -     4-sangat-pendek      0 kartu (tersaring Verifier)
+ctxLang id    4b, 5, 6, 7, 8, 9, 10  gagal semua
+```
+
+Tanpa perkecualian: `ctxLang id` gagal, `en` atau kosong jalan. Diuji terpisah
+juga — materi Inggris + satu kalimat judul Indonesia = `unsupportedLanguage`,
+sedangkan materi Inggris yang sama tanpa judul itu jalan. Bukan rate limit:
+dua belas prompt Inggris identik berturut-turut lolos dua belas-duanya.
+`SystemLanguageModel.supportedLanguages` memuat 23 bahasa dan `id` bukan
+salah satunya.
+
+**Perbaikannya dua lapis:**
+
+1. Judul diambil dari `modelText` (yang sudah Inggris), bukan `displayTitle`,
+   dan hanya dipakai kalau memang terdeteksi Inggris. Catatan yang terlalu
+   pendek untuk dinilai tidak dikutip — kehilangan satu petunjuk itu murah,
+   mengirim judul yang salah membuang seluruh kartunya.
+2. Blok yang sudah dirakit diperiksa sekali lagi; kalau bukan Inggris,
+   dibuang seluruhnya. Prompt tanpa konteks tetap menghasilkan kartu — kasus
+   1 dan 4 membuktikannya — sedangkan prompt campur bahasa tidak menghasilkan
+   apa pun.
+
+Lapis kedua semestinya tak terjangkau. Tetap ada karena harganya satu deteksi
+bahasa, sementara yang dicegahnya bukan kartu yang lebih jelek melainkan nol
+kartu, dilaporkan sebagai kesalahan pengguna.
+
+**Pelajaran yang sama dengan 17.1, dari sisi lain:** di 17.1 pemeriksaan
+dijalankan pada bahasa yang salah; di sini teks yang salah lolos ke tempat
+yang cuma menerima satu bahasa. Keduanya lolos karena tidak ada yang pernah
+mencatat *bahasa apa* yang sebenarnya lewat. Satu baris log berisi kode
+bahasa dan panjang — tanpa isi — langsung menyelesaikan keduanya.
+
 ---
 
 ## 18. Capability & permission

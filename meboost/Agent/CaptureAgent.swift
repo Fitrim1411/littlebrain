@@ -256,17 +256,69 @@ struct CaptureAgent {
             of: chunk.text, among: others.map(\.modelText)
         )
         if let first = duplicates.first {
-            lines.append("The user already saved something almost identical: \"\(others[first.index].title)\". Only make cards for what is genuinely new here.")
+            // Named only when the name is safe to send. Unnamed, the fact
+            // still tells the model what to do with it.
+            let named = modelTitle(of: others[first.index]).map { ": \"\($0)\"" } ?? ""
+            lines.append("The user already saved something almost identical\(named). Only make cards for what is genuinely new here.")
         }
 
         let related = await SimilarityService.shared.rank(chunk.text, among: others.map(\.modelText))
-        if !related.isEmpty {
-            let titles = related.prefix(3).map { "\"\(others[$0.index].title)\"" }.joined(separator: ", ")
-            lines.append("Related notes the user already has: \(titles). You may write one card that bridges them, only if the connection is real.")
+        let titles = related.prefix(3).compactMap { modelTitle(of: others[$0.index]) }
+        if !titles.isEmpty {
+            let quoted = titles.map { "\"\($0)\"" }.joined(separator: ", ")
+            lines.append("Related notes the user already has: \(quoted). You may write one card that bridges them, only if the connection is real.")
         }
 
         guard !lines.isEmpty else { return "" }
-        return "Context:\n" + lines.joined(separator: "\n") + "\n\nMaterial:\n"
+        return contextBlock(lines)
+    }
+
+    /// A note's title as the model may read it, or nothing.
+    ///
+    /// `NoteSnapshot.title` is the user's own words — Indonesian for an
+    /// Indonesian user — and quoting it here put Indonesian into a prompt
+    /// whose material had just been translated out of it. The model does not
+    /// grade a prompt part by part: one line it cannot read fails the whole
+    /// request, and it fails as `unsupportedLanguageOrLocale`, which reads as
+    /// though the user's own material were the problem.
+    ///
+    /// Measured on device, and this is the whole of stage 14's first eval run:
+    /// eight of twelve cases produced no cards, every one of them logging
+    /// `ctxLang id`, and every case that did produce cards logging `en` or no
+    /// context at all. The material was innocent in all eight (17.5).
+    ///
+    /// `modelText` is the English the model already read, so a title cut from
+    /// it needs no translating. Internal rather than private so the rule can
+    /// be asserted directly.
+    static func modelTitle(of note: NoteSnapshot) -> String? {
+        let title = note.modelText
+            .prefix(titleLength)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard LanguageDetector.languageOfCard(title)?.languageCode
+            == TranslationService.modelLanguage.languageCode
+        else { return nil }
+        return title
+    }
+
+    /// Long enough to say what a note is about, short enough that three of
+    /// them do not crowd out the material.
+    private static let titleLength = 80
+
+    /// The assembled block, or nothing when it is not the model's language.
+    ///
+    /// `modelTitle` should make this unreachable. It is here anyway because
+    /// the check costs one detection and what it guards against is not a
+    /// worse card but no cards at all — the failure above, which was silent
+    /// until the language was logged.
+    static func contextBlock(_ lines: [String]) -> String {
+        let block = "Context:\n" + lines.joined(separator: "\n")
+        guard LanguageDetector.language(of: block).languageCode
+            == TranslationService.modelLanguage.languageCode
+        else {
+            AppLog.agent.error("Prior context was not the model's language; dropped")
+            return ""
+        }
+        return block + "\n\nMaterial:\n"
     }
 
     /// The material in every language we hold it in, for the Verifier to

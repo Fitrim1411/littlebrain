@@ -337,12 +337,28 @@ Prompt: *"Kerjakan tahap 14: Verifier sesuai bagian 17, dan EvalRunner sesuai 15
 - [x] `EvalDataset.json` — 12 materi sesuai 15C.1
 - [x] Termasuk kasus ekstrem: kosong, satu kata, panjang, OCR rusak
 - [x] `EvalRunnerTests.swift` — jalankan agent pada dataset
-- [ ] Jalankan di perangkat dan catat skor baseline — **butuh iPhone tercolok
-      dan tidak terkunci**, evaluasi dilewati di simulator
-- [ ] Nilai manual dengan rubrik 15C.2
-- [ ] Catat skor baseline
+- [x] Jalankan di perangkat — iPhone 17, iOS 26.6.1, `capture-1756`
+- [x] **Bug yang ditemukan justru oleh evaluasinya (17.5):** delapan dari dua
+      belas kasus tidak menghasilkan kartu sama sekali, semuanya
+      `unsupportedLanguageOrLocale`. Bukan materinya — blok konteks yang
+      ditempel di depan prompt mengutip judul catatan lain, dan judul itu
+      Bahasa Indonesia. Satu baris yang tak terbaca menjatuhkan seluruh
+      permintaan. Setelah diperbaiki: 12 dari 12 sampai ke model
+- [x] Tes yang mengunci aturannya: judul diambil dari `modelText`, dan blok
+      yang bukan Inggris dibuang alih-alih dikirim
+- [x] `EvalRunnerTests` membaca kartu lewat context baru — versi lama
+      mencetak "tidak ada kartu" untuk catatan yang baru saja menyimpan empat
+- [x] Nilai manual dengan rubrik 15C.2
+- [x] Catat skor baseline — `EVAL.md`
 
 **Selesai kalau:** skor rata-rata minimal 11 dari 15.
+
+- [ ] **Belum selesai. Baseline 9,5 — gagal ketiga ambangnya:** rata-rata 9,5
+      (perlu 11), dua kartu di bawah 8 (perlu nol), kedalaman ≥ 2 cuma 33%
+      (perlu 60%). Tiga pola menjelaskan hampir seluruh selisihnya: kartu
+      ya/tidak (5 dari 12), distraktor dikarang bukan diambil dari materi,
+      dan materi sekali pakai tetap dibuatkan kartu. Ketiganya sudah dilarang
+      di `capture.txt` tapi tidak dipatuhi — lihat `EVAL.md`
 
 **Kalau di bawah:** perbaiki instructions, jalankan ulang, bandingkan.
 

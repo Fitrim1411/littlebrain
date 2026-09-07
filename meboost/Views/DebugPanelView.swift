@@ -190,7 +190,7 @@ struct DebugPanelView: View {
                 Button("Semua kartu naik satu kotak") { answerAll(.remembered) }
                 Button("Semua kartu turun ke kotak 1") { answerAll(.forgot) }
                 Button("Jatuh tempokan semua sekarang", action: makeAllDue)
-                Button("Majukan waktu 1 hari", action: advanceOneDay)
+                Button("Majukan waktu 1 \(scale.unitName)", action: advanceOneDay)
                 Button("Reset semua ke box 1", action: resetToFirstBox)
                     .foregroundStyle(.red)
             } header: {
@@ -408,7 +408,7 @@ struct DebugPanelView: View {
         for card in cards where card.nextReviewAt != nil {
             card.nextReviewAt = card.nextReviewAt?.addingTimeInterval(-unit)
         }
-        finish("Maju 1 hari. \(cards.count) kartu digeser.")
+        finish("Maju 1 \(TimeScale.current.unitName). \(cards.count) kartu digeser.")
     }
 
     /// Walking a card from box 1 to box 5 otherwise means waiting 25 minutes

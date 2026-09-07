@@ -55,7 +55,9 @@ enum AgentError: LocalizedError, Equatable {
         case .unavailable(let availability):
             return "\(availability.title). \(availability.message)"
         case .emptyInput:
-            return "Belum ada teks untuk diringkas."
+            // The one case with genuinely nothing to generate from, so it says
+            // what the note is rather than pretending a retry would help (20).
+            return "Catatannya belum berisi teks apa pun. Tempel materinya dulu lewat share, atau tap Tambah kartu untuk menulis kartunya sendiri."
         case .textTooLong:
             return "Teksnya terlalu panjang untuk sekali proses. Coba bagi jadi beberapa bagian."
         case .languageNotSupported:

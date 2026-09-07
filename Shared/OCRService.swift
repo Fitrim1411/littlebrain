@@ -14,14 +14,22 @@ enum OCRService {
         case noTextFound
     }
 
+    /// What we ask Vision to read, most likely first.
+    ///
+    /// Named rather than inlined so a test can check the device actually has
+    /// them: `recognitionLanguages` is a request, and a tag Vision does not
+    /// have fails at `perform`, which in the share sheet reads as a generic
+    /// "gagal membaca" with nothing to point at.
+    nonisolated static let recognitionLanguages = [
+        Locale.Language(identifier: "id-ID"),
+        Locale.Language(identifier: "en-US")
+    ]
+
     /// nonisolated so the recognition never runs on the main actor (15F).
     nonisolated static func text(from imageData: Data) async throws -> String {
         var request = RecognizeTextRequest()
         request.recognitionLevel = .accurate
-        request.recognitionLanguages = [
-            Locale.Language(identifier: "id-ID"),
-            Locale.Language(identifier: "en-US")
-        ]
+        request.recognitionLanguages = recognitionLanguages
         request.usesLanguageCorrection = true
 
         let observations = try await request.perform(on: imageData)

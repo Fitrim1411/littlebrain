@@ -103,7 +103,7 @@ struct LeitnerBoxView: View {
 
     private func intervalText(forBox box: Int) -> String {
         let days = LeitnerScheduler.days(forBox: box)
-        return TimeScale.current == .production ? "\(days) hari" : "\(days) menit"
+        return "\(days) \(TimeScale.current.unitName)"
     }
 }
 

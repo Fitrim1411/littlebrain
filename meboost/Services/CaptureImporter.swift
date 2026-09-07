@@ -19,17 +19,20 @@ enum CaptureImporter {
 
         var imported = 0
         for capture in queue {
-            context.insert(
-                Note(
-                    createdAt: capture.capturedAt,
-                    sourceType: capture.sourceType,
-                    sourceURL: capture.sourceURL,
-                    rawText: capture.rawText
-                )
+            let note = Note(
+                createdAt: capture.capturedAt,
+                sourceType: capture.sourceType,
+                sourceURL: capture.sourceURL,
+                rawText: capture.rawText
             )
+            context.insert(note)
             do {
                 try context.save()
             } catch {
+                // Take the note back out. Left inserted it would ride along on
+                // whatever saves next — and since the capture stays queued for
+                // the retry, that is one note imported twice.
+                context.delete(note)
                 // Leave the rest queued; the next launch tries again.
                 AppLog.queue.error("Import failed, \(queue.count - imported) left queued: \(error.localizedDescription)")
                 return

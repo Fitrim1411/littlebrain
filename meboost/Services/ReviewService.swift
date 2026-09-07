@@ -53,8 +53,15 @@ enum ReviewService {
         // Free practice is recorded but never moves the box: spaced repetition
         // works because of the spacing, so answering a box 5 card today must
         // not pull its next review a month closer (3F.4).
+        //
+        // The state check is for the queue (3E). A widget or a banner can be
+        // answered minutes after the card was snoozed or rejected inside the
+        // app, and that answer arrives here on the next launch. It is a real
+        // answer and is logged as one — but only an active card is
+        // rescheduled, or a rejected card gets a review date back and a
+        // week-long snooze quietly ends after one box interval.
         let now = Date()
-        if isScheduled {
+        if isScheduled && card.state == .active {
             card.leitnerBox = LeitnerScheduler.nextBox(current: card.leitnerBox, result: result)
             card.nextReviewAt = LeitnerScheduler.nextReviewDate(forBox: card.leitnerBox, from: now)
         }
@@ -70,7 +77,7 @@ enum ReviewService {
         )
         #if DEBUG
         Invariants.assertInvariants(for: card)
-        if isScheduled { Invariants.assertReviewed(card, at: now) }
+        if isScheduled && card.state == .active { Invariants.assertReviewed(card, at: now) }
         #endif
         return .recorded
     }

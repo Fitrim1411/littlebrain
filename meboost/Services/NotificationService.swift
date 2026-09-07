@@ -65,6 +65,23 @@ enum NotificationService {
         // to the queue for a card the importer can never find.
         center.removeDeliveredNotifications(withIdentifiers: identifiers)
 
+        // The widget gets its copy from the same place and at the same moment
+        // as the reminders, because they answer the same question — what is
+        // due — and two sources for one answer drift (15F).
+        //
+        // **Above the guards below, and that is the point.** A widget is not a
+        // reminder: it needs no permission, and it is the surface a user who
+        // declined notifications is left with. Written underneath them it
+        // froze in three separate ways — a paused reminder, a declined
+        // permission, or simply nothing due left the last snapshot in place
+        // forever, and a widget still offering a card that is no longer due
+        // queues an answer that moves a box it should not have moved.
+        //
+        // `snapshot` filters to active-and-due, so "nothing due" writes an
+        // empty snapshot rather than skipping the write.
+        WidgetStore.write(snapshot(of: cards, preferring: order))
+        WidgetRefresh.reload()
+
         guard !ReviewSettings.isPaused else {
             AppLog.notif.notice("Reminders paused by the user")
             return
@@ -77,12 +94,6 @@ enum NotificationService {
             AppLog.notif.notice("Nothing due, no reminders scheduled")
             return
         }
-
-        // The widget gets its copy from the same place and at the same moment
-        // as the reminders, because they answer the same question — what is
-        // due — and two sources for one answer drift (15F).
-        WidgetStore.write(snapshot(of: cards, preferring: order))
-        WidgetRefresh.reload()
 
         var scheduled = 0
         for (index, date) in dates.enumerated() {

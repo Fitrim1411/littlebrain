@@ -32,6 +32,13 @@ enum Invariants {
             check(card.nextReviewAt != nil, "active card without nextReviewAt", card)
         }
 
+        // The other half of the same rule, and the one that was missing: a
+        // rejected card is gone for good, so a date on it means something
+        // rescheduled a card it had no business touching.
+        if card.state == .rejected {
+            check(card.nextReviewAt == nil, "rejected card still has a review date", card)
+        }
+
         if card.format == .multipleChoice {
             check(card.options.count >= 3, "multiple choice with fewer than 3 options", card)
             check(

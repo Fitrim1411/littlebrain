@@ -56,6 +56,12 @@ struct AnswerCardIntent: AppIntent {
         )
         AppLog.queue.notice("Intent queued an answer, remembered=\(remembered)")
 
+        // WidgetKit reloads a widget after its own button runs an intent, but
+        // this intent is also a Shortcut the user can build — and from there
+        // nothing reloads anything, so the widget would go on offering a card
+        // that has already been answered.
+        WidgetRefresh.reload()
+
         return .result(
             dialog: remembered
                 ? "Tercatat. Kartunya naik satu kotak."

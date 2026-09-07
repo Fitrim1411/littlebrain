@@ -536,7 +536,12 @@ Prompt: *"Kerjakan tahap 17: TraceView, LogViewerView, ScenarioBuilder, SeedData
 
 Hanya kalau waktu tersisa:
 
-- [ ] Widget (WidgetKit)
+- [x] **Widget (WidgetKit)** — satu kartu jatuh tempo di layar utama, dijawab
+      lewat `AnswerCardIntent` tanpa membuka app. Membaca snapshot yang
+      ditinggalkan app di App Group, tidak pernah membuka store (15D.1).
+      Jawabannya tidak ditampilkan: widget duduk terbuka di layar utama, dan
+      kartu yang jawabannya terlihat sebelum kamu berusaha mengingat bukan
+      review lagi
 - [ ] Spotlight (IndexedEntity)
 - [ ] Format essay
 - [ ] Pantau album Screenshots

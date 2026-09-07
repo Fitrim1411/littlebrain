@@ -142,9 +142,32 @@ dikembalikan ke `capture-1756`.
 Delapan kartu ditolak dengan `guessableAnswer` dalam satu jalan. Yang sama
 persis dilarang dengan kalimat tegas di percobaan 1 dan diabaikan seluruhnya.
 
-**Ambang rata-rata 11 terlampaui, dua ambang lain belum.**
+**11,08 itu kebetulan.** Dijalankan sekali lagi dengan kode yang sama persis,
+hasilnya 9,44 dari 9 kartu. Digabung:
+
+| | jalan 3 | jalan 4 | gabungan |
+|---|---|---|---|
+| Kartu | 12 | 9 | 21 |
+| Rata-rata | 11,08 | 9,44 | **10,38** |
+| Di bawah 8 | 1 | 2 | **3** |
+| Kedalaman ≥ 2 | 33% | 22% | **29%** |
+
+**Ambangnya belum terlampaui.** 10,38 dari 11. Perbaikannya nyata — 9,5 → 10,38
+dan kartu ya/tidak dari lima jadi nol — tapi belum cukup.
+
+Pelajaran mengukurnya sendiri: **satu jalan tidak cukup untuk menyimpulkan
+apa pun.** Selisih 11,08 vs 9,44 pada kode yang identik lebih besar daripada
+selisih antara baseline dan percobaan yang berhasil. Angka apa pun di berkas
+ini yang berasal dari satu jalan harus dibaca sebagai perkiraan kasar.
 
 ### Yang tersisa, dan kenapa tidak semuanya bisa diperbaiki dengan kode
+
+**Jawaban yang mengulang pertanyaannya — tiga dari sembilan di jalan 4.**
+*"Mengapa transfers memori ke penyimpanan jauh lebih lambat daripada memori?"*
+dijawab *"Transfers memori ke penyimpanan jauh lebih lambat daripada memori
+karena prosesnya lebih kompleks"*. Kartu semacam ini tidak mengajarkan apa
+pun, dan **ini bisa diperiksa kode** — `Verifier.questionOverlap` sudah
+mengukur hal yang persis sama untuk dedup. Ini tuas berikutnya yang jelas.
 
 **Satu kartu skor 5:** *"Berapa kali konteks beralih pada proses yang
 berjalan?" → "kali-kali"*. Jawaban tak bermakna yang lolos rule 1 karena

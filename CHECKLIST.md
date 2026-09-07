@@ -361,13 +361,20 @@ Prompt: *"Kerjakan tahap 14: Verifier sesuai bagian 17, dan EvalRunner sesuai 15
       15C.4. Larangannya sudah ada di berkas itu sejak awal dan memang tidak
       pernah dipatuhi
 - [x] Percobaan 2, aturannya pindah ke Verifier sesuai 17.3 —
-      `guessableAnswer` dan `repeatedOption`. **Rata-rata 11,08, kartu
-      ya/tidak nol.** Delapan ditolak dalam satu jalan
-- [ ] Ulangi sekali lagi untuk memastikan 11,08 bukan kebetulan — model
-      sekecil ini berbeda tiap dijalankan, dan angkanya pas di ambang
+      `guessableAnswer` dan `repeatedOption`. Kartu ya/tidak jadi **nol**,
+      delapan ditolak dalam satu jalan
+- [x] Diulang untuk memastikan — dan **11,08 memang kebetulan**. Jalan kedua
+      dengan kode identik: 9,44. Gabungan 21 kartu: **10,38**. Selisih antar
+      jalan lebih besar daripada selisih antar percobaan, jadi angka dari
+      satu jalan tidak bisa dipercaya
 
-**Dua ambang 15C.2 yang lain belum terlampaui, dan sebabnya bukan kode:**
+**Ketiga ambang belum terlampaui: 10,38 dari 11, tiga kartu di bawah 8,
+kedalaman 29% dari 60%.** Yang tersisa:
 
+- [ ] **Bisa kode:** jawaban yang cuma mengulang pertanyaannya — tiga dari
+      sembilan kartu di jalan terakhir. `Verifier.questionOverlap` sudah
+      mengukur hal yang sama untuk dedup, tinggal dikalibrasi. Tuas
+      berikutnya yang paling jelas
 - [ ] Satu kartu skor 5 — jawaban tak bermakna yang kata-katanya kebetulan
       ada di materi. Menyaring omong kosong tidak bisa diputuskan kode
 - [ ] Kedalaman ≥ 2 masih 33% dari 60% yang diminta, dan `7-sekali-pakai`

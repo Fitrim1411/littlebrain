@@ -163,8 +163,12 @@ struct ScheduleAgent {
     ) -> String {
         let now = Date()
         let cardLines = candidates.enumerated().map { index, card in
+            // Through `TimeScale`, like every other date in the app (15D.3).
+            // Hardcoded seconds-per-day here disagreed with `factual` below,
+            // which does scale — so in debug mode the prompt said "overdue 0d"
+            // for a card the reason described as waiting 15,840 days.
             let overdue = card.nextReviewAt.map {
-                max(0, Int(now.timeIntervalSince($0) / 86_400))
+                max(0, Int(now.timeIntervalSince($0) / TimeScale.current.unit))
             } ?? 0
             return "\(index + 1). box \(card.leitnerBox), "
                 + "\(card.format == .flashcard ? "flashcard" : "choice"), "
@@ -355,7 +359,7 @@ enum SchedulePlan {
                 continue
             }
             cards.append(card)
-            reasons.append(clean(choice.reason))
+            reasons.append(clean(choice.reason, for: card))
             perNote[card.noteID, default: 0] += 1
         }
 
@@ -419,11 +423,32 @@ enum SchedulePlan {
     }
 
     /// Reasons are shown to the user, so they get the same treatment as any
-    /// other model text: trimmed, capped, never allowed to be empty.
-    private static func clean(_ reason: String) -> String {
+    /// other model text: trimmed, capped, never allowed to be empty — and
+    /// never allowed to quote the scaffolding.
+    ///
+    /// Measured on device: asked why it chose a card, the model answered
+    /// *"Card T5 overdue 0d. Topic T5 forgotten 16 of 20. Box 5, flashcard"* —
+    /// for a card in box 4. Two faults in one sentence. `T5` is an internal
+    /// label that means nothing to the user, and the box number was simply
+    /// wrong, because the model was reciting the prompt rather than reading
+    /// it.
+    ///
+    /// A sentence that recites the input is not a reason, and it cannot be
+    /// repaired by substituting the label back: the numbers beside it are
+    /// unreliable for the same reason. So it is replaced wholesale with facts
+    /// about that card, in the app's own words.
+    private static func clean(_ reason: String, for card: CardSnapshot) -> String {
         let trimmed = reason.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return "Dipilih oleh agent." }
+        guard !trimmed.isEmpty else { return factual(card) }
+        guard !recitesTheScaffolding(trimmed) else { return factual(card) }
         return String(trimmed.prefix(maximumReasonLength))
+    }
+
+    /// A topic label anywhere in the sentence gives it away. Matched as a
+    /// whole word so an Indonesian sentence that happens to contain "t1"
+    /// inside a longer word is left alone.
+    private static func recitesTheScaffolding(_ reason: String) -> Bool {
+        reason.range(of: #"\bT\d+\b"#, options: [.regularExpression, .caseInsensitive]) != nil
     }
 }
 

@@ -469,17 +469,47 @@ Prompt: *"Kerjakan tahap 16: App Intents dan AppShortcutsProvider."*
 
 Prompt: *"Kerjakan tahap 17: TraceView, LogViewerView, ScenarioBuilder, SeedData."*
 
-- [ ] `TraceView.swift` — urutan tool call terlihat
-- [ ] `LogViewerView.swift` — OSLogStore, filter, salin ke clipboard
-- [ ] `SeedData.swift` — riwayat 4 minggu sesuai 15B.3
-- [ ] `ScenarioBuilder.swift` — tombol untuk tiap skenario 8B
-- [ ] `ExportService.swift` — ekspor JSON
+- [x] `TraceView.swift` — tiap jalan agent: lama, kartu diusulkan vs lolos,
+      versi instructions, alasan pemilihan loop 2, dan tombol sematkan supaya
+      jalan yang bagus selamat dari pembersihan
+- [x] `LogViewerView.swift` — `OSLogStore` dibaca dari dalam app, disaring per
+      kategori, disalin ke clipboard. Ada karena kegagalan yang perlu dibaca
+      terjadi di extension dan di latar, menit setelah tidak ada yang melihat
+- [x] `SeedData.swift` — 6 catatan, 24 kartu, 57 riwayat, empat minggu
+- [x] `ScenarioBuilder.swift` — satu tombol per skenario 8B
+- [x] `ExportService.swift` — ekspor JSON, lengkap dengan riwayat review dan
+      jejak agent, dan bisa dibaca balik
 
 ### Uji demo
-- [ ] Skenario 8B.1: 12 due, batas 3
-- [ ] Skenario 8B.2: salah 3x setopik
-- [ ] Skenario 8B.4: kartu penghubung
-- [ ] Dua input berbeda → jumlah tool call berbeda
+
+- [x] Skenario 8B.1: 12 due, batas 3
+- [x] Skenario 8B.2: salah 3x setopik — dan kartunya sengaja dinaikkan ke
+      kotak 4 dulu, supaya penurunannya kelihatan jatuh dari suatu tempat
+- [x] Skenario 8B.4: kartu penghubung
+- [x] Skenario 8B.3 dan 8B.9 sekalian, karena polanya memang ada di seed
+- [x] **Polanya diuji, bukan diasumsikan.** 13 tes memastikan "jaringan"
+      memang lebih sering salah, "perangkat" memang selalu benar, "leitner"
+      memang belum pernah direview, satu kartu memori memang gagal tiga kali
+      **berturut-turut dan yang terakhir**, fotosintesis memang benar di
+      flashcard dan salah di pilihan ganda, dan satu topik memang tak
+      disentuh 40 hari
+- [x] Seed dipasang dua kali tidak menggandakan riwayat — "salah tiga kali
+      berturut" diam-diam jadi enam kalau tidak dijaga
+- [x] Catatan sungguhan milik pengguna selamat dari seed dan dari pembersihan
+- [x] Uji ujung-ke-ujung di perangkat: skenario 8B.1 dibangun, ScheduleAgent
+      dijalankan, dan **tidak boleh mengambil tiga-tiganya dari topik yang
+      sudah dikuasai** — itu kesalahan yang dibuat pemilih acak
+
+### Kotak yang tidak bisa dipenuhi, dan kenapa
+
+- [ ] ~~Dua input berbeda → jumlah tool call berbeda~~ — **tidak berlaku
+      lagi.** Kedua loop tidak memakai tool sama sekali: loop 1 karena tool
+      menghabiskan context window-nya (54 panggilan melawan budget 2), loop 2
+      karena keluaran tool berbahasa pengguna dan memicu 17.5. `toolCalls`
+      selalu kosong, jadi tidak ada yang bisa berbeda. Yang menggantikannya
+      di TraceView: jumlah kartu diusulkan vs lolos, lama jalan, dan alasan
+      pemilihan — ketiganya memang berbeda antar input, dan lebih menjelaskan
+      daripada menghitung panggilan
 
 **Selesai kalau:** semua skenario bisa dicapai dalam satu tap.
 

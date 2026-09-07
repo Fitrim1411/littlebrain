@@ -107,7 +107,10 @@ struct ScheduleAgentTests {
         )
         let plan = accept(schedule, candidates)
 
-        #expect(plan.reasons == ["Belum pernah benar.", "Dipilih oleh agent."])
+        // An empty reason is replaced with facts about that card, not with a
+        // sentence that says nothing.
+        #expect(plan.reasons[0] == "Belum pernah benar.")
+        #expect(plan.reasons[1].hasPrefix("Kotak "))
     }
 
     @Test func anOverlongReasonIsCut() {
@@ -152,6 +155,36 @@ struct ScheduleAgentTests {
         )
         #expect(accept(schedule, candidates).reasons
             == ["Belum pernah dijawab benar.", "Topiknya paling sering lupa."])
+    }
+
+    /// The scaffolding must never reach the user. Measured on device: the
+    /// model answered "Card T5 overdue 0d. Box 5, flashcard" for a card in
+    /// box 4 — a label they cannot read, beside a number that was wrong.
+    @Test func aReasonThatRecitesTheLabelsIsReplacedWithFacts() {
+        let candidates = [card(topic: "fotosintesis", box: 4)]
+        let schedule = GeneratedSchedule(
+            choices: [GeneratedChoice(
+                number: 1,
+                reason: "Card T5 overdue 0d. Topic T5 forgotten 16 of 20. Box 5, flashcard."
+            )],
+            strugglingTopic: "", shallowTopic: ""
+        )
+        let reason = try? #require(accept(schedule, candidates).reasons.first)
+
+        #expect(reason?.contains("T5") == false)
+        #expect(reason?.contains("Kotak 4") == true)
+        #expect(reason?.contains("fotosintesis") == true)
+    }
+
+    /// A real Indonesian sentence is left alone, including one that happens to
+    /// contain those letters inside a word.
+    @Test func anOrdinaryReasonIsNotMistakenForScaffolding() {
+        let candidates = [card()]
+        let schedule = GeneratedSchedule(
+            choices: [GeneratedChoice(number: 1, reason: "Topiknya paling sering terlupakan bulan ini.")],
+            strugglingTopic: "", shallowTopic: ""
+        )
+        #expect(accept(schedule, candidates).reasons.first == "Topiknya paling sering terlupakan bulan ini.")
     }
 
     // MARK: - Topics as labels
@@ -292,7 +325,7 @@ struct ScheduleAgentTests {
                 leitnerBox: (index % LeitnerScheduler.lastBox) + 1
             )
             card.note = note
-            card.nextReviewAt = Date().addingTimeInterval(-Double(index + 1) * 86_400)
+            card.nextReviewAt = Date().addingTimeInterval(-Double(index + 1) * TimeScale.current.unit)
             context.insert(card)
         }
         try context.save()

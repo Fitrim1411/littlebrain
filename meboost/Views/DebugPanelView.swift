@@ -56,6 +56,11 @@ struct DebugPanelView: View {
     @State private var plan: ScheduleAgent.Plan?
     @State private var isPlanning = false
 
+    // Stage 17: the demo has to be reachable in one tap, twice in a row.
+    @State private var expectation: String?
+    @State private var exported: URL?
+    @State private var exportError: String?
+
     var body: some View {
         List {
             Section {
@@ -245,6 +250,50 @@ struct DebugPanelView: View {
                 Text("Loop 2 — penjadwalan")
             } footer: {
                 Text("\(dueCount) kartu jatuh tempo sekarang. Agent hanya memilih kalau yang jatuh tempo lebih banyak daripada batas sesi (\(ReviewSettings.cardsPerSession)); di bawah itu semuanya dikirim tanpa memanggil model. Tombol ini mengabaikan jeda sehari, jadi bisa ditekan berkali-kali.")
+            }
+
+            Section {
+                Button("Pasang riwayat 4 minggu", action: installSeed)
+
+                ForEach(ScenarioBuilder.Scenario.allCases) { scenario in
+                    Button(scenario.title) { buildScenario(scenario) }
+                }
+
+                if let expectation {
+                    Text(expectation)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("Skenario demo")
+            } footer: {
+                Text("Tiap tombol memasang ulang riwayat empat minggu lalu menyusun keadaan yang dibutuhkan skenarionya, jadi bisa ditekan berkali-kali dan hasilnya sama. Setelah itu jalankan ScheduleAgent di atas, dan bandingkan dengan kalimat harapan yang muncul.")
+            }
+
+            Section {
+                NavigationLink {
+                    TraceView()
+                } label: {
+                    Label("Jejak agent", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+                }
+                NavigationLink {
+                    LogViewerView()
+                } label: {
+                    Label("Log", systemImage: "text.alignleft")
+                }
+                Button("Ekspor semuanya ke JSON", action: exportEverything)
+                if let exported {
+                    ShareLink(item: exported) {
+                        Label("Bagikan \(exported.lastPathComponent)", systemImage: "square.and.arrow.up")
+                    }
+                }
+                if let exportError {
+                    Text(exportError)
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                }
+            } header: {
+                Text("Lihat ke dalam")
             }
 
             Section("Catatan") {
@@ -443,6 +492,28 @@ struct DebugPanelView: View {
         let result = await ScheduleAgent.runDaily(container: context.container)
         plan = result
         finish("ScheduleAgent memilih \(result.cards.count) kartu.")
+    }
+
+    private func installSeed() {
+        expectation = nil
+        finish(SeedData.install(context: context))
+    }
+
+    private func buildScenario(_ scenario: ScenarioBuilder.Scenario) {
+        plan = nil
+        expectation = ScenarioBuilder.build(scenario, context: context)
+        finish("Skenario \(scenario.title) siap.")
+    }
+
+    private func exportEverything() {
+        exportError = nil
+        do {
+            exported = try ExportService.write(context: context)
+            finish("Ekspor JSON dibuat.")
+        } catch {
+            exported = nil
+            exportError = "Ekspor gagal: \(error.localizedDescription)"
+        }
     }
 
     private func loadSamples() {

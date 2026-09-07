@@ -2849,6 +2849,50 @@ aplikasi sendiri. Bukan karangan: itu persis yang ditunjukkan ke model.
 
 ---
 
+### 17.7 Alasan yang cuma mengulang promptnya bukan alasan
+
+Loop 2 menuliskan alasan per kartu, dan alasan itu dilihat pengguna. Dua kali
+terukur di perangkat bahwa yang keluar bukan alasan:
+
+**Pertama, kalimat yang sama untuk semua kartu.** Diminta memilih tiga, model
+menulis satu kalimat identik tiga kali. Kalimat yang benar untuk semua kartu
+bukan bukti untuk satu pun.
+
+**Kedua, dan lebih buruk, prompt-nya disalin balik:**
+
+```
+Card T5 overdue 0d. Topic T5 forgotten 16 of 20. Box 5, flashcard, topic T5.
+```
+
+Dua cacat dalam satu kalimat. `T5` label internal yang tidak berarti apa-apa
+bagi pengguna, dan kartunya sebenarnya ada di **kotak 4**, bukan 5 — model
+membacakan ulang masukan alih-alih membacanya.
+
+**Keduanya diperbaiki dengan mengganti, bukan menambal.** Kalimat yang memuat
+label topik diganti seluruhnya dengan fakta kartu itu sendiri — kotak, lama
+menunggu, topik — dengan kata aplikasi sendiri. Menambal labelnya saja tidak
+cukup: angka di sebelahnya tidak bisa dipercaya karena sebab yang sama.
+Pengulangan kalimat diperlakukan sama.
+
+Hasilnya di perangkat, setelah perbaikan:
+
+```
+1. [leitner]      Card ini di kotak yang lebih rendah dan sudah lama tidak diperiksa
+2. [perangkat]    Kotak 5, menunggu 7 hari, topik perangkat.
+3. [fotosintesis] Kotak 4, menunggu 2 hari, topik fotosintesis.
+```
+
+Baris pertama dari model, dua sisanya dari aplikasi. Yang mana pun, tidak ada
+label bocor dan tidak ada angka salah.
+
+**Aturan tanggal ikut terbongkar di sini.** Prompt menghitung "overdue" dengan
+86.400 detik tetap sementara kalimat fakta memakai `TimeScale.current.unit`.
+Di mode debug keduanya berselisih 1.440 kali: prompt bilang "overdue 0d" untuk
+kartu yang kalimatnya menyebut "menunggu 15.840 hari". Sekarang keduanya lewat
+`TimeScale` seperti yang sudah diwajibkan 15D.3.
+
+---
+
 ## 18. Capability & permission
 
 **Signing & Capabilities:**

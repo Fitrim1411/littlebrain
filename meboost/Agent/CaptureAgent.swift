@@ -230,8 +230,26 @@ struct CaptureAgent {
         // rule appended to the instructions, because a rule appended to the
         // instructions is exactly what was measured not to work (EVAL.md,
         // percobaan 1) — this is the model being told what it just did.
-        if saved == 0, let reason = rejection, let complaint = Self.correction(for: reason) {
-            AppLog.agent.notice("Capture retrying after \(reason.rawValue, privacy: .public)")
+        // Fired at zero for a long time, and that gate was the wrong one. One
+        // surviving card is the commonest outcome by far — four notes out of
+        // five in a clean run — and it never got the second attempt, because
+        // the code read "nothing came back" as the only failure worth another
+        // try. A note the user finishes in a single tap is not much better.
+        //
+        // Two rather than a larger number: it is the smallest count that makes
+        // a review feel like one, and every extra pass costs the user ten to
+        // twenty seconds of waiting.
+        //
+        // The complaint is whatever the Verifier objected to most, and when it
+        // objected to nothing — the model simply wrote one card and stopped —
+        // the model is told that instead. Neither message is a rule appended
+        // to the instructions, which is what was measured not to work.
+        if saved < Self.minimumCards {
+            let reason = rejection
+            let complaint = reason.flatMap(Self.correction(for:)) ?? Self.askForMoreCards
+            AppLog.agent.notice(
+                "Capture retrying with \(saved) card(s), reason=\(reason?.rawValue ?? "tooFew", privacy: .public)"
+            )
             await report(.retrying)
             if let second = try? await read(chunks, note: note, store: store, language: language,
                                             correction: complaint, report: report),
@@ -242,8 +260,11 @@ struct CaptureAgent {
                     language: language, summary: second.summary.isEmpty ? pass.summary : second.summary,
                     tags: second.tags.isEmpty ? pass.tags : second.tags, cards: second.cards
                 )
-                saved = result.saved
-                rejection = result.rejection
+                // Added, not assigned. The first pass may already have saved
+                // a card, and overwriting the count here would report one card
+                // for a note that now holds two.
+                saved += result.saved
+                rejection = result.rejection ?? rejection
             }
         }
 
@@ -259,6 +280,17 @@ struct CaptureAgent {
         if saved == 0 { return .allRejected(rejection) }
         return dropped > 0 ? .createdPartially(cards: saved, sectionsDropped: dropped) : .created(cards: saved)
     }
+
+    /// A review of one card is barely a review. The floor the retry aims for.
+    static let minimumCards = 2
+
+    /// What to say when the Verifier objected to nothing and the model just
+    /// wrote too few. Deliberately does not ask for "an idea the earlier cards
+    /// did not cover": that exact phrasing was measured pushing the model into
+    /// inventing, because material whose ideas are used up has none left to
+    /// find. Repeats are the duplicate rule's job, and it checks rather than
+    /// asks.
+    static let askForMoreCards = "Only one card from this material survived checking. Write more cards from the same material, each about something it actually states."
 
     /// Saves the definition cards on their own, for when the model never got
     /// to run. Returns whether any survived.

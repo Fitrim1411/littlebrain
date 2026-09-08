@@ -234,7 +234,9 @@ enum Verifier {
         guard !isGuessable(answer) else { return .guessableAnswer }
 
         // The one failure every other rule in this file is blind to.
-        guard !isReversibleComparison(question) else { return .reversibleComparison }
+        guard !isReversibleComparison(question), !isBareComparative(answer) else {
+            return .reversibleComparison
+        }
 
         // Checked after grounding would be too late: a price is quoted
         // straight from the material, so rule 1 waves it through.
@@ -388,6 +390,25 @@ enum Verifier {
         "larger", "higher", "lower", "longer", "shorter", "better", "worse",
         "cheaper", "stronger", "weaker", "heavier", "lighter"
     ]
+
+    /// True when the answer is a comparison with nothing to compare against.
+    ///
+    /// The third shape this rule has had to learn, and the first found on the
+    /// answer rather than the question. Two runs produced "Berapa jauh
+    /// jangkauan frekuensi 2.4 GHz?" answered "Lebih jauh" and "Lebih pendek"
+    /// — further than *what*? The comparand is missing, so there is no answer
+    /// to get right, and the card cannot be marked honestly either way.
+    ///
+    /// Two words at most, which is what makes it safe: "Lebih cepat daripada
+    /// RAM" carries its comparand and survives. A bare one never can, even
+    /// when the question names both sides — swap them and the answer flips,
+    /// with nothing in the card to say which way round it was.
+    static func isBareComparative(_ answer: String) -> Bool {
+        let words = normalise(answer).split(separator: " ")
+        guard (1...2).contains(words.count), let first = words.first else { return false }
+        if first == "lebih" || first == "kurang" { return true }
+        return words.count == 1 && comparatives.contains(String(first))
+    }
 
     /// True when the answer is a price or a clock time.
     ///

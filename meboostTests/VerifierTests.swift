@@ -599,6 +599,25 @@ struct VerifierTests {
         #expect(Verifier.isReversibleComparison("Mana yang lebih cepat atau lebih lambat?"))
     }
 
+    /// Found on the answer side, twice, in two different runs: "Berapa jauh
+    /// jangkauan frekuensi 2.4 GHz?" answered "Lebih jauh". Further than what?
+    /// The rule had only ever read questions, so this walked straight past it.
+    @Test func aComparativeAnswerWithNothingToCompareAgainstIsRejected() {
+        #expect(Verifier.isBareComparative("Lebih jauh"))
+        #expect(Verifier.isBareComparative("Lebih pendek"))
+        #expect(Verifier.isBareComparative("Kurang cepat"))
+        #expect(Verifier.isBareComparative("Faster"))
+    }
+
+    /// A comparison carrying its other half is a real answer.
+    @Test func aComparativeThatNamesItsComparandSurvives() {
+        #expect(!Verifier.isBareComparative("Lebih cepat daripada RAM"))
+        #expect(!Verifier.isBareComparative("Faster than storage"))
+        #expect(!Verifier.isBareComparative("Gelombang radio"))
+        #expect(!Verifier.isBareComparative("Dua"))
+        #expect(!Verifier.isBareComparative("Staleness"))
+    }
+
     /// The guard on the distance. Both words are present and the question is
     /// a good one, because "atau" belongs to a list four words further on.
     @Test func aComparativeFarFromItsOrSurvives() {

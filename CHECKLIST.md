@@ -550,8 +550,15 @@ Hanya kalau waktu tersisa:
       review lagi
 - [ ] Spotlight (IndexedEntity)
 - [ ] Format essay
-- [ ] Pantau album Screenshots
-- [ ] Accessibility: VoiceOver, Dynamic Type
+- [x] ~~Pantau album Screenshots~~ — **tidak akan dikerjakan.** Butuh
+      `NSPhotoLibraryUsageDescription`, dan izin itu dibuang justru karena
+      tidak ada kode yang memakainya (18). Screenshot masuk lewat Share
+      Extension, dan 15 melarang menyimpannya
+- [x] **Accessibility: VoiceOver, Dynamic Type** — diaudit, tidak butuh kerja.
+      Nol `.system(size:)` di seluruh codebase, jadi Dynamic Type ikut setelan
+      pengguna gratis. Tidak ada tombol berikon telanjang: semuanya `Label`
+      atau teks, yang dibacakan VoiceOver apa adanya. Baris kotak Leitner
+      sudah `.accessibilityElement(children: .combine)`
 
 ---
 
@@ -564,6 +571,19 @@ Hanya kalau waktu tersisa:
 - **Materi berat kadang tetap nol kartu.** Pada materi Sentry 3.002 huruf,
   satu dari lima jalan tetap kosong meski sudah ada percobaan ulang. Jalan
   keluarnya ada dan disebutkan: Tambah kartu di layar catatan
+- **Parafrase yang setia bisa ikut terbuang.** Aturan 1 mencocokkan kata, dan
+  parafrase memang tidak berbagi kata. Terukur: materi berbunyi *"keeps
+  recently used data close by"* menghasilkan *"To improve data retrieval by
+  storing frequently accessed items"* — benar isinya, dan **rasionya 0,14**
+  terhadap ambang 0,6. Satu jalan perangkat kehilangan seluruh kartu satu
+  catatan karena ini. Bukan ambang yang meleset: menurunkannya sampai kartu
+  itu lolos berarti meloloskan hampir semua karangan. Melihat bahwa kartu itu
+  benar butuh memahami materinya, dan satu-satunya yang memahaminya di
+  perangkat adalah model yang barusan menulisnya (EVAL.md, percobaan 5)
+- **Sepertiga keluaran model habis di kartu ya/tidak.** 36–46% dari segala
+  yang dibuang Verifier. Sudah dicoba dilarang di instructions (dua kali) dan
+  dipindah ke `@Guide` (percobaan 7); tidak satu pun menggeser hitungannya.
+  Aturannya memegang, tapi biayanya nyata
 
 ## Sebelum presentasi
 

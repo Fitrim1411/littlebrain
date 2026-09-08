@@ -210,8 +210,10 @@ extension CaptureAgent.Outcome {
             "Pilihan gandanya tidak lengkap"
         case .emptyField:
             "Ada kartu yang kosong"
-        case .superlativeQuestion:
-            "Kartunya menanyakan mana yang paling besar atau paling kecil, dan arah perbandingan seperti itu sering terbalik"
+        case .reversibleComparison:
+            "Kartunya menanyakan mana yang paling besar atau mana yang lebih cepat, dan arah perbandingan seperti itu sering terbalik"
+        case .perishableAnswer:
+            "Jawabannya berupa harga atau jam, dan itu bukan sesuatu yang perlu dihafal"
         case .overCardLimit, .none:
             "Kartunya tidak lolos pemeriksaan"
         }

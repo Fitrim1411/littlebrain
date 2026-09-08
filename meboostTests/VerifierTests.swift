@@ -551,25 +551,85 @@ struct VerifierTests {
         #expect(measured.repeated < Verifier.echoRepeat)
     }
 
-    // MARK: - Rule 7: questions that turn on a superlative
+    // MARK: - Rule 7: questions that ask which one wins
 
     /// The measured failure this rule exists for: a Pod is the *smallest*
     /// unit Kubernetes manages, and the model asked for the largest. Every
     /// other rule passes the card, because the answer really is in the
     /// material — only the direction is wrong.
     @Test func aReversedSuperlativeIsRejected() {
-        #expect(Verifier.isSuperlative("Apa unit terbesar yang dikelola Kubernetes?"))
-        #expect(Verifier.isSuperlative("What is the smallest unit Kubernetes manages?"))
-        #expect(Verifier.isSuperlative("Bagian mana yang paling sering gagal?"))
+        #expect(Verifier.isReversibleComparison("Apa unit terbesar yang dikelola Kubernetes?"))
+        #expect(Verifier.isReversibleComparison("What is the smallest unit Kubernetes manages?"))
+        #expect(Verifier.isReversibleComparison("Bagian mana yang paling sering gagal?"))
     }
 
-    /// The guard against the rule being greedy. Comparatives are ordinary
-    /// words in perfectly good questions, and `ter-` is an ordinary prefix.
+    /// The half the first version of this rule deliberately left out, and the
+    /// evaluation run that followed produced both of these for real.
+    @Test func aComparativeThatPicksAWinnerIsRejected() {
+        #expect(Verifier.isReversibleComparison("Jenis frekuensi Wi-Fi yang lebih cepat?"))
+        #expect(Verifier.isReversibleComparison(
+            "Berapa frekuensi yang lebih cepat, 2.4 GHz atau 5 GHz?"
+        ))
+        #expect(Verifier.isReversibleComparison("Which is faster, RAM or storage?"))
+    }
+
+    /// The card that got past the first version of this rule, which looked
+    /// for "yang lebih" and found the alternatives spelled out instead.
+    @Test func aComparativeSpellingOutBothSidesIsRejected() {
+        #expect(Verifier.isReversibleComparison(
+            "Apakah frekuensi 2.4 GHz lebih cepat atau lebih lambat?"
+        ))
+        #expect(Verifier.isReversibleComparison("Mana yang lebih cepat atau lebih lambat?"))
+    }
+
+    /// The guard on the distance. Both words are present and the question is
+    /// a good one, because "atau" belongs to a list four words further on.
+    @Test func aComparativeFarFromItsOrSurvives() {
+        #expect(!Verifier.isReversibleComparison(
+            "Mengapa lebih banyak RAM mengurangi swapping atau thrashing?"
+        ))
+    }
+
+    /// The guard against the rule being greedy. "lebih" running through a
+    /// question that asks *when* rather than *which* is an ordinary word, and
+    /// `ter-` is an ordinary prefix.
     @Test func ordinaryQuestionsSurvive() {
-        #expect(!Verifier.isSuperlative("Apa yang terjadi pada RAM saat perangkat dimatikan?"))
-        #expect(!Verifier.isSuperlative("Mengapa Pod tercatat sebagai unit terpisah?"))
-        #expect(!Verifier.isSuperlative("Kapan latency lebih penting daripada throughput?"))
-        #expect(!Verifier.isSuperlative("What does a router do?"))
+        #expect(!Verifier.isReversibleComparison("Apa yang terjadi pada RAM saat perangkat dimatikan?"))
+        #expect(!Verifier.isReversibleComparison("Mengapa Pod tercatat sebagai unit terpisah?"))
+        #expect(!Verifier.isReversibleComparison("Kapan latency lebih penting daripada throughput?"))
+        #expect(!Verifier.isReversibleComparison("What does a router do?"))
+        #expect(!Verifier.isReversibleComparison("Why does more memory reduce swapping?"))
+        #expect(!Verifier.isReversibleComparison("Why is RAM faster than storage?"))
+    }
+
+    // MARK: - Rule 8: answers that stop being true
+
+    /// The measured failure: a train timetable produced "Berapa harga tiket
+    /// kelas ekonomi untuk perjalanan dari Bandung ke Jakarta?", which every
+    /// rule above accepts because the price really is in the material.
+    @Test func pricesAndScheduleTimesAreRejected() {
+        #expect(Verifier.isPerishable("Rp 150.000"))
+        #expect(Verifier.isPerishable("$12.50"))
+        #expect(Verifier.isPerishable("04.30"))
+        #expect(Verifier.isPerishable("Pukul 17.05"))
+        #expect(Verifier.isPerishable("05.30, 07.15 dan 09.40"))
+    }
+
+    /// The card the first version of this rule let through: its question said
+    /// "waktu" where the schedule list said "time". The answer alone decides
+    /// now, so no word can be missing from it.
+    @Test func theCardThatEscapedTheScheduleWordList() {
+        #expect(Verifier.isPerishable("17.05"))
+    }
+
+    /// The shapes that look like money and time but are neither. A unit is
+    /// what tells a measurement apart from a departure.
+    @Test func measurementsAndPlainNumbersSurvive() {
+        #expect(!Verifier.isPerishable("1.50 mikrodetik"))
+        #expect(!Verifier.isPerishable("1.50 jam"))
+        #expect(!Verifier.isPerishable("2 persen"))
+        #expect(!Verifier.isPerishable("100 Mbps"))
+        #expect(!Verifier.isPerishable("Data yang benar-benar sampai per satuan waktu"))
     }
 
     // MARK: - What the user is told when nothing survives (20)
@@ -639,7 +699,7 @@ struct VerifierTests {
             .guessableAnswer, .answerRepeatsQuestion, .answerNotInSource,
             .duplicateWithinBatch, .questionTooLong, .tooFewOptions,
             .answerNotAmongOptions, .repeatedOption, .wrongLanguage,
-            .superlativeQuestion
+            .reversibleComparison, .perishableAnswer
         ]
         for reason in Verifier.Rejection.allCases {
             let correction = CaptureAgent.correction(for: reason)

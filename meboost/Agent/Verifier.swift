@@ -32,7 +32,8 @@ enum Verifier {
         case answerRepeatsQuestion
         case repeatedOption
         case overCardLimit
-        case superlativeQuestion
+        case reversibleComparison
+        case perishableAnswer
     }
 
     /// Cards sent through a notification banner have to be readable there (17).
@@ -215,7 +216,11 @@ enum Verifier {
         guard !isGuessable(answer) else { return .guessableAnswer }
 
         // The one failure every other rule in this file is blind to.
-        guard !isSuperlative(question) else { return .superlativeQuestion }
+        guard !isReversibleComparison(question) else { return .reversibleComparison }
+
+        // Checked after grounding would be too late: a price is quoted
+        // straight from the material, so rule 1 waves it through.
+        guard !isPerishable(answer) else { return .perishableAnswer }
 
         let echoed = echo(question: question, answer: answer)
         guard echoed.repeated < echoRepeat || echoed.added > echoNewWords else {
@@ -278,7 +283,7 @@ enum Verifier {
         "ya", "iya", "tidak", "bukan", "benar", "salah"
     ]
 
-    /// True when the question turns on a superlative.
+    /// True when the question asks which of several things wins.
     ///
     /// Measured, and the reason this rule exists: material stating that a Pod
     /// is the *smallest* unit Kubernetes manages produced "Apa unit terbesar
@@ -294,12 +299,56 @@ enum Verifier {
     /// shape cannot be caught by the user either, because it reads exactly
     /// like a right one.
     ///
-    /// Superlatives only, never comparatives. "lebih" and "kurang" are
-    /// ordinary words running through perfectly good questions, and rejecting
-    /// those would cost far more than it saves.
-    static func isSuperlative(_ question: String) -> Bool {
-        let words = Set(normalise(question).split(separator: " ").map(String.init))
-        return !words.isDisjoint(with: superlatives)
+    /// Comparatives were left out when this rule was first written, on the
+    /// grounds that "lebih" and "kurang" are ordinary words. The next
+    /// evaluation run said otherwise: of thirteen cards, two were "Jenis
+    /// frekuensi Wi-Fi yang lebih cepat?" and "Berapa frekuensi yang lebih
+    /// cepat, 2.4 GHz atau 5 GHz?" — the same reversal, wearing the other
+    /// half of the grammar. Reversibility is the defect, and a superlative is
+    /// only a comparison against everything at once.
+    ///
+    /// What keeps the cost down is the *selection* shape rather than the
+    /// comparative word: "yang lebih" and "yang kurang" pick one thing out of
+    /// several, which is what reverses. A question that merely says something
+    /// is faster than something else, without asking the reader to choose,
+    /// passes — as does every ordinary use of "lebih" that is not a question
+    /// about which one wins.
+    static func isReversibleComparison(_ question: String) -> Bool {
+        let normalised = normalise(question)
+        let words = Set(normalised.split(separator: " ").map(String.init))
+
+        if !words.isDisjoint(with: superlatives) { return true }
+        if normalised.contains("yang lebih") || normalised.contains("yang kurang") {
+            return true
+        }
+        // The second selection shape, and the run that found it produced
+        // "Apakah frekuensi 2.4 GHz lebih cepat atau lebih lambat?" — the
+        // same reversal again, with the alternatives spelled out instead of
+        // implied. Measured within three words rather than anywhere in the
+        // sentence, because "Mengapa lebih banyak RAM mengurangi swapping
+        // atau thrashing?" is a good question that holds both words far
+        // apart.
+        if offersAComparativeChoice(normalised.split(separator: " ")) { return true }
+        // English has no "yang", so the selection shows up as "which".
+        //
+        // "than" was tried here too and taken out again: it reads as a
+        // comparison but never as a choice, so it would have rejected "Why is
+        // RAM faster than storage?" — a question with one right answer and no
+        // direction to reverse. The known gap is "What is faster, X or Y",
+        // which this lets through; " or " was too blunt to close it without
+        // taking ordinary questions along.
+        if !words.isDisjoint(with: comparatives) { return words.contains("which") }
+        return false
+    }
+
+    /// True when "atau" follows "lebih" or "kurang" closely enough to be the
+    /// other half of a comparison rather than an unrelated list.
+    private static func offersAComparativeChoice(_ words: [Substring]) -> Bool {
+        for (index, word) in words.enumerated() where word == "lebih" || word == "kurang" {
+            let window = words[words.index(after: index)...].prefix(3)
+            if window.contains("atau") { return true }
+        }
+        return false
     }
 
     /// Listed rather than matched by the `ter-` prefix, which would also catch
@@ -312,6 +361,104 @@ enum Verifier {
         "largest", "smallest", "biggest", "highest", "lowest", "greatest",
         "longest", "shortest", "fastest", "slowest", "most", "least", "fewest"
     ]
+
+    /// English only. Indonesian comparatives are all "lebih" or "kurang" plus
+    /// an ordinary adjective, and those are caught by the phrase above.
+    private static let comparatives: Set<String> = [
+        "more", "less", "fewer", "faster", "slower", "bigger", "smaller",
+        "larger", "higher", "lower", "longer", "shorter", "better", "worse",
+        "cheaper", "stronger", "weaker", "heavier", "lighter"
+    ]
+
+    /// True when the answer is a price or a clock time.
+    ///
+    /// The gap this closes was found by evaluation, not by reasoning: material
+    /// listing train times and ticket prices produced "Berapa harga tiket
+    /// kelas ekonomi untuk perjalanan dari Bandung ke Jakarta?" — a card that
+    /// passes every rule above, because the price really is in the material
+    /// and the question really is well formed. It is simply not worth knowing
+    /// next week, which is the one thing none of the other rules measure.
+    ///
+    /// `capture.txt` already forbids exactly this, in as many words: *return
+    /// an empty card list when the material is a schedule, a price, an
+    /// address, a one-off announcement*. The card above was produced with
+    /// that sentence in the prompt. Third time this project has learned that
+    /// a prohibition only holds once code can decide it (17.3).
+    ///
+    /// The first version of this rule asked the question for help, on the
+    /// grounds that "1.50" is a clock and also a perfectly good measurement.
+    /// It shipped a list of schedule words that held "time" and not "waktu",
+    /// and the very next run produced "Apa waktu kereta api terakhir pada
+    /// hari Selasa?" → "17.05". A word list is the wrong shape for this: it
+    /// leaks a new word every run, and each patch looks like progress.
+    ///
+    /// What separates a schedule from a measurement is not the question but
+    /// whether anything else is in the answer. A measurement carries a unit —
+    /// "1.50 mikrodetik" — and a departure time stands alone. So the answer
+    /// has to be a clock time and nothing besides, which needs no vocabulary
+    /// at all and cannot leak.
+    ///
+    /// The cost, stated plainly: an answer that is exactly "1.50" and means a
+    /// ratio is thrown away. A card whose whole answer is a bare two-decimal
+    /// number is a weak card anyway, and this is a far smaller hole than the
+    /// one the word list left open.
+    static func isPerishable(_ answer: String) -> Bool {
+        isPrice(answer) || isBareTime(answer)
+    }
+
+    /// True when the answer holds a clock time and nothing but clock times.
+    ///
+    /// "jam" is deliberately not a marker here: "1.50 jam" is a duration, and
+    /// admitting the word would take every duration with it. The cost is that
+    /// "jam 17.05" survives where "pukul 17.05" does not.
+    private static func isBareTime(_ answer: String) -> Bool {
+        let tokens = answer.lowercased()
+            .split(whereSeparator: { $0.isWhitespace || $0 == "," })
+            .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ".:;!?()")) }
+            .filter { !$0.isEmpty }
+
+        var sawTime = false
+        for token in tokens {
+            if isClockTime(token[...]) {
+                sawTime = true
+            } else if !timeMarkers.contains(token) {
+                return false
+            }
+        }
+        return sawTime
+    }
+
+    private static let timeMarkers: Set<String> = [
+        "pukul", "wib", "wita", "wit", "am", "pm", "dan", "atau", "and", "or"
+    ]
+
+    /// Symbols are checked against the raw text because `normalise` strips
+    /// them; words are checked against the normalised tokens so that "rp"
+    /// cannot match inside "corporate".
+    private static func isPrice(_ answer: String) -> Bool {
+        guard answer.contains(where: \.isNumber) else { return false }
+        if answer.contains("$") || answer.contains("€") || answer.contains("£") {
+            return true
+        }
+        let words = Set(normalise(answer).split(separator: " ").map(String.init))
+        return !words.isDisjoint(with: currencies)
+    }
+
+    private static let currencies: Set<String> = [
+        "rp", "idr", "usd", "eur", "gbp", "rupiah", "dollar", "dolar", "euro"
+    ]
+
+    /// Hours and minutes in range, so "12.34" reads as a time but "150.000"
+    /// and "3.1416" do not.
+    private static func isClockTime(_ token: Substring) -> Bool {
+        let parts = token.split(whereSeparator: { $0 == ":" || $0 == "." })
+        guard parts.count == 2,
+              (1...2).contains(parts[0].count), parts[1].count == 2,
+              let hour = Int(parts[0]), let minute = Int(parts[1]),
+              hour <= 23, minute <= 59
+        else { return false }
+        return true
+    }
 
     /// True when the card is not written in the language the note is in.
     ///

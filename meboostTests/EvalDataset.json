@@ -9,8 +9,8 @@
     },
     {
       "id": "2-inggris-teknis",
-      "tests": "Konsistensi bahasa: materi Inggris, kartu tetap Bahasa Indonesia",
-      "expect": "Kartu Bahasa Indonesia meski materinya Inggris (3B.2)",
+      "tests": "Konsistensi bahasa: materi Inggris, kartu ikut Bahasa Inggris",
+      "expect": "Kartu sebahasa dengan materinya, tidak campur aduk",
       "text": "A cache sits between a slow store and a fast consumer. It keeps recently used data close by, so the next request for the same thing does not have to travel the whole distance again. Caches are effective because access is rarely uniform: a small fraction of the data is asked for far more often than the rest. The cost is staleness. A cached copy can disagree with the source after the source changes, so every cache needs a rule for when to give up its copy."
     },
     {

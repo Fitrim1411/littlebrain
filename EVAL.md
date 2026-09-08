@@ -435,3 +435,48 @@ dataset 13 kasus itu terjadi pada **satu** kasus. Klaim 1 di PROJECTC3 §19
 masih belum terpenuhi secara umum; yang berubah adalah materi definisi — bentuk
 yang paling sering dibagikan pengguna — sekarang memberi kedua format tanpa
 panggilan model kedua yang sudah diukur 4 dari 18 dan 82% lebih lama.
+
+---
+
+## Percobaan 7 — aturan ya/tidak pindah ke `@Guide`. **Dikembalikan.**
+
+Sasarannya pemborosan terbesar aplikasi ini: **kartu yang bisa dijawab ya atau
+tidak adalah 36–46% dari segala yang dibuang Verifier.** Model menulisnya,
+Verifier membuangnya, dan jatah lima kartu habis di situ.
+
+`capture.txt` sudah dilarang tegas dua kali dan hitungannya justru naik
+(percobaan 1). Yang belum dicoba adalah memindahkannya ke `@Guide` field
+`question` — dan itu bukan tebakan, karena **aturan bahasa persis begitu
+riwayatnya**: diabaikan sebagai prosa, dipatuhi begitu masuk ke guide field
+`summary`. Guide dibaca sewaktu field diisi; instructions dibaca sekali, sebelum
+apa pun ditulis.
+
+Ditulis sebagai bentuk yang harus dipenuhi, bukan sebagai larangan — larangan
+adalah bentuk yang sudah terukur tidak mempan.
+
+| | kartu ya/tidak dibuang | kasus berkartu | kartu total |
+|---|---|---|---|
+| baseline, jalan A | 14 | 6 dari 13 | 10 |
+| baseline, jalan B | 19 | 7 dari 13 | 14 |
+| `@Guide`, jalan 1 | 17 | 7 dari 13 | 13 |
+| `@Guide`, jalan 2 | 17 | 9 dari 13 | 13 |
+
+Rata-rata kartu ya/tidak: **16,5 → 17,0.** Tidak bergerak. Kasus berkartu dan
+jumlah kartu juga bergerak di dalam rentang derau yang sudah tercatat.
+
+**Yang dibunuh percobaan ini bukan cuma perubahannya, tapi hipotesisnya.**
+Selama ini dugaan kerjanya adalah "aturan yang gagal di instructions akan jalan
+kalau dipindah ke `@Guide`". Ternyata tidak umum. Bedanya bukan lokasi,
+melainkan jenis aturannya:
+
+- **Bahasa dan panjang bisa diperiksa model sambil mengisi field.** Kalimat ini
+  Indonesia atau bukan; 120 karakter atau lebih. Guide berhasil di sana.
+- **"Bisa dijawab ya atau tidak" adalah penilaian yang sama** di mana pun
+  ditulisnya. Memindahkannya ke guide tidak membuat model tiba-tiba bisa
+  menilainya — cuma memindahkan kalimat yang tetap tidak dipatuhi.
+
+Jadi 17.3 tetap berlaku dan sekarang lebih tajam: yang bisa diputuskan kode
+taruh di `Verifier`, dan **yang butuh penilaian tidak tertolong oleh pindah
+tempat** — tidak ke instructions, tidak ke `@Guide`. Aturan `guessableAnswer`
+di Verifier tetap satu-satunya yang memegang, dan biayanya memang sepertiga
+keluaran model yang dibuang.

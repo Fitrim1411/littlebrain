@@ -100,13 +100,16 @@ final class ShareViewController: UIViewController {
     /// of pure whitespace through: it saved a blank note and still told the
     /// user "Tersimpan".
     private func textCapture(_ text: String?) -> PendingCapture? {
-        guard let cleaned = text?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !cleaned.isEmpty else { return nil }
+        guard let text else { return nil }
+        let cleaned = clean(text)
+        guard !cleaned.isEmpty else { return nil }
         return PendingCapture(rawText: cleaned, sourceType: .text)
     }
 
+    /// Screenshots go through the same cleaner: a captured article carries the
+    /// same footer, and OCR reads it as faithfully as it reads the body.
     private func clean(_ text: String) -> String {
-        text.trimmingCharacters(in: .whitespacesAndNewlines)
+        CapturedText.withoutAttribution(text)
     }
 
     private func loadImageData(from provider: NSItemProvider) async -> Data? {

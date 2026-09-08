@@ -98,6 +98,22 @@ karangan model, bukan sampah input.
 Saat user memblok teks, ia sedang menyatakan bagian mana yang penting. Itu
 kurasi gratis yang tidak dimiliki jalur otomatis mana pun.
 
+**Satu pengecualian, ditambahkan setelah dipakai sungguhan:**
+`Shared/CapturedText.swift` membuang baris atribusi **di ekor** teks — baris
+yang memuat tautan, atau diawali "Sumber:", "Artikel ini telah tayang", dan
+sejenisnya.
+
+Ini tidak membantah klaim kurasi di atas, justru menegakkannya. Situs berita
+Indonesia (Kompas, Detik, Tribun) menyuntikkan baris atribusi ke clipboard
+*setelah* seleksi user berakhir. Baris itu bukan pilihan user, dan tanpa
+pembersihan ia masuk ke `rawText` — yang menjadi haystack Verifier, sehingga
+kartu **tentang baris itu** lolos aturan 1 dengan sah, persis seperti yang
+diperingatkan paragraf di atas.
+
+Yang tetap berlaku: tidak ada parsing HTML, tidak ada tebakan iklan atau
+navigasi, tidak ada selector untuk dijaga. Hanya ekor yang dibaca, dan kalau
+pembersihan menyisakan teks kosong, teks asli dikembalikan utuh.
+
 | Kelebihan | Sebab |
 |---|---|
 | Tidak ada iklan, navigasi, atau footer | User yang memilih teksnya |

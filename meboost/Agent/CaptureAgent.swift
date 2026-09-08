@@ -150,17 +150,47 @@ struct CaptureAgent {
             AppLog.agent.notice("Capture truncated note=\(noteID), \(dropped) section(s) dropped")
         }
 
+        // Cut out of the material itself, with no model involved. See
+        // `DefinitionCards` for why this one exception exists and what it
+        // costs; in short, the user asked for it after three model-side
+        // attempts were built, measured and reverted.
+        //
+        // Read from `rawText` rather than `modelText`, because the card has to
+        // be in the note's language and `modelText` may be the translation.
+        //
+        // Cut *before* the model runs, and that placement is the point. The
+        // first version cut afterwards, and a rate-limited model meant the
+        // function returned before ever reaching it — the one card that needs
+        // no model was the one a busy model took away. Measured: an eval run
+        // where the model was busy seven times cut zero definitions from
+        // material that plainly defined its terms.
+        let defined = DefinitionCards.extract(from: note.rawText)
+        if !defined.isEmpty {
+            AppLog.agent.notice("Capture cut \(defined.count) definition card(s) for note=\(noteID)")
+        }
+
         var pass: Draft
         do {
             pass = try await read(chunks, note: note, store: store, language: language,
                                   correction: "", report: report)
         } catch let error as AgentError {
+            // The model is gone, and the definitions are not. Saving them beats
+            // handing back a failure for material that answers itself.
+            if await saveDefinitionsOnly(
+                defined, noteID: noteID, modelText: modelText,
+                rawText: note.rawText, language: language
+            ) {
+                await report(.done)
+                return .created(cards: defined.count)
+            }
             return .failed(error)
         } catch {
             return .failed(.failed("unexpected"))
         }
 
-        guard !pass.cards.isEmpty else {
+        // `defined` counts here too: material the model made nothing of can
+        // still define its own terms, and that note used to come back empty.
+        guard !pass.cards.isEmpty || !defined.isEmpty else {
             AppLog.agent.notice("Capture produced no cards for note=\(noteID)")
             // Still saved: the translation and summary are worth keeping even
             // when no card survived, and the note must not look unprocessed.
@@ -177,10 +207,14 @@ struct CaptureAgent {
         let grounding = await Self.groundingText(
             modelText: modelText, rawText: note.rawText, cardLanguage: language
         )
-        var proposed = pass.cards.count
+        // Definitions first, so that when there are more than five good cards
+        // it is the model's that give way. That is the user's stated priority,
+        // and the whole reason this path exists.
+        var proposed = pass.cards.count + defined.count
         var (saved, rejection) = await save(
             noteID: noteID, modelText: modelText, grounding: grounding,
-            language: language, summary: pass.summary, tags: pass.tags, cards: pass.cards
+            language: language, summary: pass.summary, tags: pass.tags,
+            cards: defined + pass.cards
         )
 
         // "result not ok -> ulang", which the loop 1 diagram has always said
@@ -224,6 +258,33 @@ struct CaptureAgent {
         }
         if saved == 0 { return .allRejected(rejection) }
         return dropped > 0 ? .createdPartially(cards: saved, sectionsDropped: dropped) : .created(cards: saved)
+    }
+
+    /// Saves the definition cards on their own, for when the model never got
+    /// to run. Returns whether any survived.
+    ///
+    /// `rawText` is the grounding here rather than the full `groundingText`,
+    /// which wants a summary the model never produced. These answers are
+    /// copied from the material word for word, so the material itself is all
+    /// rule 1 needs.
+    private func saveDefinitionsOnly(
+        _ cards: [GeneratedCard],
+        noteID: UUID,
+        modelText: String,
+        rawText: String,
+        language: Locale.Language
+    ) async -> Bool {
+        guard !cards.isEmpty else { return false }
+        let result = await save(
+            noteID: noteID, modelText: modelText, grounding: rawText,
+            language: language, summary: "", tags: [], cards: cards
+        )
+        if result.saved > 0 {
+            AppLog.agent.notice(
+                "Capture saved \(result.saved) definition card(s) without the model, note=\(noteID)"
+            )
+        }
+        return result.saved > 0
     }
 
     /// What to tell the model about its own last attempt, or nothing when the

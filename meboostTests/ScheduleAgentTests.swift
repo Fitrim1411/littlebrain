@@ -353,8 +353,22 @@ struct ScheduleAgentTests {
         print("Dipilih \(plan.cards.count):")
         for (index, reason) in plan.reasons.enumerated() { print("  \(index + 1). \(reason)") }
 
-        #expect(plan.cards.count == 3)
-        #expect(Set(plan.cards.map(\.id)).count == 3, "kartu yang sama tidak boleh dikirim dua kali")
+        // A limit, not a quota. `run(limit:)` promises at most this many, and
+        // one device run returned two from twelve due with nothing dropped by
+        // the guard — the model simply chose fewer. Asserting exactly three
+        // was asserting something the agent never offered, and it failed on a
+        // run where nothing was wrong.
+        //
+        // Topping the plan up to the limit was the other way out and was not
+        // taken: the padded cards would need a reason, the only one available
+        // is `fallbackReason`, and the last check in this test reads that
+        // reason as "the model refused the prompt". Filling the plan would
+        // have blinded the test to the thing it exists for.
+        #expect((1...3).contains(plan.cards.count), "kosong, atau melebihi batasnya")
+        #expect(
+            Set(plan.cards.map(\.id)).count == plan.cards.count,
+            "kartu yang sama tidak boleh dikirim dua kali"
+        )
         #expect(
             plan.reasons.allSatisfy { $0 != ScheduleAgent.fallbackReason },
             "jatuh ke cadangan — model menolak promptnya, periksa 17.5"

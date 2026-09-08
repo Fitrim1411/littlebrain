@@ -252,6 +252,8 @@ struct CaptureAgent {
             return "Your last attempt was rejected: the cards were written in the wrong language. Follow the language rule in the instructions for every field."
         case .reversibleComparison:
             return "Your last attempt was rejected: the questions asked which of several things was the largest, the fastest, or more than another. Those reverse easily and cannot be checked. Ask what something is, what it does, or why it happens instead."
+        case .quantityWithoutANumber:
+            return "Your last attempt was rejected: a question asked how much or how many, and the answer was the name of a concept instead of an amount. If the material gives a number, ask for it and answer with it. If it only names something, ask what that thing is called instead."
         case .perishableAnswer:
             return "Your last attempt was rejected: the answers were prices or clock times. Those stop being true and are looked up, not learned. Ask about the ideas in the material, and skip it entirely if it holds nothing but a schedule or a price list."
         // Nothing a second attempt changes: the material genuinely repeats a

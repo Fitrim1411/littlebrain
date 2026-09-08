@@ -670,6 +670,89 @@ struct VerifierTests {
         #expect(Verifier.isPerishable(question: "Berapa biaya tiketnya?", answer: "150 ribu"))
     }
 
+    // MARK: - Rule 9: "berapa" answered with a name
+
+    /// The commonest defect in real output — eight of these across four device
+    /// runs. The material defines a term, and the model turns the definition
+    /// inside out until the question asks for a duration that has no answer.
+    @Test func aQuantityQuestionAnsweredWithANameIsRejected() {
+        #expect(Verifier.asksAQuantityWithoutOne(
+            question: "Berapa jumlah data yang dapat ditransfer per unit waktu?",
+            answer: "Bandwidth"
+        ))
+        #expect(Verifier.asksAQuantityWithoutOne(
+            question: "Berapa banyak paket data yang tidak mencapai tujuan?",
+            answer: "Packet Loss"
+        ))
+        #expect(Verifier.asksAQuantityWithoutOne(
+            question: "Berapa banyak program yang dapat berjalan bersamaan?", answer: "RAM"
+        ))
+        #expect(Verifier.asksAQuantityWithoutOne(
+            question: "How much data can be transferred per unit of time?", answer: "Bandwidth"
+        ))
+    }
+
+    /// The card the first draft of this rule would have cost, kept as the
+    /// reason the trigger is narrow.
+    ///
+    /// It sits in `realAnswers` above, under a heading saying none of those
+    /// may be lost, and it asks "berapa lama" — a duration, which "Latency"
+    /// answers badly but which the rule has no business judging. Narrowing to
+    /// counting and amount left it alone, and settled the disagreement with
+    /// the rubric without either side having to be wrong.
+    @Test func theRubricScoredCardIsLeftAlone() {
+        #expect(!Verifier.asksAQuantityWithoutOne(
+            question: "Berapa lama waktu yang dibutuhkan untuk paket data mencapai destinasi?",
+            answer: "Latency"
+        ))
+        // And when the rule does fire, it is fixable rather than final.
+        #expect(CaptureAgent.correction(for: .quantityWithoutANumber) != nil)
+    }
+
+    /// The card that caught the greedy first draft: "permanently" is a real
+    /// answer to how long, and duration questions are out of scope.
+    @Test func durationQuestionsAnsweredInWordsSurvive() {
+        #expect(!Verifier.asksAQuantityWithoutOne(
+            question: "How long does storage keep data?",
+            answer: "Permanently, even after the device powers down"
+        ))
+        #expect(!Verifier.asksAQuantityWithoutOne(
+            question: "Berapa lama waktu yang diberikan setiap program?", answer: "Singkat"
+        ))
+    }
+
+    /// Same shape, real number, and these are good cards. Number words matter
+    /// as much as digits — "dua" and "one" carry no digit at all.
+    @Test func aQuantityQuestionAnsweredWithANumberSurvives() {
+        #expect(!Verifier.asksAQuantityWithoutOne(
+            question: "Berapa banyak frekuensi utama yang digunakan router WiFi?", answer: "dua"
+        ))
+        #expect(!Verifier.asksAQuantityWithoutOne(
+            question: "Berapa banyak instruksi yang dapat dilakukan prosesor?",
+            answer: "Satu instruksi."
+        ))
+        #expect(!Verifier.asksAQuantityWithoutOne(
+            question: "Berapa banyak bit dalam UUID?", answer: "128"
+        ))
+        #expect(!Verifier.asksAQuantityWithoutOne(
+            question: "How many frequencies does WiFi use?", answer: "Two"
+        ))
+    }
+
+    /// The rule must not reach questions that never asked for an amount.
+    @Test func questionsThatAskSomethingElseAreUntouched() {
+        #expect(!Verifier.asksAQuantityWithoutOne(
+            question: "Apa itu bandwidth?", answer: "Jumlah data per satuan waktu"
+        ))
+        #expect(!Verifier.asksAQuantityWithoutOne(
+            question: "Mengapa RAM penuh membuat perangkat lambat?",
+            answer: "Sistem memindahkan isinya ke penyimpanan yang lebih lambat"
+        ))
+        #expect(!Verifier.asksAQuantityWithoutOne(
+            question: "How does a router work?", answer: "It forwards packets between networks"
+        ))
+    }
+
     /// The shapes that look like money and time but are neither. A unit is
     /// what tells a measurement apart from a departure, and a number is only
     /// a price when something asked for one.
@@ -761,7 +844,7 @@ struct VerifierTests {
             .guessableAnswer, .answerRepeatsQuestion, .answerNotInSource,
             .duplicateWithinBatch, .questionTooLong, .tooFewOptions,
             .answerNotAmongOptions, .repeatedOption, .wrongLanguage,
-            .reversibleComparison, .perishableAnswer
+            .reversibleComparison, .perishableAnswer, .quantityWithoutANumber
         ]
         for reason in Verifier.Rejection.allCases {
             let correction = CaptureAgent.correction(for: reason)

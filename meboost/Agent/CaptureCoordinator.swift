@@ -212,6 +212,8 @@ extension CaptureAgent.Outcome {
             "Ada kartu yang kosong"
         case .reversibleComparison:
             "Kartunya menanyakan mana yang paling besar atau mana yang lebih cepat, dan arah perbandingan seperti itu sering terbalik"
+        case .quantityWithoutANumber:
+            "Pertanyaannya menanyakan berapa, tapi jawabannya nama sebuah istilah, bukan angka"
         case .perishableAnswer:
             "Jawabannya berupa harga atau jam, dan itu bukan sesuatu yang perlu dihafal"
         case .overCardLimit, .none:

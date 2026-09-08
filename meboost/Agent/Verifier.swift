@@ -34,6 +34,7 @@ enum Verifier {
         case overCardLimit
         case reversibleComparison
         case perishableAnswer
+        case quantityWithoutANumber
     }
 
     /// Cards sent through a notification banner have to be readable there (17).
@@ -244,6 +245,10 @@ enum Verifier {
             return .perishableAnswer
         }
 
+        guard !asksAQuantityWithoutOne(question: question, answer: answer) else {
+            return .quantityWithoutANumber
+        }
+
         guard !isRestatement(echo(question: question, answer: answer)) else {
             return .answerRepeatsQuestion
         }
@@ -389,6 +394,73 @@ enum Verifier {
         "more", "less", "fewer", "faster", "slower", "bigger", "smaller",
         "larger", "higher", "lower", "longer", "shorter", "better", "worse",
         "cheaper", "stronger", "weaker", "heavier", "lighter"
+    ]
+
+    /// True when the question asks how much and the answer is a name.
+    ///
+    /// The commonest defect in the cards this app actually produces — eight
+    /// across four device runs, more than any other single shape:
+    ///
+    /// ```
+    /// Berapa jumlah data yang dapat ditransfer per unit waktu? -> Bandwidth
+    /// Berapa waktu yang dibutuhkan satu paket data sampai?     -> Latency
+    /// Berapa banyak paket data yang tidak mencapai tujuan?     -> Packet Loss
+    /// ```
+    ///
+    /// The material says "Latency adalah waktu yang dibutuhkan…" and the model
+    /// turns the definition inside out. Latency is not an amount of time, it
+    /// is the *name* of one, so the question cannot be answered as asked: the
+    /// reader reaches for a duration and there is none.
+    ///
+    /// Against a recorded judgement, and worth saying plainly. One of these —
+    /// "Berapa lama waktu yang dibutuhkan untuk paket data mencapai
+    /// destinasi?" -> "Latency" — sits in `realAnswers` in the tests, a list
+    /// headed "cards the rubric scored 11 or better, none of these may be
+    /// lost". The rubric read the content, which is sound; this rule reads the
+    /// interrogative, which is not. Both can be true, and the card is still
+    /// one a student cannot answer.
+    ///
+    /// So the rejection is fixable rather than final: the retry tells the
+    /// model to ask "apa nama" or to answer with a number, and a card is only
+    /// lost when that also fails.
+    static func asksAQuantityWithoutOne(question: String, answer: String) -> Bool {
+        asksAQuantity(question) && !isQuantity(answer)
+    }
+
+    /// Counting and amount only, never duration or distance.
+    ///
+    /// "berapa" on its own was tried and an existing test caught it: "How long
+    /// does storage keep data?" answered "Permanently, even after the device
+    /// powers down" is a good card, and "permanently" is a real answer to how
+    /// long. Duration and distance take qualitative answers; how *many* and
+    /// how *much* do not.
+    ///
+    /// Closing that by listing duration words — permanently, selamanya,
+    /// seketika — was the other option, and it is the shape this file has
+    /// twice learned to avoid: a list that leaks one word per run.
+    private static func asksAQuantity(_ question: String) -> Bool {
+        let normalised = normalise(question)
+        return [
+            "berapa banyak", "berapa jumlah", "berapa persen", "berapa kali",
+            "how many", "how much"
+        ].contains(where: normalised.contains)
+    }
+
+    /// Digits, or a number written out. Checked against the raw split rather
+    /// than `significantWords`, which drops everything of three letters or
+    /// fewer — and that is most of the words this has to find.
+    private static func isQuantity(_ answer: String) -> Bool {
+        if answer.contains(where: \.isNumber) { return true }
+        let words = Set(normalise(answer).split(separator: " ").map(String.init))
+        return !words.isDisjoint(with: numberWords)
+    }
+
+    private static let numberWords: Set<String> = [
+        "nol", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh",
+        "delapan", "sembilan", "sepuluh", "belas", "puluh", "ratus", "ribu",
+        "juta", "miliar", "setengah", "seperempat", "semua", "tidak",
+        "zero", "one", "two", "three", "four", "five", "six", "seven",
+        "eight", "nine", "ten", "half", "quarter", "dozen", "none", "all"
     ]
 
     /// True when the answer is a comparison with nothing to compare against.

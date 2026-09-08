@@ -282,7 +282,7 @@ struct CaptureAgent {
                 await report(.reading(chunk: chunk.index + 1, of: chunks.count))
             }
             do {
-                let set = try await generate(
+                let set = try await generateRetryingWhenBusy(
                     chunk: chunk, note: note, store: store,
                     replyIn: language, correction: correction
                 )
@@ -299,6 +299,44 @@ struct CaptureAgent {
             }
         }
         return draft
+    }
+
+    /// One retry on `.busy`, and only on `.busy`.
+    ///
+    /// Rate limiting is the one failure whose own message tells the user to do
+    /// what this code can do itself — "coba lagi sebentar". It clears in about
+    /// a second, and it fires precisely when several captures land at once:
+    /// `processPending` starts every queued note in its own task, so three
+    /// notes shared into a closed app become three concurrent sessions that
+    /// defeat one another (`concurrentRequests`), and all three fail together.
+    /// Measured on device, not assumed — five `busy` failures in one run.
+    ///
+    /// Once, not a loop, and it is the only error retried here. Everything
+    /// else is either permanent or already handled by the Verifier's own
+    /// second attempt, and a model still busy a second later means something
+    /// longer is wrong — better said than hidden behind a spinner.
+    private func generateRetryingWhenBusy(
+        chunk: TextChunker.Chunk,
+        note: NoteSnapshot,
+        store: NoteStore,
+        replyIn language: Locale.Language,
+        correction: String
+    ) async throws -> GeneratedCardSet {
+        do {
+            return try await generate(
+                chunk: chunk, note: note, store: store,
+                replyIn: language, correction: correction
+            )
+        } catch AgentError.busy {
+            AppLog.agent.notice("Model busy, retrying chunk \(chunk.index) once")
+            // `try?`: a cancelled sleep must not become a second error class
+            // for `read` to sort out. The retry below fails fast anyway.
+            try? await Task.sleep(for: .seconds(1))
+            return try await generate(
+                chunk: chunk, note: note, store: store,
+                replyIn: language, correction: correction
+            )
+        }
     }
 
     // MARK: - Model

@@ -138,6 +138,11 @@ struct EvalRunnerTests {
             if cards.isEmpty { print("      (tidak ada kartu)") }
             // The half that has never been visible. A count of rejections says
             // a rule fired; only the card says whether it should have.
+            //
+            // Trustworthy only when this test runs alone — `Verifier.discarded`
+            // is one collector for the process, and a parallel suite writes
+            // into it too. The counts above are unaffected; they are read back
+            // from the store.
             for card in rejected {
                 print("      DIBUANG [\(card.reason.rawValue)] \(card.question)")
                 print("        -> \(card.answer)")

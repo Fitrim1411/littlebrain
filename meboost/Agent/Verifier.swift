@@ -195,6 +195,12 @@ enum Verifier {
     /// Everything thrown away since `resetDiscarded`. Not cleared by `review`
     /// itself: one capture calls it once per pass, and the retry pass is
     /// exactly the part worth seeing.
+    ///
+    /// One collector for the whole process, and that is its limit: Swift
+    /// Testing runs suites in parallel, so a full test run mixes the unit
+    /// tests' own fixtures into the evaluation's report. Measured — a run of
+    /// the whole suite attributed "Solid gold and hope" to real material.
+    /// Read it from a run of the evaluation on its own.
     static var discarded: [Discarded] = []
 
     static func resetDiscarded() { discarded.removeAll() }

@@ -67,19 +67,38 @@ struct NoteDetailView: View {
                 // attempt came back empty. Only offered when there is nothing
                 // to lose — a note that already has cards would only collect
                 // more, which is a different request.
-                if note.cards.isEmpty && !coordinator.isProcessing(note.id) {
+                // Offered whatever the note already holds, not only when it
+                // holds nothing. The old gate was `note.cards.isEmpty`, and a
+                // note whose material is wrong is the case that needs this
+                // most while failing that test: it produced cards, they are
+                // simply about the wrong thing.
+                if !coordinator.isProcessing(note.id) {
                     Button {
                         coordinator.retry(noteID: note.id, container: context.container)
                     } label: {
-                        Label("Coba buat lagi", systemImage: "arrow.clockwise")
+                        Label(
+                            note.cards.isEmpty ? "Coba buat lagi" : "Buat kartu lagi",
+                            systemImage: "arrow.clockwise"
+                        )
                     }
                 }
             }
 
-            Section("Teks asli") {
-                Text(note.rawText)
+            Section {
+                TextField("Teksnya kosong", text: $note.rawText, axis: .vertical)
                     .font(.callout)
-                    .textSelection(.enabled)
+                    .lineLimit(3...20)
+            } header: {
+                Text("Teks asli")
+            } footer: {
+                // The dead end this closes was found in use, not in a test.
+                // Dictating "fotosintesis" to Siri saved "photosynthetic":
+                // the transcription happens in the system, and the app is
+                // handed a finished String. Cards were then built faithfully
+                // from the wrong word, so the note failed no check and offered
+                // no way back — the material was fixed for good and the retry
+                // button was hidden precisely because cards existed (20).
+                Text("Kalau teksnya salah dengar atau kepotong, betulkan di sini lalu buat kartunya lagi. Kartu lama tetap ada — hapus yang tidak kamu pakai.")
             }
 
             Section("Sumber") {

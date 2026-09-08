@@ -174,4 +174,31 @@ struct CaptureCoordinatorTests {
         coordinator.processPending(context: context)
         #expect(coordinator.inFlight.isEmpty)
     }
+
+    /// …but it may still be asked, and this is the half that was missing.
+    ///
+    /// Found in use: "fotosintesis" dictated to Siri arrived as
+    /// "photosynthetic". The transcription happens in the system, so the app
+    /// is handed a finished String and builds perfectly good cards about the
+    /// wrong word. The note fails no check — which is exactly why nothing
+    /// offered a way back, the retry button being hidden precisely because
+    /// cards existed. `NoteDetailView` now lets the material be corrected and
+    /// asked again, and this is what has to keep working underneath it (20).
+    @Test func aNoteWhoseMaterialWasCorrectedCanBeAskedAgain() throws {
+        let context = try makeContext()
+        let coordinator = coordinator
+        let note = Note(sourceType: .text, rawText: "Photosynthetic adalah proses tumbuhan.")
+        note.modelText = "Material built from a mis-heard word."
+        let card = Card(format: .flashcard, state: .active, question: "Apa itu photosynthetic?", answer: "Proses tumbuhan")
+        card.note = note
+        context.insert(note)
+        context.insert(card)
+        try context.save()
+
+        note.rawText = "Fotosintesis adalah proses tumbuhan membuat makanan dari cahaya."
+        try context.save()
+
+        coordinator.retry(noteID: note.id, container: context.container)
+        #expect(coordinator.inFlight.contains(note.id))
+    }
 }

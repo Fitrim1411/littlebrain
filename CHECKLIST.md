@@ -479,7 +479,10 @@ Prompt: *"Kerjakan tahap 16: App Intents dan AppShortcutsProvider."*
 
 ### Butuh HP, tidak bisa kuuji sendiri
 
-- [ ] Uji tiap frasa lewat Siri — ucapkan tiga yang berbeda
+- [x] Uji tiap frasa lewat Siri — ucapkan tiga yang berbeda. **Ketiganya
+      nyaut.** Yang ketahuan sekalian: dikte Siri mengubah "fotosintesis"
+      jadi "photosynthetic". Transkripsinya terjadi di sistem, jadi app cuma
+      menerima String yang sudah jadi — lihat batas yang diketahui di bawah
 - [x] Cek muncul di app Shortcuts — empat aksi tampil, dikelompokkan
       Catatan (Cari, Simpan) dan Review (Jawab kartu, Mulai review).
       "All Shortcuts" kosong itu wajar: di sana hanya pintasan buatan sendiri.
@@ -571,6 +574,13 @@ Hanya kalau waktu tersisa:
 - **Materi berat kadang tetap nol kartu.** Pada materi Sentry 3.002 huruf,
   satu dari lima jalan tetap kosong meski sudah ada percobaan ulang. Jalan
   keluarnya ada dan disebutkan: Tambah kartu di layar catatan
+- **Dikte Siri bisa salah dengar istilah, dan app tidak bisa mencegahnya.**
+  Terukur: "fotosintesis" tersimpan sebagai "photosynthetic". Transkripsi
+  terjadi di sistem sebelum app melihat apa pun, jadi kartunya dibangun dengan
+  setia dari kata yang salah dan **tidak gagal satu pemeriksaan pun**. Itu
+  yang membuatnya buntu: tombol Coba lagi justru disembunyikan karena kartunya
+  ada. Ditutup — teks asli sekarang bisa dibetulkan di layar catatan, dan
+  kartunya bisa diminta ulang berapa pun kartu yang sudah ada
 - **Parafrase yang setia bisa ikut terbuang.** Aturan 1 mencocokkan kata, dan
   parafrase memang tidak berbagi kata. Terukur: materi berbunyi *"keeps
   recently used data close by"* menghasilkan *"To improve data retrieval by

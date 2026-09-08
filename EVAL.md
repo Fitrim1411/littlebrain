@@ -314,3 +314,90 @@ manual. Yang bisa dipastikan adalah keempat cacat yang bisa diperiksa kode
 tetap nol, dan lebih banyak materi menghasilkan sesuatu alih-alih tidak sama
 sekali. Kedalaman kartu — target 60% yang belum pernah tercapai — tidak
 disentuh oleh perubahan ini dan tidak diklaim membaik.
+
+---
+
+## Percobaan 5 — melihat kartu yang dibuang. **Alat dipertahankan, satu ambang dikembalikan.**
+
+Pertanyaannya dari pengguna: *"berarti si verifier terlalu ketat kah?"* Selama
+lima jalan perangkat yang tercatat, jawabannya tidak pernah bisa diperiksa —
+log hanya memuat **jumlah** penolakan, tidak pernah kartunya, karena aturan 16
+melarang menulis teks kartu ke OSLog. Sebuah hitungan bisa bilang aturan
+menyala; hanya kartunya yang bisa bilang aturan itu benar.
+
+Itu juga persis titik buta yang menyembunyikan bug echo berminggu-minggu: dua
+belas kasus evaluasi diukur terus-menerus dan tak satu pun bertanya "Apa itu
+X?". Yang menemukannya adalah pengguna yang melihat kartu, bukan angka yang
+bergerak.
+
+**Alatnya:** `Verifier.discarded`, hanya di `#if DEBUG`. Bukan log — kartunya
+dikembalikan di memori, dicetak `EvalRunnerTests` saat tes berjalan, dan
+seluruh tipenya tidak ikut ke build yang dikirim.
+
+### Satu jalan, 13 kasus, 39 kartu dibuang
+
+Tiap kartu dibaca satu per satu:
+
+| aturan | dibuang | benar dibuang | keliru |
+|---|---|---|---|
+| `guessableAnswer` | 14 (36%) | **14** | 0 |
+| `answerNotInSource` | 12 (31%) | 10 | **2** |
+| `perishableAnswer` | 6 (15%) | **6** | 0 |
+| `quantityWithoutANumber` | 3 (8%) | **3** | 0 |
+| `wrongLanguage` | 2 (5%) | **2** | 0 |
+| `reversibleComparison` | 1 (3%) | 0 | 1 (harga yang sudah dicatat) |
+| `answerRepeatsQuestion` | 1 (3%) | 0 | **1** |
+
+**Verifier tidak terlalu ketat secara keseluruhan: 35 dari 39 benar.** Empat
+belas kartu `guessableAnswer` semuanya benar-benar dijawab "Ya" atau "Tidak"
+telanjang — dugaan bahwa aturan itu berlebihan salah, model memang sesering itu
+menulisnya. Enam `perishableAnswer` semuanya harga tiket dan jam keberangkatan.
+Sepuluh dari dua belas `answerNotInSource` memang mengarang: empat di antaranya
+dari materi yang isinya cuma kata `Router.`
+
+### Yang keliru, dan kenapa keduanya tidak bisa disetel
+
+**`answerRepeatsQuestion`.** Kartu yang mati:
+
+```
+Bagaimana WiFi mengirimkan dan menerima data?
+  -> WiFi menggunakan gelombang radio untuk mengirim dan menerima data.
+```
+
+Kartu itu benar, dan "gelombang radio" adalah seluruh isinya. Skornya
+`repeated 0.75, added 4`. `echoNewWords` diturunkan 5 → 3, dan tesnya langsung
+menolak: dua kartu di fixture kalibrasi — pengulangan kata per kata yang
+ditutup ekor kabur — juga `added 4`, dan satu lagi `added 3`. Satu kartu bagus
+dan tiga kartu buruk berdesakan di angka yang sama. **Hitungan itu tidak
+memisahkan di sini,** persis seperti rasio yang tidak memisahkan di bawah tiga
+kata. Dikembalikan ke 5. Menggesernya berarti menukar dua kartu buruk yang
+sudah diketahui dengan satu kartu bagus yang sudah diketahui.
+
+**`answerNotInSource`.** Kartu yang mati:
+
+```
+materi : "A cache sits between a slow store and a fast consumer.
+          It keeps recently used data close by…"
+kartu  : What is the purpose of a cache?
+      -> To improve data retrieval by storing frequently accessed items.
+```
+
+Parafrase yang setia, dan **rasionya 0,14** — dari tujuh kata bermakna hanya
+`data` yang ada di materi. Ambangnya 0,6. Ini bukan kalibrasi yang meleset
+sedikit; menurunkan ambang sampai kartu ini lolos berarti meloloskan hampir
+semua karangan. Pencocokan berawalan juga dicoba di atas kertas dan hanya
+menaikkannya ke 0,29.
+
+**Batas jujurnya:** aturan 1 mencocokkan kata, dan parafrase memang tidak
+berbagi kata. Melihat bahwa kartu itu benar butuh memahami materinya, dan
+satu-satunya yang memahaminya di perangkat adalah model yang barusan menulis
+kartu itu — yang tidak boleh ditanya apakah ia mengarang (17). `SimilarityService`
+sudah diukur tidak bisa menggantikannya: tidak ada model Indonesia sama sekali.
+
+### Yang diubah
+
+Kalimat keluhan `answerNotInSource` pada percobaan ulang. Kartu yang paling
+sering dibunuh aturan ini bukan karangan melainkan parafrase, dan menyuruh
+model berhenti mengarang tidak memperbaiki kartu yang tidak mengarang apa pun.
+Sekarang model disuruh **meminjam kata materinya**, bukan disuruh jujur.
+Belum terukur; dicatat di sini supaya jalan berikutnya bisa dibandingkan.

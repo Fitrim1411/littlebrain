@@ -78,6 +78,17 @@ enum Verifier {
     /// falls back to the one thing that still separates: an answer that adds
     /// nothing at all.
     ///
+    /// Five was then tried at three, and put back. The run that prompted it
+    /// threw away "Bagaimana WiFi mengirimkan dan menerima data?" answered
+    /// "WiFi menggunakan gelombang radio untuk mengirim dan menerima data" —
+    /// a correct card, and "gelombang radio" is the whole point of it. It
+    /// scores 4 added. So do two of the restatements in the calibration
+    /// fixture, which repeat their question word for word and finish with a
+    /// vague tail. One good card and two bad ones sit on the same number, and
+    /// a fourth restatement sits at 3. The count does not separate here any
+    /// more than the ratio separates below three words, and moving the
+    /// threshold trades two known-bad cards for one known-good one.
+    ///
     /// This matters more than one card. `capture.txt` orders "Answers stay
     /// short", definitional material is demo claim 1 in 19, and short
     /// definitions were the exact shape being deleted — the instructions and
@@ -157,6 +168,34 @@ enum Verifier {
         }
     }
 
+    #if DEBUG
+    /// One card the guard threw away, with the text it threw away.
+    ///
+    /// **DEBUG only, and this is not a log.** Rule 16 forbids writing note or
+    /// card text to OSLog, and nothing here does: the cards are handed back in
+    /// memory, printed by the evaluation in a test run, and the whole type is
+    /// compiled out of a shipped build.
+    ///
+    /// It exists because the counts were not enough. `answerNotInSource`
+    /// accounts for 26% of every rejection across five device runs, and a
+    /// count cannot say whether those cards deserved it. The same blind spot
+    /// hid the echo bug for weeks — twelve evaluation cases measured and not
+    /// one of them asked "Apa itu X?" — and it was found by a user looking at
+    /// a card, not by a number moving. This puts the cards in front of us.
+    struct Discarded {
+        let question: String
+        let answer: String
+        let reason: Rejection
+    }
+
+    /// Everything thrown away since `resetDiscarded`. Not cleared by `review`
+    /// itself: one capture calls it once per pass, and the retry pass is
+    /// exactly the part worth seeing.
+    static var discarded: [Discarded] = []
+
+    static func resetDiscarded() { discarded.removeAll() }
+    #endif
+
     /// Kept for the many call sites that only care what survived.
     static func accept(
         _ generated: [GeneratedCard],
@@ -192,6 +231,13 @@ enum Verifier {
                 acceptedQuestions: acceptedQuestions
             ) {
                 rejections[reason, default: 0] += 1
+                #if DEBUG
+                discarded.append(
+                    Discarded(
+                        question: candidate.question, answer: candidate.answer, reason: reason
+                    )
+                )
+                #endif
                 continue
             }
             acceptedQuestions.append(questionKey(candidate.question))

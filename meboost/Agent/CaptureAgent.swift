@@ -333,8 +333,15 @@ struct CaptureAgent {
             return "Your last attempt was rejected: every answer was just yes or no, which can be guessed. Ask what, why or how, and make each answer a fact taken from the material."
         case .answerRepeatsQuestion:
             return "Your last attempt was rejected: each answer only repeated its own question. The answer must supply what the question asks for."
+        // Reworded after the rejected cards were finally looked at rather
+        // than counted. The commonest card this rule kills is not an invented
+        // one — it is a faithful paraphrase: material reading "keeps recently
+        // used data close by" answered "To improve data retrieval by storing
+        // frequently accessed items", which is correct and shares one word
+        // with the source. Telling the model to stop inventing does not fix a
+        // card that invented nothing. Telling it to borrow the wording does.
         case .answerNotInSource:
-            return "Your last attempt was rejected: the answers were not in the material. Use only what the material actually states."
+            return "Your last attempt was rejected: the answers could not be found in the material. Answer in the material's own words wherever it supplies them, rather than rewording what it says."
         case .duplicateWithinBatch:
             return "Your last attempt was rejected: the cards repeated each other. Cover different ideas from the material."
         case .questionTooLong:

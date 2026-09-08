@@ -104,6 +104,7 @@ struct EvalRunnerTests {
 
         var produced: [Card] = []
         var emptyCases = 0
+        var thrownAway: [Verifier.Discarded] = []
 
         print("\n=== EVALUASI \(dataset.cases.count) KASUS ===")
         print("instructions: \(AgentInstructions.version(of: "capture"))\n")
@@ -115,8 +116,11 @@ struct EvalRunnerTests {
 
             let clock = ContinuousClock()
             let started = clock.now
+            Verifier.resetDiscarded()
             let outcome = await CaptureAgent(container: container).run(noteID: note.id)
             let elapsed = clock.now - started
+            let rejected = Verifier.discarded
+            thrownAway.append(contentsOf: rejected)
 
             print("--- \(testCase.id) [\(testCase.tests)]")
             print("    harapan : \(testCase.expect)")
@@ -132,11 +136,18 @@ struct EvalRunnerTests {
                 if !card.options.isEmpty { print("        opsi: \(card.options)") }
             }
             if cards.isEmpty { print("      (tidak ada kartu)") }
+            // The half that has never been visible. A count of rejections says
+            // a rule fired; only the card says whether it should have.
+            for card in rejected {
+                print("      DIBUANG [\(card.reason.rawValue)] \(card.question)")
+                print("        -> \(card.answer)")
+            }
             produced.append(contentsOf: cards)
             if cards.isEmpty { emptyCases += 1 }
         }
 
         report(produced, emptyCases: emptyCases, total: dataset.cases.count)
+        reportDiscarded(thrownAway)
         #endif
     }
 
@@ -182,6 +193,26 @@ struct EvalRunnerTests {
         #expect(repeatedOptions.isEmpty, "pilihan ganda beropsi kembar lolos")
         #expect(restating.isEmpty, "jawaban yang mengulang pertanyaannya lolos")
         #expect(overlong.isEmpty, "pertanyaan terlalu panjang untuk banner")
+    }
+
+    /// The rejected cards grouped by the rule that killed them, so a rule
+    /// that is too strict shows up as a block of cards that look correct.
+    ///
+    /// Prints rather than asserts. Whether a thrown-away card deserved it is
+    /// the same judgement the rubric exists for, and it is not decidable here.
+    @MainActor
+    private func reportDiscarded(_ cards: [Verifier.Discarded]) {
+        guard !cards.isEmpty else { return }
+        print("\n=== YANG DIBUANG (\(cards.count)) ===")
+        let byReason = Dictionary(grouping: cards, by: \.reason)
+        for (reason, group) in byReason.sorted(by: { $0.value.count > $1.value.count }) {
+            let share = Double(group.count) / Double(cards.count) * 100
+            print("\n--- \(reason.rawValue): \(group.count) (\(String(format: "%.0f", share))%)")
+            for card in group {
+                print("    \(card.question)")
+                print("      -> \(card.answer)")
+            }
+        }
     }
 
     private func savedCards(of noteID: UUID, in container: ModelContainer) throws -> [Card] {

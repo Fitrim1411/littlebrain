@@ -3204,10 +3204,29 @@ Notifikasi diminta lewat `UNUserNotificationCenter` saat runtime.
 
 Lima hal yang harus bisa ditunjukkan:
 
-1. **Input berbeda menghasilkan format kartu berbeda**
-   - Materi definisi, mayoritas flashcard
-   - Materi konseptual, mayoritas multiple choice
-   - Tanpa percabangan `if` di kode
+1. ~~**Input berbeda menghasilkan format kartu berbeda**~~ — **dicabut, tidak
+   pernah terbukti.**
+
+   Klaim aslinya: materi definisi mayoritas flashcard, materi konseptual
+   mayoritas multiple choice, tanpa percabangan `if` di kode.
+
+   Diukur di perangkat, 12 pengamatan dari 6 putaran bersih (kasus 5 dan 6 di
+   `EvalDataset.json`). **Berlaku 0 kali.** Kasus definisi justru keluar
+   multiple choice di keenam putaran — kebalikan persis dari klaimnya — dan
+   kasus konseptual tidak pernah sekali pun mayoritas multiple choice.
+
+   Dua jalan keluar sudah dicoba dan gagal:
+
+   | Cara | Hasil |
+   |---|---|
+   | Instruksi lebih tegas di `capture.txt` | Tingkat lolos turun 25% → 12%, dicabut |
+   | Panggilan model kedua untuk format yang hilang | Berhasil 4 dari 18 (22%), waktu naik 137s → 249s, dicabut |
+
+   Yang tersisa hanyalah `if` di kode, dan itu membunuh klaimnya sendiri.
+
+   **Jangan demokan ini.** Penguji yang mencobanya dua kali akan mematahkannya,
+   dan bentuk kegagalannya konsisten ke arah yang sama. Yang jujur dikatakan:
+   format kartu mengikuti keluaran model, dan model tidak konsisten soal itu.
 
 2. **Loop berputar dua kali** karena "result not ok"
    - Skenario: teks pendek, agent cari catatan terkait dulu

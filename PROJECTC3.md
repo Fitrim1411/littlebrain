@@ -3187,16 +3187,29 @@ membantah.
 - **App Groups** — berbagi data antara app, Share Extension, Notification
   Extension, dan Widget. **Wajib, semua target membutuhkannya.**
 - Siri
-- Background Modes, Background processing
+- Background Modes — `fetch` saja. `processing` pernah didaftarkan tanpa ada
+  yang memakainya, dan mode yang tidak dipakai adalah alasan penolakan review.
 
 **Info.plist:**
 
 | Key | Alasan |
 |---|---|
-| `NSPhotoLibraryUsageDescription` | "Untuk membaca screenshot yang kamu simpan" |
-| `NSSpeechRecognitionUsageDescription` | "Untuk memahami perintah suaramu" |
+| `ITSAppUsesNonExemptEncryption` = NO | menghindari "Missing Compliance" tiap build |
+| `UIBackgroundModes` = `fetch` | jadwal ulasan |
 
 Notifikasi diminta lewat `UNUserNotificationCenter` saat runtime.
+
+**~~`NSPhotoLibraryUsageDescription`~~ dan ~~`NSSpeechRecognitionUsageDescription`~~
+dihapus.** Keduanya pernah didaftarkan di sini, dan keduanya salah: tidak ada
+satu baris pun di codebase yang memakai `PHPicker`, `photoLibrary`, atau
+`SFSpeechRecognizer`. Screenshot masuk lewat **Share Extension**, bukan lewat
+album — aturan di 15 sudah tegas bahwa screenshot tidak pernah disimpan, jadi
+tidak pernah ada yang perlu dibaca dari galeri. Perintah suara masuk lewat
+**App Intents dan Siri**, yang memakai pengenalan suara sistem dan tidak
+meminta izin ini.
+
+App Review menolak app yang meminta izin untuk fitur yang tidak ada, dan
+keduanya terbawa ke TestFlight. Berkas ini yang salah, bukan kodenya.
 
 ---
 

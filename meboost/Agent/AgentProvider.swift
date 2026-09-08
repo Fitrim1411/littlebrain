@@ -58,8 +58,18 @@ enum AgentError: LocalizedError, Equatable {
             // The one case with genuinely nothing to generate from, so it says
             // what the note is rather than pretending a retry would help (20).
             return "Catatannya belum berisi teks apa pun. Tempel materinya dulu lewat share, atau tap Tambah kartu untuk menulis kartunya sendiri."
+        // Named for the framework error it comes from
+        // (`exceededContextWindowSize`) and that name misled the message for a
+        // long time. Measured: material of **354 characters** produced this,
+        // and was told to split itself. There is nothing to split — the
+        // material is already chunked by `TextChunker` before the model sees
+        // it, and what fills the window is the model's own transcript:
+        // instructions, tool calls and the cards it is part way through
+        // writing. So the message says whose ruler ran out, and points at the
+        // "Coba lagi" button that is already on the card (`HomeView`) rather
+        // than at work the user cannot do (20).
         case .textTooLong:
-            return "Teksnya terlalu panjang untuk sekali proses. Coba bagi jadi beberapa bagian."
+            return "Modelnya kehabisan ruang saat memproses catatan ini, bukan teksmu yang kepanjangan. Tap Coba lagi, atau buat kartunya sendiri lewat Tambah kartu."
         case .languageNotSupported:
             return "Model belum bisa membaca bahasa materi ini. Simpan catatannya, lalu buat kartunya sendiri."
         case .translationUnavailable:

@@ -867,8 +867,7 @@ struct VerifierTests {
         for reason in Verifier.Rejection.allCases {
             let correction = CaptureAgent.correction(for: reason)
             if fixable.contains(reason) {
-                let text = try? #require(correction)
-                #expect(text?.isEmpty == false, "\(reason) tidak punya kalimat perbaikan")
+                #expect(correction?.isEmpty == false, "\(reason) tidak punya kalimat perbaikan")
             } else {
                 #expect(correction == nil, "\(reason) tidak bisa diperbaiki dengan mencoba lagi")
             }

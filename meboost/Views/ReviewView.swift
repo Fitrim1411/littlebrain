@@ -238,8 +238,17 @@ struct ReviewView: View {
             if canOfferReminders {
                 Button("Nyalakan pengingat") {
                     Task {
-                        await NotificationService.requestAuthorization()
+                        let granted = await NotificationService.requestAuthorization()
                         canOfferReminders = false
+                        // Permission is not a schedule. Every answer in this
+                        // session already asked for a reschedule, but each one
+                        // returned early on a permission that did not exist
+                        // yet — and nothing asks again until the app next
+                        // comes forward. Without this, the user who just
+                        // switched reminders on gets none today.
+                        guard granted else { return }
+                        let all = (try? context.fetch(FetchDescriptor<Card>())) ?? []
+                        await NotificationService.reschedule(for: all)
                     }
                 }
                 .buttonStyle(.borderedProminent)

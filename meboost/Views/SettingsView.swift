@@ -4,11 +4,13 @@
 //
 
 import SwiftUI
+import SwiftData
 import Translation
 
 /// What the user gets to decide (3F.3). The agent works inside these limits
 /// and may suggest changing them, but never changes them itself (3F.2).
 struct SettingsView: View {
+    @Environment(\.modelContext) private var context
     @State private var notificationsPerDay = ReviewSettings.notificationsPerDay
     @State private var cardsPerSession = ReviewSettings.cardsPerSession
     @State private var deliveryHours = ReviewSettings.deliveryHours
@@ -31,6 +33,7 @@ struct SettingsView: View {
                 Toggle("Jeda pengingat", isOn: $isPaused)
                     .onChange(of: isPaused) { _, paused in
                         ReviewSettings.isPaused = paused
+                        applyToReminders()
                     }
             } footer: {
                 Text("Kartu tetap menunggu, cuma tidak ada yang mengingatkan.")
@@ -44,6 +47,7 @@ struct SettingsView: View {
                 )
                 .onChange(of: notificationsPerDay) { _, count in
                     ReviewSettings.notificationsPerDay = count
+                    applyToReminders()
                 }
             } header: {
                 Text("Pengingat")
@@ -147,6 +151,20 @@ struct SettingsView: View {
         }
     }
 
+    /// Rebuilds the reminders so a setting means something the moment it is
+    /// changed.
+    ///
+    /// Written into `ReviewSettings` alone, none of these settings touched
+    /// what iOS is already holding: today's banners are pending inside the
+    /// system, so "Jeda pengingat" left them to fire anyway, dropping the
+    /// count to zero did not remove them, and a new hour applied only from the
+    /// next launch. `reschedule` is what makes any of it real, and it reads
+    /// every one of these settings itself.
+    private func applyToReminders() {
+        let cards = (try? context.fetch(FetchDescriptor<Card>())) ?? []
+        Task { await NotificationService.reschedule(for: cards) }
+    }
+
     private func hourBinding(_ slot: Int) -> Binding<Int> {
         Binding(
             get: { deliveryHours.indices.contains(slot) ? deliveryHours[slot] : 12 },
@@ -154,6 +172,7 @@ struct SettingsView: View {
                 guard deliveryHours.indices.contains(slot) else { return }
                 deliveryHours[slot] = hour
                 ReviewSettings.deliveryHours = deliveryHours
+                applyToReminders()
             }
         )
     }

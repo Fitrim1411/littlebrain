@@ -238,7 +238,9 @@ enum Verifier {
 
         // Checked after grounding would be too late: a price is quoted
         // straight from the material, so rule 1 waves it through.
-        guard !isPerishable(answer) else { return .perishableAnswer }
+        guard !isPerishable(question: question, answer: answer) else {
+            return .perishableAnswer
+        }
 
         guard !isRestatement(echo(question: question, answer: answer)) else {
             return .answerRepeatsQuestion
@@ -419,8 +421,36 @@ enum Verifier {
     /// ratio is thrown away. A card whose whole answer is a bare two-decimal
     /// number is a weak card anyway, and this is a far smaller hole than the
     /// one the word list left open.
-    static func isPerishable(_ answer: String) -> Bool {
-        isPrice(answer) || isBareTime(answer)
+    /// The question comes back for the price half only, and the reason is not
+    /// symmetry but evidence. A run produced "Berapa harga tiket ekonomi untuk
+    /// perjalanan Bandung-Jakarta pada hari Selasa?" answered `150.000` — no
+    /// "Rp", no symbol, nothing. `17.05` announces itself as a time; `150.000`
+    /// announces nothing at all, and could as easily be a population or a
+    /// distance. The only place that says "price" is the question, so that is
+    /// where this one has to read.
+    static func isPerishable(question: String, answer: String) -> Bool {
+        if isPrice(answer) || isBareTime(answer) { return true }
+        return asksAPrice(question) && isPlainQuantity(answer)
+    }
+
+    private static func asksAPrice(_ question: String) -> Bool {
+        let words = Set(normalise(question).split(separator: " ").map(String.init))
+        return !words.isDisjoint(with: priceQuestions)
+    }
+
+    private static let priceQuestions: Set<String> = [
+        "harga", "biaya", "tarif", "ongkos", "price", "cost", "fee", "fare"
+    ]
+
+    /// A number carrying at most one word, so "150.000" and "150 ribu" count
+    /// and "Karena SRAM butuh 6 transistor per bit" does not. Paired with the
+    /// question above, never on its own — plenty of good answers are numbers.
+    private static func isPlainQuantity(_ answer: String) -> Bool {
+        guard answer.contains(where: \.isNumber) else { return false }
+        return normalise(answer)
+            .split(separator: " ")
+            .filter { $0.contains(where: \.isLetter) }
+            .count <= 1
     }
 
     /// True when the answer holds a clock time and nothing but clock times.
@@ -458,7 +488,13 @@ enum Verifier {
             return true
         }
         let words = Set(normalise(answer).split(separator: " ").map(String.init))
-        return !words.isDisjoint(with: currencies)
+        if !words.isDisjoint(with: currencies) { return true }
+        // "Rp150.000" normalises to one token, so the symbol never stands
+        // apart from the digits it belongs to.
+        return words.contains { word in
+            guard word.hasPrefix("rp"), word.count > 2 else { return false }
+            return word.dropFirst(2).allSatisfy(\.isNumber)
+        }
     }
 
     private static let currencies: Set<String> = [

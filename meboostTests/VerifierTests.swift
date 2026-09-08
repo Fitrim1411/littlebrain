@@ -625,28 +625,54 @@ struct VerifierTests {
     /// kelas ekonomi untuk perjalanan dari Bandung ke Jakarta?", which every
     /// rule above accepts because the price really is in the material.
     @Test func pricesAndScheduleTimesAreRejected() {
-        #expect(Verifier.isPerishable("Rp 150.000"))
-        #expect(Verifier.isPerishable("$12.50"))
-        #expect(Verifier.isPerishable("04.30"))
-        #expect(Verifier.isPerishable("Pukul 17.05"))
-        #expect(Verifier.isPerishable("05.30, 07.15 dan 09.40"))
+        #expect(Verifier.isPerishable(question: "Berapa harganya?", answer: "Rp 150.000"))
+        #expect(Verifier.isPerishable(question: "Berapa harganya?", answer: "Rp150.000"))
+        #expect(Verifier.isPerishable(question: "How much?", answer: "$12.50"))
+        #expect(Verifier.isPerishable(question: "Pukul berapa buka?", answer: "04.30"))
+        #expect(Verifier.isPerishable(question: "Kapan berangkat?", answer: "Pukul 17.05"))
+        #expect(Verifier.isPerishable(question: "Kapan saja?", answer: "05.30, 07.15 dan 09.40"))
     }
 
     /// The card the first version of this rule let through: its question said
-    /// "waktu" where the schedule list said "time". The answer alone decides
-    /// now, so no word can be missing from it.
+    /// "waktu" where the schedule list said "time". A clock announces itself,
+    /// so the answer alone decides and no word can be missing from a list.
     @Test func theCardThatEscapedTheScheduleWordList() {
-        #expect(Verifier.isPerishable("17.05"))
+        #expect(Verifier.isPerishable(question: "Apa waktu kereta terakhir?", answer: "17.05"))
+    }
+
+    /// The card that escaped the version after that. "150.000" carries no
+    /// currency at all — it could be a population — so this half has to read
+    /// the question, which is the only place the word "harga" appears.
+    @Test func aBareNumberAnsweringAPriceQuestionIsRejected() {
+        #expect(Verifier.isPerishable(
+            question: "Berapa harga tiket ekonomi untuk perjalanan Bandung-Jakarta pada hari Selasa?",
+            answer: "150.000"
+        ))
+        #expect(Verifier.isPerishable(question: "Berapa biaya tiketnya?", answer: "150 ribu"))
     }
 
     /// The shapes that look like money and time but are neither. A unit is
-    /// what tells a measurement apart from a departure.
+    /// what tells a measurement apart from a departure, and a number is only
+    /// a price when something asked for one.
     @Test func measurementsAndPlainNumbersSurvive() {
-        #expect(!Verifier.isPerishable("1.50 mikrodetik"))
-        #expect(!Verifier.isPerishable("1.50 jam"))
-        #expect(!Verifier.isPerishable("2 persen"))
-        #expect(!Verifier.isPerishable("100 Mbps"))
-        #expect(!Verifier.isPerishable("Data yang benar-benar sampai per satuan waktu"))
+        #expect(!Verifier.isPerishable(question: "Berapa lama?", answer: "1.50 mikrodetik"))
+        #expect(!Verifier.isPerishable(question: "Berapa lama?", answer: "1.50 jam"))
+        #expect(!Verifier.isPerishable(question: "Berapa yang hilang?", answer: "2 persen"))
+        #expect(!Verifier.isPerishable(question: "Berapa bandwidth-nya?", answer: "100 Mbps"))
+        #expect(!Verifier.isPerishable(question: "Berapa panjang UUID?", answer: "128"))
+        #expect(!Verifier.isPerishable(
+            question: "Apa itu throughput?",
+            answer: "Data yang benar-benar sampai per satuan waktu"
+        ))
+    }
+
+    /// A price question does not make every answer to it perishable: the
+    /// reason a cache costs more is a concept, and it survives.
+    @Test func aConceptualAnswerToAPriceQuestionSurvives() {
+        #expect(!Verifier.isPerishable(
+            question: "Mengapa harga SRAM lebih tinggi daripada DRAM?",
+            answer: "Karena SRAM butuh 6 transistor per bit"
+        ))
     }
 
     // MARK: - What the user is told when nothing survives (20)

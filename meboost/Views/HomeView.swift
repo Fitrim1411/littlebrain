@@ -98,6 +98,30 @@ struct HomeView: View {
                 }
             }
 
+            // How material actually gets in, on the screen where someone who
+            // has never done it is standing.
+            //
+            // The sentence existed already, in `emptyState` — which the
+            // samples make unreachable. They are seeded on first launch, so
+            // the list is never empty, and the only instruction in the app was
+            // shown to everyone except the person who needed it: a new user
+            // saw three finished notes, assumed that was the app, and never
+            // found the share sheet the whole thing runs on.
+            //
+            // Gone for good the moment they save something of their own.
+            if hasOnlySamples {
+                Section {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label("Menambah materi sendiri", systemImage: "square.and.arrow.up")
+                            .font(.subheadline.weight(.semibold))
+                        Text("Blok teks di app mana pun — Safari, Notes, chat — lalu Bagikan → me.boost. Screenshot juga bisa; tulisannya dibaca otomatis.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 2)
+                }
+            }
+
             Section("Catatan") {
                 ForEach(filteredNotes) { note in
                     NavigationLink {
@@ -163,6 +187,11 @@ struct HomeView: View {
     }
 
     private var dueCount: Int { dueCards.count }
+
+    /// True until the user has saved a note of their own.
+    private var hasOnlySamples: Bool {
+        !notes.isEmpty && notes.allSatisfy(\.isSample)
+    }
 
     /// A big number makes people give up before starting, so past 20 the
     /// count is hidden (15E.4).

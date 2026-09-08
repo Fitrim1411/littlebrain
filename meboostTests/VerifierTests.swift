@@ -551,6 +551,27 @@ struct VerifierTests {
         #expect(measured.repeated < Verifier.echoRepeat)
     }
 
+    // MARK: - Rule 7: questions that turn on a superlative
+
+    /// The measured failure this rule exists for: a Pod is the *smallest*
+    /// unit Kubernetes manages, and the model asked for the largest. Every
+    /// other rule passes the card, because the answer really is in the
+    /// material — only the direction is wrong.
+    @Test func aReversedSuperlativeIsRejected() {
+        #expect(Verifier.isSuperlative("Apa unit terbesar yang dikelola Kubernetes?"))
+        #expect(Verifier.isSuperlative("What is the smallest unit Kubernetes manages?"))
+        #expect(Verifier.isSuperlative("Bagian mana yang paling sering gagal?"))
+    }
+
+    /// The guard against the rule being greedy. Comparatives are ordinary
+    /// words in perfectly good questions, and `ter-` is an ordinary prefix.
+    @Test func ordinaryQuestionsSurvive() {
+        #expect(!Verifier.isSuperlative("Apa yang terjadi pada RAM saat perangkat dimatikan?"))
+        #expect(!Verifier.isSuperlative("Mengapa Pod tercatat sebagai unit terpisah?"))
+        #expect(!Verifier.isSuperlative("Kapan latency lebih penting daripada throughput?"))
+        #expect(!Verifier.isSuperlative("What does a router do?"))
+    }
+
     // MARK: - What the user is told when nothing survives (20)
 
     /// The dead end this replaced: "Kartunya tidak lolos pemeriksaan" named no
@@ -617,7 +638,8 @@ struct VerifierTests {
         let fixable: Set<Verifier.Rejection> = [
             .guessableAnswer, .answerRepeatsQuestion, .answerNotInSource,
             .duplicateWithinBatch, .questionTooLong, .tooFewOptions,
-            .answerNotAmongOptions, .repeatedOption, .wrongLanguage
+            .answerNotAmongOptions, .repeatedOption, .wrongLanguage,
+            .superlativeQuestion
         ]
         for reason in Verifier.Rejection.allCases {
             let correction = CaptureAgent.correction(for: reason)

@@ -250,6 +250,8 @@ struct CaptureAgent {
             return "Your last attempt was rejected: the multiple choice options were wrong. Give at least three different options, one of which is exactly the correct answer."
         case .wrongLanguage:
             return "Your last attempt was rejected: the cards were written in the wrong language. Follow the language rule in the instructions for every field."
+        case .superlativeQuestion:
+            return "Your last attempt was rejected: the questions asked which thing was the largest, smallest or most of something. Those reverse easily and cannot be checked. Ask what something is, what it does, or why it happens instead."
         // Nothing a second attempt changes: the material genuinely repeats a
         // note the user already has, or there were simply more than five good
         // cards, which is not a failure at all.

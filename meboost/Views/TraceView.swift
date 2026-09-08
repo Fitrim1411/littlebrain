@@ -6,7 +6,6 @@
 import SwiftUI
 import SwiftData
 
-#if DEBUG
 /// What the agent did, run by run (15H).
 ///
 /// The only screen in the app where the agent is the subject rather than the
@@ -27,7 +26,7 @@ struct TraceView: View {
                 ContentUnavailableView(
                     "Belum ada jejak",
                     systemImage: "point.topleft.down.to.point.bottomright.curvepath",
-                    description: Text("Simpan sebuah catatan, atau jalankan ScheduleAgent dari panel debug.")
+                    description: Text("Simpan sebuah catatan, dan jejak pemrosesannya muncul di sini.")
                 )
             }
 
@@ -132,4 +131,3 @@ struct TraceView: View {
         try? context.save()
     }
 }
-#endif

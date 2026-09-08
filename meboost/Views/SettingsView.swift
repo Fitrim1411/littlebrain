@@ -130,6 +130,18 @@ struct SettingsView: View {
                 }
             }
 
+            Section {
+                NavigationLink {
+                    TraceView()
+                } label: {
+                    Label("Jejak agent", systemImage: "chart.bar.doc.horizontal")
+                }
+            } header: {
+                Text("Agent")
+            } footer: {
+                Text("Untuk tiap catatan yang diproses: berapa kartu diusulkan, berapa yang lolos pemeriksaan, dan berapa lama.")
+            }
+
             #if DEBUG
             Section("Pengembangan") {
                 NavigationLink {

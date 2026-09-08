@@ -32,6 +32,7 @@ enum Verifier {
         case answerRepeatsQuestion
         case repeatedOption
         case overCardLimit
+        case superlativeQuestion
     }
 
     /// Cards sent through a notification banner have to be readable there (17).
@@ -213,6 +214,9 @@ enum Verifier {
         // so a yes/no card passes rule 1 and the log would say nothing.
         guard !isGuessable(answer) else { return .guessableAnswer }
 
+        // The one failure every other rule in this file is blind to.
+        guard !isSuperlative(question) else { return .superlativeQuestion }
+
         let echoed = echo(question: question, answer: answer)
         guard echoed.repeated < echoRepeat || echoed.added > echoNewWords else {
             return .answerRepeatsQuestion
@@ -272,6 +276,41 @@ enum Verifier {
     private static let guessableAnswers: Set<String> = [
         "yes", "no", "true", "false",
         "ya", "iya", "tidak", "bukan", "benar", "salah"
+    ]
+
+    /// True when the question turns on a superlative.
+    ///
+    /// Measured, and the reason this rule exists: material stating that a Pod
+    /// is the *smallest* unit Kubernetes manages produced "Apa unit terbesar
+    /// yang dikelola Kubernetes?" → "Pod". Every other rule here passes it.
+    /// "Pod" is in the material, the answer is not a yes or no, it repeats
+    /// nothing of the question — because the mistake is a reversed direction,
+    /// and no amount of word matching can see a direction. Seeing it would
+    /// take understanding the material, and the only thing on the device that
+    /// understands it is the model that just got it wrong.
+    ///
+    /// So the category goes rather than the card. This throws away correct
+    /// superlative cards too, and that is the price: a wrong card of this
+    /// shape cannot be caught by the user either, because it reads exactly
+    /// like a right one.
+    ///
+    /// Superlatives only, never comparatives. "lebih" and "kurang" are
+    /// ordinary words running through perfectly good questions, and rejecting
+    /// those would cost far more than it saves.
+    static func isSuperlative(_ question: String) -> Bool {
+        let words = Set(normalise(question).split(separator: " ").map(String.init))
+        return !words.isDisjoint(with: superlatives)
+    }
+
+    /// Listed rather than matched by the `ter-` prefix, which would also catch
+    /// "tercatat", "terdiri", "terjadi" and "tersebut" — all of them ordinary.
+    private static let superlatives: Set<String> = [
+        "terbesar", "terkecil", "tertinggi", "terendah", "terbanyak",
+        "tersedikit", "terpanjang", "terpendek", "tercepat", "terlambat",
+        "terberat", "teringan", "terluas", "tersempit", "terjauh", "terdekat",
+        "paling",
+        "largest", "smallest", "biggest", "highest", "lowest", "greatest",
+        "longest", "shortest", "fastest", "slowest", "most", "least", "fewest"
     ]
 
     /// True when the card is not written in the language the note is in.

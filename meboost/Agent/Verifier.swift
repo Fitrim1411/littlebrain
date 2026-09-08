@@ -64,8 +64,26 @@ enum Verifier {
     /// clear of the worst restatement rather than flush against it: a false
     /// positive silently deletes a correct card, a false negative leaves a
     /// weak one the user can see and delete.
+    ///
+    /// A third number, added after the rule threw away a card from real
+    /// material: "Apa itu UUID?" answered "UUID adalah pengidentifikasi unik"
+    /// scored 1.00 repeated and 2 added, and died. The 21 cards above happen
+    /// to contain no question whose subject is a single word, and that is the
+    /// blind spot — over one significant word a ratio is not evidence. Every
+    /// definition of a term names the term, so "Apa itu X?" scores 1.00 the
+    /// moment the answer is correct, exactly as an echo does.
+    ///
+    /// Three is where the ratio starts to mean something. Below it the rule
+    /// falls back to the one thing that still separates: an answer that adds
+    /// nothing at all.
+    ///
+    /// This matters more than one card. `capture.txt` orders "Answers stay
+    /// short", definitional material is demo claim 1 in 19, and short
+    /// definitions were the exact shape being deleted — the instructions and
+    /// this rule were pulling against each other.
     static let echoRepeat = 0.7
     static let echoNewWords = 5
+    static let echoMinimumAsked = 3
 
     /// Two questions whose significant words overlap this much are asking the
     /// same thing (14).
@@ -222,8 +240,7 @@ enum Verifier {
         // straight from the material, so rule 1 waves it through.
         guard !isPerishable(answer) else { return .perishableAnswer }
 
-        let echoed = echo(question: question, answer: answer)
-        guard echoed.repeated < echoRepeat || echoed.added > echoNewWords else {
+        guard !isRestatement(echo(question: question, answer: answer)) else {
             return .answerRepeatsQuestion
         }
 
@@ -502,14 +519,33 @@ enum Verifier {
     ///
     /// Internal so the calibration below can be measured through the rule
     /// itself rather than through a copy of it that can drift.
-    static func echo(question: String, answer: String) -> (repeated: Double, added: Int) {
+    static func echo(question: String, answer: String) -> Echo {
         let asked = Set(significantWords(in: question)).subtracting(questionWords)
         let given = Set(significantWords(in: answer))
-        guard !asked.isEmpty else { return (0, given.count) }
-        return (
-            Double(asked.intersection(given).count) / Double(asked.count),
-            given.subtracting(asked).count
+        guard !asked.isEmpty else { return Echo(repeated: 0, added: given.count, asked: 0) }
+        return Echo(
+            repeated: Double(asked.intersection(given).count) / Double(asked.count),
+            added: given.subtracting(asked).count,
+            asked: asked.count
         )
+    }
+
+    /// How much of the question came back, how much the answer brought of its
+    /// own, and how many words the ratio was taken over.
+    struct Echo {
+        let repeated: Double
+        let added: Int
+        /// Carried because a ratio over one or two words says nothing: see
+        /// `echoMinimumAsked`.
+        let asked: Int
+    }
+
+    /// True when the answer hands the question back instead of answering it.
+    static func isRestatement(_ echo: Echo) -> Bool {
+        guard echo.repeated >= echoRepeat else { return false }
+        // Nothing of its own, whatever the question's length.
+        if echo.added == 0 { return true }
+        return echo.asked >= echoMinimumAsked && echo.added <= echoNewWords
     }
 
     private static func overlap(_ a: QuestionKey, _ b: QuestionKey) -> Double {

@@ -511,18 +511,35 @@ struct VerifierTests {
     @Test func theCalibrationHolds() {
         for (question, answer) in restatements {
             let measured = Verifier.echo(question: question, answer: answer)
-            #expect(
-                measured.repeated >= Verifier.echoRepeat && measured.added <= Verifier.echoNewWords,
-                "lolos: \(measured)"
-            )
+            #expect(Verifier.isRestatement(measured), "lolos: \(measured)")
         }
         for (question, answer) in realAnswers {
             let measured = Verifier.echo(question: question, answer: answer)
-            #expect(
-                measured.repeated < Verifier.echoRepeat || measured.added > Verifier.echoNewWords,
-                "tertangkap padahal benar: \(measured)"
-            )
+            #expect(!Verifier.isRestatement(measured), "tertangkap padahal benar: \(measured)")
         }
+    }
+
+    /// The card from real material that this rule deleted: a UUID note came
+    /// back with no cards at all and "Jawabannya cuma mengulang pertanyaannya".
+    ///
+    /// A question whose subject is one word scores 1.00 the moment the answer
+    /// names it, which every correct definition does. The ratio was reading a
+    /// correct answer as an echo.
+    @Test func aShortDefinitionOfASingleWordTermSurvives() {
+        let measured = Verifier.echo(
+            question: "Apa itu UUID?", answer: "UUID adalah pengidentifikasi unik"
+        )
+        #expect(measured.repeated == 1.0, "ini memang mengulang seluruh kata tanyanya")
+        #expect(measured.asked == 1, "dan seluruhnya cuma satu kata")
+        #expect(!Verifier.isRestatement(measured))
+    }
+
+    /// The floor underneath it. Naming the term and stopping is still an echo,
+    /// however short the question was.
+    @Test func aTermRepeatedWithNothingAddedIsStillCaught() {
+        let measured = Verifier.echo(question: "Apa itu UUID?", answer: "UUID adalah UUID")
+        #expect(measured.added == 0)
+        #expect(Verifier.isRestatement(measured))
     }
 
     /// A definition answered with the definition repeats the question almost

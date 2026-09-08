@@ -38,9 +38,13 @@ enum Verifier {
     }
 
     /// Cards sent through a notification banner have to be readable there (17).
-    static let maximumQuestionLength = 120
-    static let maximumCardsPerNote = 5
-    static let minimumOptions = 3
+    ///
+    /// `nonisolated` so `DefinitionCards` can build a card that fits these
+    /// limits. It runs off the main actor, and a copy of the numbers over
+    /// there would drift the first time one of them moved.
+    nonisolated static let maximumQuestionLength = 120
+    nonisolated static let maximumCardsPerNote = 5
+    nonisolated static let minimumOptions = 3
 
     /// An answer that hands back this much of what the question already said,
     /// while adding no more than `echoNewWords` words of its own, is not an

@@ -32,6 +32,12 @@ import Foundation
 /// not one. The trade was put to the user with that cost named, and they chose
 /// it. Everything else in loop 1 still comes from the model.
 ///
+/// A note whose material defines three terms gets a multiple choice as well,
+/// built out of those same terms. That is the "at least one card of each
+/// format" the user asked for, arriving on the material they share most —
+/// and arriving without the second model call that was measured at 4 of 18
+/// and an 82% longer capture.
+///
 /// The output goes through the Verifier exactly like the model's does — same
 /// length limit, same duplicate rules, same language check. Nothing here is
 /// exempt from the guard; it is only exempt from the model.
@@ -49,28 +55,107 @@ enum DefinitionCards {
     /// Reads the raw text rather than the translated `modelText`: the card has
     /// to be in the note's own language, and the translation is English.
     static func extract(from text: String) -> [GeneratedCard] {
+        let defined = definitions(in: text)
+        guard !defined.isEmpty else { return [] }
+
         var cards: [GeneratedCard] = []
+        var remaining = defined
+
+        // The choice card first, so the note gets both formats when the
+        // material can supply one. It answers the flashcard's question from
+        // the other end — the meaning is given and the term is recalled —
+        // which is why the term it uses is then dropped from the flashcards
+        // rather than asked twice.
+        if let index = choosableTerm(among: defined) {
+            cards.append(multipleChoice(for: defined[index], among: defined))
+            remaining.remove(at: index)
+        }
+        for definition in remaining.prefix(limit - cards.count) {
+            cards.append(flashcard(for: definition))
+        }
+        return cards
+    }
+
+    private typealias Definition = (term: String, meaning: String)
+
+    /// Every "X adalah Y" in the material, one per term, capped at `limit`.
+    ///
+    /// Material often defines the same thing twice, once loosely and once
+    /// precisely, and two cards asking "Apa itu X?" would only be thrown out
+    /// by the duplicate rule downstream.
+    private static func definitions(in text: String) -> [Definition] {
+        var found: [Definition] = []
         var seen: Set<String> = []
 
         for sentence in sentences(in: text) {
-            guard cards.count < limit else { break }
-            guard let (term, meaning) = split(sentence) else { continue }
-            // One card per term. Material often defines the same thing twice,
-            // once loosely and once precisely, and two cards asking "Apa itu
-            // X?" would only be thrown out by the duplicate rule downstream.
-            guard seen.insert(term.lowercased()).inserted else { continue }
-
-            cards.append(
-                GeneratedCard(
-                    format: .flashcard,
-                    question: "Apa itu \(term)?",
-                    answer: meaning,
-                    explanation: "Diambil dari kalimat di materinya sendiri.",
-                    options: []
-                )
-            )
+            guard found.count < limit else { break }
+            guard let definition = split(sentence) else { continue }
+            guard seen.insert(definition.term.lowercased()).inserted else { continue }
+            found.append(definition)
         }
-        return cards
+        return found
+    }
+
+    private static func flashcard(for definition: Definition) -> GeneratedCard {
+        GeneratedCard(
+            format: .flashcard,
+            question: "Apa itu \(definition.term)?",
+            answer: definition.meaning,
+            explanation: explanation,
+            options: []
+        )
+    }
+
+    /// A choice between the terms the material itself defines.
+    ///
+    /// The distractors are the other terms in the same note, so every option
+    /// is a word the user actually saved and exactly one of them matches the
+    /// meaning quoted in the question. Nothing is invented here either — the
+    /// wrong answers are as real as the right one, which is what makes them
+    /// worth telling apart.
+    ///
+    /// Terms rather than meanings as the options, and that is the whole design
+    /// of this card. Meanings are sentences; three of them stacked in a picker
+    /// is a wall of text nobody reads on a phone. Terms are a word or two.
+    private static func multipleChoice(
+        for definition: Definition, among all: [Definition]
+    ) -> GeneratedCard {
+        let distractors = all
+            .filter { $0.term != definition.term }
+            .prefix(Verifier.minimumOptions - 1)
+            .map(\.term)
+        return GeneratedCard(
+            format: .multipleChoice,
+            question: choiceQuestion(for: definition),
+            answer: definition.term,
+            explanation: explanation,
+            options: [definition.term] + distractors
+        )
+    }
+
+    private static func choiceQuestion(for definition: Definition) -> String {
+        "\(choiceOpener)\(definition.meaning)?"
+    }
+
+    private static let choiceOpener = "Istilah mana yang berarti: "
+    private static let explanation = "Diambil dari kalimat di materinya sendiri."
+
+    /// The first term that can carry a choice card, or nothing when none can.
+    ///
+    /// Three conditions, and all three are cheap enough to check here rather
+    /// than to discover as a rejection later:
+    ///
+    /// - There have to be enough terms to fill the options at all.
+    /// - The question quotes a whole meaning, and a long meaning pushes it
+    ///   past the length a notification banner can show.
+    /// - A meaning that names its own term gives the answer away, which the
+    ///   Verifier has no rule against because no model writes that mistake.
+    private static func choosableTerm(among defined: [Definition]) -> Int? {
+        guard defined.count >= Verifier.minimumOptions else { return nil }
+        return defined.firstIndex { definition in
+            choiceQuestion(for: definition).count <= Verifier.maximumQuestionLength
+                && !definition.meaning.localizedCaseInsensitiveContains(definition.term)
+        }
     }
 
     /// Splits a definition into what is being defined and what it means, or

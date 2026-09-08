@@ -401,3 +401,37 @@ sering dibunuh aturan ini bukan karangan melainkan parafrase, dan menyuruh
 model berhenti mengarang tidak memperbaiki kartu yang tidak mengarang apa pun.
 Sekarang model disuruh **meminjam kata materinya**, bukan disuruh jujur.
 Belum terukur; dicatat di sini supaya jalan berikutnya bisa dibandingkan.
+
+---
+
+## Percobaan 6 — pilihan ganda dari istilah materinya sendiri. **Dipertahankan.**
+
+Permintaan pengguna: kartu "adalah" jangan cuma flashcard. Pengecohnya diambil
+dari **definisi lain di catatan yang sama**, jadi tetap tidak ada yang
+dikarang — opsi yang salah sama nyatanya dengan yang benar.
+
+Opsinya **istilah, bukan pengertian.** Tiga kalimat pengertian yang ditumpuk di
+satu picker adalah tembok teks yang tidak dibaca siapa pun di layar telepon;
+istilah panjangnya satu-dua kata.
+
+Terukur pada perangkat, kasus `5-definisi`:
+
+```
+[flashcard] Apa itu Throughput?
+[flashcard] Apa itu Latency?
+[multipleChoice] Istilah mana yang berarti: jumlah data yang bisa dikirim
+                 per satuan waktu, diukur dalam megabit per detik?
+  -> Bandwidth
+  opsi: ["Bandwidth", "Latency", "Throughput"]
+```
+
+Latency dilewati justru karena penjaga panjangnya bekerja: pengertiannya 99
+karakter, dan pertanyaannya jadi 126 — di atas 120 yang muat di banner
+notifikasi. Istilah berikutnya yang muat dipakai.
+
+**Yang tidak boleh diklaim.** Ini bukan "tiap catatan dapat dua format". Kartu
+ini hanya bisa dibangun kalau materinya mendefinisikan **tiga istilah**, dan di
+dataset 13 kasus itu terjadi pada **satu** kasus. Klaim 1 di PROJECTC3 §19
+masih belum terpenuhi secara umum; yang berubah adalah materi definisi — bentuk
+yang paling sering dibagikan pengguna — sekarang memberi kedua format tanpa
+panggilan model kedua yang sudah diukur 4 dari 18 dan 82% lebih lama.

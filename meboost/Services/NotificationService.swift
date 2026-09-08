@@ -97,17 +97,14 @@ enum NotificationService {
 
         var scheduled = 0
         for (index, date) in dates.enumerated() {
-            let count = cards.filter {
-                $0.state == .active && LeitnerScheduler.isDue($0.nextReviewAt, at: date)
-            }.count
-            guard count > 0 else { continue }
-
             let dueByThen = cards.filter {
                 $0.state == .active && LeitnerScheduler.isDue($0.nextReviewAt, at: date)
             }
+            guard !dueByThen.isEmpty else { continue }
+
             let content = UNMutableNotificationContent()
             content.title = "me.boost"
-            content.body = body(forDueCount: count)
+            content.body = body(forDueCount: dueByThen.count)
             content.sound = .default
             content.categoryIdentifier = NotificationPayload.categoryIdentifier
             content.userInfo = payload(for: dueByThen, preferring: order).encoded()

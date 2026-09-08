@@ -26,7 +26,7 @@ nonisolated struct WidgetSnapshot: Codable, Sendable, Equatable {
 
     static let empty = WidgetSnapshot(cards: [], dueCount: 0, updatedAt: .distantPast)
 
-    /// Two is what a small widget can show one at a time without the user
+    /// Three is what a small widget can show one at a time without the user
     /// running out before the app next writes.
     static let maximumCards = 3
 }

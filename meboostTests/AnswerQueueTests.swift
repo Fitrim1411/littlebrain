@@ -94,6 +94,39 @@ struct AnswerQueueTests {
         #expect(try context.fetch(FetchDescriptor<ReviewLog>()).isEmpty)
     }
 
+    /// A banner left in Notification Center reopens at its first card, so the
+    /// same card can be answered twice before the app ever catches up. Two
+    /// entries would move the box twice inside one due cycle.
+    @Test func answeringOneCardTwiceLeavesOneEntry() {
+        let cardID = UUID()
+        AnswerQueue.enqueue(PendingAnswer(cardID: cardID, result: .remembered, surface: .notification))
+        AnswerQueue.enqueue(PendingAnswer(cardID: cardID, result: .forgot, surface: .notification))
+
+        let stored = AnswerQueue.all()
+        #expect(stored.count == 1)
+        #expect(stored.first?.result == .forgot, "jawaban terakhir yang harus menang")
+    }
+
+    @Test func theBoxMovesOnceWhenTheSameCardIsAnsweredTwice() throws {
+        let context = try makeContext()
+        let card = makeCard(in: context)
+        AnswerQueue.enqueue(PendingAnswer(cardID: card.id, result: .remembered, surface: .notification))
+        AnswerQueue.enqueue(PendingAnswer(cardID: card.id, result: .remembered, surface: .notification))
+
+        AnswerImporter.drain(context: context)
+
+        #expect(card.leitnerBox == 2, "kotak naik dua kali untuk satu siklus")
+        #expect(try context.fetch(FetchDescriptor<ReviewLog>()).count == 1)
+    }
+
+    /// The guard against the fix above being too eager: dedup is per card, so
+    /// two different cards answered in the same banner both survive.
+    @Test func twoDifferentCardsAreBothKept() {
+        AnswerQueue.enqueue(PendingAnswer(cardID: UUID(), result: .remembered, surface: .notification))
+        AnswerQueue.enqueue(PendingAnswer(cardID: UUID(), result: .remembered, surface: .notification))
+        #expect(AnswerQueue.all().count == 2)
+    }
+
     // MARK: - Helpers
 
     private func makeContext() throws -> ModelContext {

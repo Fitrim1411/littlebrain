@@ -61,6 +61,8 @@ enum ReviewService {
         // rescheduled, or a rejected card gets a review date back and a
         // week-long snooze quietly ends after one box interval.
         let now = Date()
+        let previousBox = card.leitnerBox
+        let previousDate = card.nextReviewAt
         if isScheduled && card.state == .active {
             card.leitnerBox = LeitnerScheduler.nextBox(current: card.leitnerBox, result: result)
             card.nextReviewAt = LeitnerScheduler.nextReviewDate(forBox: card.leitnerBox, from: now)
@@ -69,6 +71,20 @@ enum ReviewService {
         do {
             try context.save()
         } catch {
+            // Put the card back and take the log out again.
+            //
+            // A failed save does not undo anything: the moved box and the
+            // inserted log stay pending in the context and ride along on
+            // whatever saves next. `AnswerImporter` leaves the entry queued on
+            // purpose, so the same answer arrives again on the next launch —
+            // two logs for one answer, and a box moved twice.
+            //
+            // Undone by hand rather than by `context.rollback()`, which
+            // discards every pending change in a context the whole app shares:
+            // a summary being typed on the note screen would go with it.
+            card.leitnerBox = previousBox
+            card.nextReviewAt = previousDate
+            context.delete(log)
             AppLog.scheduler.error("Recording answer failed: \(error.localizedDescription)")
             return .saveFailed
         }

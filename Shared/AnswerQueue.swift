@@ -40,8 +40,18 @@ nonisolated struct PendingAnswer: Codable, Sendable, Identifiable {
 nonisolated enum AnswerQueue {
     private static let key = "pendingAnswers"
 
+    /// Replaces any answer already waiting for the same card rather than
+    /// adding a second one.
+    ///
+    /// Two pending answers for one card is one card answered twice inside a
+    /// single due cycle, and applying both moves the box twice. The widget
+    /// cannot cause it — it hides cards this queue already holds — but a
+    /// notification can: a banner left in Notification Center reopens at its
+    /// first card, so answering it again queues that card afresh.
+    ///
+    /// The later answer wins, being the one the user meant last.
     static func enqueue(_ answer: PendingAnswer) {
-        var queue = all()
+        var queue = all().filter { $0.cardID != answer.cardID }
         queue.append(answer)
         write(queue)
         AppLog.queue.notice("Enqueued answer for card=\(answer.cardID), queue \(queue.count)")

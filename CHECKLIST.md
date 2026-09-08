@@ -574,6 +574,13 @@ Hanya kalau waktu tersisa:
 - **Materi berat kadang tetap nol kartu.** Pada materi Sentry 3.002 huruf,
   satu dari lima jalan tetap kosong meski sudah ada percobaan ulang. Jalan
   keluarnya ada dan disebutkan: Tambah kartu di layar catatan
+- **Antrean App Group tidak menjamin tulisannya sampai.**
+  `UserDefaults(suiteName:)` mengembalikan nil kalau App Group tidak
+  terjangkau, jadi `defaults?.set` tidak melakukan apa pun **dan tidak
+  melempar apa pun** — panggilannya bertipe `Void` dan harfiah tidak bisa
+  gagal. Share sheet dulu bilang "Tersimpan di me.boost" atas dasar itu.
+  Ditutup: `CaptureQueue.enqueue` sekarang membaca ulang entrinya dan
+  mengembalikan `Bool`, dan share sheet memeriksanya sebelum bilang tersimpan
 - **Dikte Siri bisa salah dengar istilah, dan app tidak bisa mencegahnya.**
   Terukur: "fotosintesis" tersimpan sebagai "photosynthetic". Transkripsi
   terjadi di sistem sebelum app melihat apa pun, jadi kartunya dibangun dengan

@@ -16,6 +16,8 @@ struct HomeView: View {
     @State private var search = ""
     @State private var pendingDelete: Note?
     @State private var session: ReviewSession?
+    /// Set after the queue is drained, because draining is what discovers it.
+    @State private var droppedQueue = false
     private let router = NotificationRouter.shared
 
     var body: some View {
@@ -31,6 +33,15 @@ struct HomeView: View {
             }
             .navigationTitle("me.boost")
             .searchable(text: $search, prompt: "Cari catatan")
+            // An alert rather than a section, because the case this exists for
+            // is a user who shared several things and now has *no* notes —
+            // and an empty list replaces the sections entirely, so a section
+            // would be invisible exactly when it is needed (20).
+            .alert("Sebagian materi tidak terbaca", isPresented: $droppedQueue) {
+                Button("Mengerti") { CaptureQueue.acknowledgeDroppedQueue() }
+            } message: {
+                Text("Antrean materi yang kamu bagikan rusak dan terpaksa dikosongkan. Kalau ada yang kamu bagikan tapi tidak muncul di sini, bagikan sekali lagi ya.")
+            }
             .toolbar {
                 NavigationLink {
                     SettingsView()
@@ -327,6 +338,9 @@ struct HomeView: View {
     /// every return from the background.
     private func comeForward() async {
         CaptureImporter.drain(context: context)
+        // Read after the drain, never before: reading the queue is what finds
+        // a queue that cannot be read.
+        droppedQueue = CaptureQueue.didDropQueue
         AnswerImporter.drain(context: context)
         ReviewService.wakeSnoozedCards(context: context)
         // Notes that arrived while the app was closed or backgrounded, and

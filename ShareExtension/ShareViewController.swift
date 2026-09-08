@@ -45,7 +45,14 @@ final class ShareViewController: UIViewController {
             return
         }
 
-        CaptureQueue.enqueue(capture)
+        // Checked, not assumed. `enqueue` reads the entry back, so a failure
+        // here means the material genuinely is not in the queue — and the one
+        // thing this sheet must never do is say it saved something it did
+        // not (20).
+        guard CaptureQueue.enqueue(capture) else {
+            show("Gagal menyimpan ke me.boost.\nBuka apnya sekali, lalu bagikan lagi.", showClose: true)
+            return
+        }
         show("Tersimpan di me.boost", showClose: false)
 
         // Count the confirmation from when the sheet is actually on screen,

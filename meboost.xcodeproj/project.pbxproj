@@ -10,6 +10,10 @@
 		441A0D79304EA7010000C86E /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 441A0D78304EA7010000C86E /* WidgetKit.framework */; };
 		441A0D7B304EA7010000C86E /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 441A0D7A304EA7010000C86E /* SwiftUI.framework */; };
 		441A0D88304EA7020000C86E /* MeboostWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 441A0D76304EA7010000C86E /* MeboostWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		441A0F9130501D820000C86E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 441A0F9030501D820000C86E /* PrivacyInfo.xcprivacy */; };
+		441A0F9230501D820000C86E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 441A0F9030501D820000C86E /* PrivacyInfo.xcprivacy */; };
+		441A0F9330501D820000C86E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 441A0F9030501D820000C86E /* PrivacyInfo.xcprivacy */; };
+		441A0F9430501D820000C86E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 441A0F9030501D820000C86E /* PrivacyInfo.xcprivacy */; };
 		44F46C0D3048DEF4008EDC41 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 44F46C013048DEF4008EDC41 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		44F46E0C3048DEF4008EDC41 /* NotificationExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 44F46E013048DEF4008EDC41 /* NotificationExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
@@ -65,6 +69,7 @@
 		441A0D76304EA7010000C86E /* MeboostWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MeboostWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		441A0D78304EA7010000C86E /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		441A0D7A304EA7010000C86E /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		441A0F9030501D820000C86E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		44F46B803048DEF4008EDC41 /* meboost.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = meboost.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		44F46C013048DEF4008EDC41 /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		44F46D013048DEF4008EDC41 /* meboostTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = meboostTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -200,6 +205,7 @@
 		447E0A2730492F940025D862 /* Recovered References */ = {
 			isa = PBXGroup;
 			children = (
+				441A0F9030501D820000C86E /* PrivacyInfo.xcprivacy */,
 				44F46D033048DEF4008EDC41 /* meboostTests */,
 				44F46E033048DEF4008EDC41 /* NotificationExtension */,
 			);
@@ -409,6 +415,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				441A0F9230501D820000C86E /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -416,6 +423,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				441A0F9130501D820000C86E /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -423,6 +431,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				441A0F9430501D820000C86E /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -437,6 +446,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				441A0F9330501D820000C86E /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

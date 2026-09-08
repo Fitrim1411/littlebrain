@@ -568,8 +568,19 @@ enum Verifier {
         return sawTime
     }
 
+    /// Range words were missing, and a real run walked through the gap:
+    /// "Kapan waktu operasional kantor penjualan kereta api?" answered "04.30
+    /// hingga 12.00" is a timetable, and it survived because "hingga" was not
+    /// listed and so the answer looked like it held something besides times.
+    ///
+    /// A list, and this project has said twice that lists leak — but this one
+    /// is closed in a way the others were not. There are only so many ways to
+    /// join two clock times, whereas "words that signal a schedule" has no end
+    /// at all. That was the list this rule was rewritten to get rid of.
     private static let timeMarkers: Set<String> = [
-        "pukul", "wib", "wita", "wit", "am", "pm", "dan", "atau", "and", "or"
+        "pukul", "wib", "wita", "wit", "am", "pm",
+        "dan", "atau", "and", "or",
+        "hingga", "sampai", "sd", "to", "until", "till"
     ]
 
     /// Symbols are checked against the raw text because `normalise` strips

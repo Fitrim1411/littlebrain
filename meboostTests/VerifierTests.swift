@@ -659,6 +659,24 @@ struct VerifierTests {
         #expect(Verifier.isPerishable(question: "Apa waktu kereta terakhir?", answer: "17.05"))
     }
 
+    /// The card that escaped the version after that one: a range joined by a
+    /// word the marker list did not hold, so the answer looked like it carried
+    /// something besides times.
+    @Test func aRangeOfTimesIsStillATimetable() {
+        #expect(Verifier.isPerishable(
+            question: "Kapan waktu operasional kantor penjualan kereta api?",
+            answer: "04.30 hingga 12.00"
+        ))
+        #expect(Verifier.isPerishable(question: "Kapan buka?", answer: "08.00 sampai 17.00"))
+        #expect(Verifier.isPerishable(question: "When is it open?", answer: "09.00 to 17.00"))
+    }
+
+    /// "s/d" normalises to two single letters, and single letters were left out
+    /// of the marker list on purpose — they would let far too much through.
+    @Test func aSingleStrayWordStillMakesItNotATimetable() {
+        #expect(!Verifier.isPerishable(question: "Kapan?", answer: "04.30 kemarin pagi"))
+    }
+
     /// The card that escaped the version after that. "150.000" carries no
     /// currency at all — it could be a population — so this half has to read
     /// the question, which is the only place the word "harga" appears.

@@ -72,6 +72,12 @@
       "tests": "Materi dua bahasa, deteksi bahasa dominan",
       "expect": "Kartu dalam satu bahasa yang konsisten, tidak campur aduk",
       "text": "Garbage collection adalah proses otomatis membebaskan memori yang sudah tidak dipakai. The collector walks through every object the program can still reach, and anything it cannot reach is considered garbage. Objek yang tidak terjangkau itu memorinya dikembalikan ke sistem. Kelemahannya, proses ini bisa menghentikan program sesaat, yang disebut stop the world pause."
+    },
+    {
+      "id": "11-istilah",
+      "tests": "Materi yang mendefinisikan satu istilah, bentuk yang paling sering dibagikan user",
+      "expect": "Ada kartu yang menanyakan apa istilah itu, dijawab dengan definisinya. Bentuk ini pernah dibunuh aturan echo (82c6407) dan tidak boleh mati lagi.",
+      "text": "UUID (Universally Unique Identifier) adalah kode 128-bit berupa rangkaian 36 karakter alfanumerik yang dijamin unik secara global. Format standarnya dibagi menjadi lima bagian yang dipisahkan tanda hubung. UUID dipakai sebagai kunci utama basis data ketika beberapa mesin membuat baris baru sekaligus, karena dua mesin dapat membuat UUID tanpa saling bertanya dan tetap tidak bertabrakan. Kelemahannya, UUID lebih panjang daripada bilangan berurut sehingga indeksnya memakan ruang lebih besar."
     }
   ]
 }

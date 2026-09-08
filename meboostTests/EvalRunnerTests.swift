@@ -50,7 +50,15 @@ struct EvalRunnerTests {
             "1-indonesia-teknis", "2-inggris-teknis", "3-panjang",
             "4-sangat-pendek", "4b-satu-kata", "4c-kosong",
             "5-definisi", "6-konseptual", "7-sekali-pakai",
-            "8-duplikat", "9-ocr-rusak", "10-campuran"
+            "8-duplikat", "9-ocr-rusak", "10-campuran",
+            // Added after a user shared real material and the app returned
+            // nothing: a note defining UUID died on the echo rule, because a
+            // question whose subject is one word scores a full repeat the
+            // moment the answer names it — which every correct definition
+            // does. Twelve cases had been measured for weeks and not one of
+            // them asked "Apa itu X?", the most ordinary question there is
+            // about the most ordinary material anyone shares.
+            "11-istilah"
         ] {
             #expect(ids.contains(required), "Kasus \(required) hilang dari dataset")
         }

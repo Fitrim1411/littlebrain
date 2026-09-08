@@ -574,6 +574,14 @@ Hanya kalau waktu tersisa:
 - **Materi berat kadang tetap nol kartu.** Pada materi Sentry 3.002 huruf,
   satu dari lima jalan tetap kosong meski sudah ada percobaan ulang. Jalan
   keluarnya ada dan disebutkan: Tambah kartu di layar catatan
+- **Menolak izin notifikasi dulu mematikan seluruh loop review, diam-diam.**
+  `reschedule` memang harus pulang tanpa berbuat apa-apa tanpa izin, tapi satu-
+  satunya tawaran menyalakan pengingat ada di `ReviewView` dan hanya muncul
+  selagi statusnya `.notDetermined`. Sekali "Don't Allow", tombolnya tidak
+  pernah kembali, iOS tidak bertanya lagi, dan Pengaturan tetap menampilkan
+  panel lengkap — jeda, jumlah per hari, jam kirim — yang seluruhnya mati.
+  Ditutup: Pengaturan sekarang membaca statusnya dan menawarkan jalan keluar
+  yang benar untuk tiap keadaan
 - **Antrean App Group tidak menjamin tulisannya sampai.**
   `UserDefaults(suiteName:)` mengembalikan nil kalau App Group tidak
   terjangkau, jadi `defaults?.set` tidak melakukan apa pun **dan tidak

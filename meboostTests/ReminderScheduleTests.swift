@@ -4,6 +4,7 @@
 //
 
 import Testing
+import UserNotifications
 import Foundation
 import SwiftData
 @testable import meboost
@@ -114,5 +115,48 @@ struct ReminderScheduleTests {
         )
         context.insert(card)
         return card
+    }
+
+    // MARK: - The permission the settings screen depends on
+
+    /// Every control on the settings screen is inert without this, and the
+    /// screen used to say nothing about it. The one offer to switch reminders
+    /// on lives in `ReviewView` and only appears while iOS has not been asked,
+    /// so a single "Don't Allow" ended the review loop permanently and in
+    /// silence (20).
+    @Test func aDeniedPermissionSendsTheUserToSettings() {
+        let permission = NotificationService.permission(for: .denied)
+        #expect(permission != .granted)
+        if case .mustOpenSettings(let message) = permission {
+            #expect(!message.isEmpty)
+        } else {
+            Issue.record("izin ditolak harus mengarahkan ke Pengaturan iOS")
+        }
+    }
+
+    /// iOS has not been asked yet, so the app can still ask in place rather
+    /// than sending the user out to Settings for nothing.
+    @Test func anUnaskedPermissionIsAskedInTheApp() {
+        guard case .canAsk = NotificationService.permission(for: .notDetermined) else {
+            Issue.record("izin yang belum ditanyakan harus bisa ditanyakan di dalam app")
+            return
+        }
+    }
+
+    /// Provisional delivers quietly rather than not at all. Warning that
+    /// reminders will not arrive would simply be false.
+    @Test func everyStatusThatDeliversIsLeftAlone() {
+        for status in [UNAuthorizationStatus.authorized, .provisional, .ephemeral] {
+            #expect(
+                NotificationService.permission(for: status) == .granted,
+                "\(status) mengantarkan notifikasi, jadi tidak boleh diperingatkan"
+            )
+        }
+    }
+
+    @Test func onlyTheBrokenStatesCarryAMessage() {
+        #expect(NotificationService.permission(for: .authorized).message == nil)
+        #expect(NotificationService.permission(for: .denied).message != nil)
+        #expect(NotificationService.permission(for: .notDetermined).message != nil)
     }
 }

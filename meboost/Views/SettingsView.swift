@@ -6,6 +6,7 @@
 import SwiftUI
 import SwiftData
 import Translation
+import UserNotifications
 
 /// What the user gets to decide (3F.3). The agent works inside these limits
 /// and may suggest changing them, but never changes them itself (3F.2).
@@ -15,6 +16,12 @@ struct SettingsView: View {
     @State private var cardsPerSession = ReviewSettings.cardsPerSession
     @State private var deliveryHours = ReviewSettings.deliveryHours
     @State private var isPaused = ReviewSettings.isPaused
+
+    /// Nil until read, so nothing flashes a warning it may take back. Re-read
+    /// when the app comes forward: the usual way this changes is the user
+    /// leaving for the Settings app and coming back.
+    @State private var permission: NotificationService.ReminderPermission?
+    @Environment(\.scenePhase) private var scenePhase
 
     // The language pack. Indonesian material is translated before the model
     // reads it, so without this nothing gets cards at all — and the pack is
@@ -29,6 +36,29 @@ struct SettingsView: View {
 
     var body: some View {
         List {
+            // First, because every control under it depends on this being
+            // settled. Placed here rather than in `ReviewView` because that
+            // screen only ever offers it once, before iOS has been asked —
+            // and the state worth warning about is the one that comes after.
+            if let permission, let message = permission.message {
+                Section {
+                    Text(message)
+                        .font(.callout)
+                    switch permission {
+                    case .canAsk:
+                        Button("Nyalakan pengingat") { Task { await ask() } }
+                    case .mustOpenSettings:
+                        // iOS will not show the prompt a second time, so the
+                        // Settings app is the only way back.
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            Link("Buka Pengaturan iOS", destination: url)
+                        }
+                    case .granted:
+                        EmptyView()
+                    }
+                }
+            }
+
             Section {
                 Toggle("Jeda pengingat", isOn: $isPaused)
                     .onChange(of: isPaused) { _, paused in
@@ -154,6 +184,11 @@ struct SettingsView: View {
         }
         .navigationTitle("Pengaturan")
         .task { translationReadiness = await TranslationService.readiness(for: materialLanguage) }
+        .task { await readPermission() }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            Task { await readPermission() }
+        }
         .translationPresentation(isPresented: $showTranslator, text: sampleText)
         .onChange(of: showTranslator) { _, shown in
             // Apple's sheet carries the download button. Re-check once it
@@ -172,6 +207,19 @@ struct SettingsView: View {
     /// count to zero did not remove them, and a new hour applied only from the
     /// next launch. `reschedule` is what makes any of it real, and it reads
     /// every one of these settings itself.
+    private func readPermission() async {
+        permission = NotificationService.permission(for: await NotificationService.authorizationStatus())
+    }
+
+    /// Asking is not scheduling: every earlier reschedule returned early on a
+    /// permission that did not exist, and nothing asks again until the app
+    /// next comes forward.
+    private func ask() async {
+        _ = await NotificationService.requestAuthorization()
+        await readPermission()
+        applyToReminders()
+    }
+
     private func applyToReminders() {
         let cards = (try? context.fetch(FetchDescriptor<Card>())) ?? []
         Task { await NotificationService.reschedule(for: cards) }

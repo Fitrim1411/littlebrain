@@ -189,6 +189,50 @@ enum NotificationService {
     }
 #endif
 
+    /// What the reminder settings are worth, given the permission behind them.
+    ///
+    /// The gap this closes: `reschedule` returns silently when permission is
+    /// missing (it must — there is nothing it can do), and the only offer to
+    /// turn reminders on appears in `ReviewView` and only while the status is
+    /// `.notDetermined`. Deny once and that button never comes back, iOS never
+    /// asks again, and `SettingsView` goes on showing a full panel — pause
+    /// toggle, reminders per day, delivery hours — every control of which is
+    /// inert. A control panel for a feature that is off, saying nothing about
+    /// being off, is the largest dead end in the app (20).
+    ///
+    /// A pure function of the status so it can be tested without touching
+    /// `UNUserNotificationCenter`, exactly like `reminderDates`.
+    static func permission(for status: UNAuthorizationStatus) -> ReminderPermission {
+        switch status {
+        // Provisional delivers quietly rather than not at all, so reminders
+        // do arrive; saying they will not would be wrong.
+        case .authorized, .provisional, .ephemeral:
+            return .granted
+        case .notDetermined:
+            return .canAsk("Pengingat belum dinyalakan, jadi kartunya menunggu tanpa ada yang memberitahumu.")
+        case .denied:
+            return .mustOpenSettings("Notifikasi untuk me.boost dimatikan, jadi pengaturan di bawah ini belum berpengaruh. Nyalakan lewat Pengaturan iOS.")
+        @unknown default:
+            return .granted
+        }
+    }
+
+    /// Whether reminders can arrive, and what the user can do when they cannot.
+    enum ReminderPermission: Equatable {
+        case granted
+        /// iOS has not been asked yet, so the app can still ask in place.
+        case canAsk(String)
+        /// iOS will not ask again. Only the Settings app can undo this.
+        case mustOpenSettings(String)
+
+        var message: String? {
+            switch self {
+            case .granted: return nil
+            case .canAsk(let text), .mustOpenSettings(let text): return text
+            }
+        }
+    }
+
     static func cancelAll() {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: identifiers)

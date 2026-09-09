@@ -7,6 +7,7 @@ Bahan visual dan presentasi. Tidak ikut ke build app.
 | `meboost-hifi.html` | Sumber lembar hi-fi. Dirender ke `../meboost-hifi.png` |
 | `bekal-presentasi.html` | Bekal presentasi: narasi, urutan demo, jawaban pertanyaan juri |
 | `figma-plugin/` | Plugin Figma yang menggambar 10 layar + 16 link prototype |
+| `peta-codebase.html` | Peta 67 file sumber: apa isinya, kenapa ada, jawaban pertanyaan juri |
 
 Lembar lo-fi ada di `../meboost-lofi.png`, diagram alur di `../meboost-app-flow.drawio`.
 

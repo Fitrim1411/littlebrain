@@ -1,0 +1,1062 @@
+<title>Peta Codebase me.boost</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  --paper:#F6F7F9;
+  --card:#FFFFFF;
+  --ink:#14171C;
+  --muted:#5C6472;
+  --faint:#858D9C;
+  --edge:#DCE0E7;
+  --edge-soft:#E9ECF1;
+  --accent:#007AFF;
+  --accent-soft:#E8F1FE;
+  --warn:#A9491A;
+  --warn-soft:#FBEEE6;
+  --shadow:0 1px 2px rgba(20,23,28,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1216;
+    --card:#171B21;
+    --ink:#E7EAEF;
+    --muted:#98A1B0;
+    --faint:#727C8C;
+    --edge:#2A303A;
+    --edge-soft:#222831;
+    --accent:#4E9BFF;
+    --accent-soft:#16243A;
+    --warn:#E39268;
+    --warn-soft:#2A1C13;
+    --shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1216;
+  --card:#171B21;
+  --ink:#E7EAEF;
+  --muted:#98A1B0;
+  --faint:#727C8C;
+  --edge:#2A303A;
+  --edge-soft:#222831;
+  --accent:#4E9BFF;
+  --accent-soft:#16243A;
+  --warn:#E39268;
+  --warn-soft:#2A1C13;
+  --shadow:0 1px 2px rgba(0,0,0,.3);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  font-size:15px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:860px;margin:0 auto;padding:0 22px 96px}
+
+/* ---------- masthead ---------- */
+header{padding:56px 0 34px;border-bottom:1px solid var(--edge)}
+.eyebrow{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);margin:0 0 14px;
+}
+h1{
+  font-family:Archivo,system-ui,sans-serif;font-weight:700;
+  font-size:clamp(30px,6vw,46px);line-height:1.05;letter-spacing:-.022em;
+  margin:0 0 14px;text-wrap:balance;
+}
+.lede{font-size:16.5px;color:var(--muted);margin:0;max-width:62ch}
+
+.counts{
+  display:flex;flex-wrap:wrap;gap:0 30px;margin-top:26px;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;
+  color:var(--muted);font-variant-numeric:tabular-nums;
+}
+.counts b{color:var(--ink);font-weight:600}
+
+/* ---------- sections ---------- */
+section{padding-top:46px}
+h2{
+  font-family:Archivo,system-ui,sans-serif;font-weight:600;
+  font-size:23px;letter-spacing:-.012em;margin:0 0 6px;text-wrap:balance;
+}
+.sub{color:var(--muted);margin:0 0 22px;max-width:64ch;font-size:14.5px}
+
+/* ---------- the rule ---------- */
+.rule{
+  background:var(--card);border:1px solid var(--edge);border-radius:10px;
+  padding:22px 24px;box-shadow:var(--shadow);
+}
+.rule h3{
+  font-family:Archivo,system-ui,sans-serif;font-size:16px;font-weight:600;
+  margin:0 0 8px;
+}
+.rule p{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+.rule p:last-child{margin-bottom:0}
+
+.flow{
+  display:grid;grid-template-columns:1fr auto 1fr auto 1fr;
+  align-items:center;gap:12px;margin:20px 0;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;
+}
+.node{
+  border:1px solid var(--edge);border-radius:8px;padding:11px 10px;
+  text-align:center;line-height:1.45;background:var(--paper);
+}
+.node.writer{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+.node.span2{grid-row:span 2;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.node small{display:block;color:var(--faint);font-size:10.5px;margin-top:3px}
+.arrow{color:var(--faint);font-size:15px;text-align:center}
+@media (max-width:640px){
+  .flow{grid-template-columns:1fr;gap:8px}
+  .arrow{transform:rotate(90deg)}
+  .node.span2{grid-row:auto;order:9}
+}
+
+.warnline{
+  margin-top:18px;padding:12px 14px;border-radius:8px;
+  background:var(--warn-soft);border:1px solid var(--warn);
+  color:var(--warn);font-size:13.5px;line-height:1.55;
+}
+.warnline b{font-weight:600}
+
+/* ---------- file groups ---------- */
+.group{margin-top:30px}
+.group-head{
+  display:flex;align-items:baseline;justify-content:space-between;
+  gap:14px;padding-bottom:9px;margin-bottom:2px;
+  border-bottom:1px solid var(--edge);
+}
+.group-head h3{
+  font-family:Archivo,system-ui,sans-serif;font-size:15.5px;font-weight:600;
+  margin:0;letter-spacing:-.008em;
+}
+.group-head span{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11.5px;
+  color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.group > p.note{
+  margin:10px 0 0;font-size:13.5px;color:var(--muted);max-width:64ch;
+}
+
+.f{
+  display:grid;grid-template-columns:236px 1fr;gap:6px 20px;
+  padding:13px 0;border-bottom:1px solid var(--edge-soft);
+}
+.f:last-child{border-bottom:0}
+.fname{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;
+  font-weight:500;line-height:1.5;word-break:break-word;
+}
+.fname i{
+  display:block;font-style:normal;color:var(--faint);font-size:11px;
+  font-weight:400;font-variant-numeric:tabular-nums;margin-top:2px;
+}
+.fwhat{font-size:14.5px;line-height:1.55}
+.fwhy{
+  grid-column:2;font-size:13.5px;color:var(--muted);line-height:1.55;
+}
+.f.key .fname{color:var(--accent)}
+@media (max-width:640px){
+  .f{grid-template-columns:1fr;gap:4px}
+  .fwhy{grid-column:1}
+}
+
+code{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9em;
+  background:var(--edge-soft);padding:1px 5px;border-radius:4px;
+}
+.ref{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;
+  color:var(--accent);background:var(--accent-soft);
+  padding:1px 5px;border-radius:4px;white-space:nowrap;
+}
+
+/* ---------- Q&A ---------- */
+.qa{
+  background:var(--card);border:1px solid var(--edge);border-radius:10px;
+  padding:4px 24px;box-shadow:var(--shadow);
+}
+.q{padding:20px 0;border-bottom:1px solid var(--edge-soft)}
+.q:last-child{border-bottom:0}
+.q h3{
+  font-family:Archivo,system-ui,sans-serif;font-size:15.5px;font-weight:600;
+  margin:0 0 8px;line-height:1.4;
+}
+.q p{margin:0 0 9px;font-size:14.5px;color:var(--muted);line-height:1.6}
+.q p:last-child{margin-bottom:0}
+.q strong{color:var(--ink);font-weight:600}
+.where{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11.5px;
+  color:var(--faint);margin-top:10px;display:block;
+}
+
+footer{
+  margin-top:56px;padding-top:22px;border-top:1px solid var(--edge);
+  font-size:13px;color:var(--faint);
+}
+footer code{background:none;padding:0;color:var(--muted)}
+</style>
+
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">me.boost · Apple Institute Challenge 3</p>
+  <h1>Peta Codebase</h1>
+  <p class="lede">Tiap file sumber, satu baris: dia ngapain, dan kenapa dia ada
+  sebagai file terpisah. Dikelompokkan menurut <em>proses</em>, bukan folder —
+  karena batas antar-proses itulah aturan yang kalau dilanggar bikin bug beneran.</p>
+
+  <div class="counts">
+    <span><b>67</b> file sumber</span>
+    <span><b>22</b> file tes · <b>273</b> tes</span>
+    <span><b>4</b> target</span>
+    <span><b>2</b> loop agent</span>
+  </div>
+</header>
+
+<section>
+  <h2>Aturan yang mengatur segalanya</h2>
+  <p class="sub">Kalau cuma satu hal yang diingat dari seluruh arsitektur, ini.
+  Empat proses bisa menerima input dari user, tapi cuma satu yang boleh menulis
+  database.</p>
+
+  <div class="rule">
+    <div class="flow">
+      <div class="node">Share Extension · Siri<small>teks &amp; OCR</small></div>
+      <div class="arrow">→</div>
+      <div class="node">CaptureQueue<small>teks menunggu</small></div>
+      <div class="arrow">→</div>
+      <div class="node writer span2">App utama<small>satu-satunya yang menulis SwiftData</small></div>
+
+      <div class="node">Notification Ext · Widget<small>jawab tanpa buka app</small></div>
+      <div class="arrow">→</div>
+      <div class="node">AnswerQueue<small>jawaban menunggu</small></div>
+      <div class="arrow">→</div>
+    </div>
+
+    <h3>Kenapa bukan langsung tulis saja?</h3>
+    <p>iOS mematikan ekstensi kapan saja — biasanya beberapa detik setelah user
+    selesai. Menulis SwiftData bisa terpotong di tengah, dan yang tertinggal
+    adalah file database yang rusak. Menulis satu entri <code>UserDefaults</code>
+    selesai dalam hitungan milidetik.</p>
+    <p>Alasan kedua yang lebih halus: dua proses membuka container ke file yang
+    sama berarti dua cache yang saling tidak tahu. Yang satu menulis, yang lain
+    tidak melihatnya.</p>
+
+    <div class="warnline">
+      <b>Yang pernah kejadian:</b> <code>UserDefaults(suiteName:)</code>
+      mengembalikan <code>nil</code> kalau App Group tak terjangkau, jadi
+      <code>defaults?.set</code> tidak melakukan apa pun <b>dan tidak melempar
+      apa pun</b> — tipenya <code>Void</code>, harfiah tidak bisa gagal. Share
+      sheet dulu bilang "Tersimpan" atas dasar itu. Sekarang
+      <code>CaptureQueue.enqueue</code> membaca ulang entrinya dan mengembalikan
+      <code>Bool</code>.
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Shared — dikompilasi ke setiap target</h2>
+  <p class="sub">14 file, dan semuanya tunduk pada satu batasan: tidak boleh
+  menyentuh SwiftData sama sekali. Widget dan ekstensi ikut mengompilasi ini.</p>
+
+  <div class="group">
+    <div class="group-head"><h3>Jembatan antar-proses</h3><span>7 file</span></div>
+
+    <div class="f key">
+      <div class="fname">AppGroup.swift<i>19 baris</i></div>
+      <div class="fwhat">Satu-satunya tempat identifier App Group ditulis.</div>
+      <div class="fwhy">Akar dari rantai yang dibaca ekstensi di luar main actor,
+      makanya <code>nonisolated</code>.</div>
+    </div>
+
+    <div class="f key">
+      <div class="fname">CaptureQueue.swift<i>122 baris</i></div>
+      <div class="fwhat">Antrean teks masuk. Ekstensi menulis, app utama menguras.</div>
+      <div class="fwhy">Jalan masuk utama app ini. Share sheet, Siri, dan OCR
+      semuanya berakhir di sini. <span class="ref">15D.1</span></div>
+    </div>
+
+    <div class="f key">
+      <div class="fname">AnswerQueue.swift<i>88 baris</i></div>
+      <div class="fwhat">Antrean jawaban dari banner dan widget.</div>
+      <div class="fwhy">Menulisnya milidetik, jadi selesai jauh sebelum iOS
+      menghentikan proses ekstensinya. <span class="ref">3E</span></div>
+    </div>
+
+    <div class="f">
+      <div class="fname">NotificationPayload.swift<i>45 baris</i></div>
+      <div class="fwhat">Satu kartu, diratakan jadi apa yang perlu ditampilkan banner.</div>
+      <div class="fwhy">Ekstensi tidak boleh mencari apa pun — semuanya datang
+      lewat <code>userInfo</code>. Sesi dibatasi jumlahnya biar ekstensi tak
+      pernah jalan cukup lama untuk dimatikan iOS. <span class="ref">15F</span></div>
+    </div>
+
+    <div class="f">
+      <div class="fname">WidgetSnapshot.swift<i>58 baris</i></div>
+      <div class="fwhat">Apa yang boleh diketahui widget.</div>
+      <div class="fwhy">Notifikasi membawa kartunya di <code>userInfo</code>;
+      widget tidak punya amplop semacam itu, jadi app utama menitipkan snapshot
+      di App Group.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">WidgetRefresh.swift<i>25 baris</i></div>
+      <div class="fwhat">Memberi tahu widget bahwa snapshot-nya berubah.</div>
+      <div class="fwhy">Pembungkus tipis, sengaja: biar app tak pernah punya dua
+      pendapat soal kapan widget harus refresh.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">AnswerCardIntent.swift<i>71 baris</i></div>
+      <div class="fwhat">Menjawab kartu dari luar app — widget, dan Shortcut buatan user.</div>
+      <div class="fwhy">Ada di Shared, bukan di Intents, karena widget jalan di
+      proses sendiri dan harus ikut mengompilasinya.</div>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-head"><h3>Tipe dan utilitas bersama</h3><span>7 file</span></div>
+
+    <div class="f">
+      <div class="fname">AppLog.swift<i>21 baris</i></div>
+      <div class="fwhat">OSLog. Tidak pernah mencatat isi catatan atau teks kartu — ID, jumlah, panjang saja.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">ReviewSettings.swift<i>66 baris</i></div>
+      <div class="fwhat">Yang dikendalikan user: jeda, jumlah per hari, jam kirim.</div>
+      <div class="fwhy">Di App Group karena ekstensi notifikasi ikut membaca
+      batas sesi. <span class="ref">3F.3</span></div>
+    </div>
+
+    <div class="f">
+      <div class="fname">OCRService.swift<i>45 baris</i></div>
+      <div class="fwhat">Membaca teks dari screenshot.</div>
+      <div class="fwhy">Jalan di share extension, jadi gambarnya tak pernah
+      sampai ke app maupun antrean — cuma teksnya. <span class="ref">3.2</span></div>
+    </div>
+
+    <div class="f">
+      <div class="fname">CapturedText.swift<i>68 baris</i></div>
+      <div class="fwhat">Membuang yang ditambahkan sumber <em>setelah</em> user berhenti menyeleksi.</div>
+      <div class="fwhy">Kompas, Detik, Tribun menempelkan baris atribusi ke apa
+      pun yang disalin. User tidak menyeleksi kata-kata itu.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">CardFormat.swift<i>14 baris</i></div>
+      <div class="fwhat">Flashcard dan pilihan ganda.</div>
+      <div class="fwhy">Dua-duanya ada karena dua-duanya bisa dijawab di dalam
+      notifikasi — itu seluruh alasannya.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">ReviewTypes.swift<i>20 baris</i></div>
+      <div class="fwhat">Hasil jawaban, dan dari permukaan mana ia datang.</div>
+      <div class="fwhy">Permukaannya dicatat supaya kelihatan mana yang benar-benar dipakai.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">SourceType.swift<i>17 baris</i></div>
+      <div class="fwhat">Asal sebuah catatan: teks atau gambar.</div>
+      <div class="fwhy">Hanya dua jalur yang benar-benar ada. <code>url</code>
+      dan <code>safariExtension</code> dibuang bersama fiturnya — tak pernah
+      ditulis, jadi tak ada catatan tersimpan yang membawanya.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Ekstensi — tiga proses terpisah</h2>
+  <p class="sub">Ketiganya sama sekali tidak membuka SwiftData. Kalau juri
+  menunjuk salah satunya, jawabannya selalu berujung ke aturan di atas.</p>
+
+  <div class="group">
+    <div class="f">
+      <div class="fname">ShareViewController.swift<i>216 baris</i></div>
+      <div class="fwhat">Menulis teks yang di-share ke antrean, lalu minggir.</div>
+      <div class="fwhy">Termasuk memeriksa hasil tulisnya sebelum bilang
+      "Tersimpan" — lihat kotak peringatan di atas.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">NotificationViewController.swift<i>174 baris</i></div>
+      <div class="fwhat">Kartu dijawab di dalam banner, tanpa membuka app.</div>
+      <div class="fwhy">Seluruh sesi datang di <code>userInfo</code>; jawabannya
+      keluar lewat antrean App Group. <span class="ref">4.1</span></div>
+    </div>
+
+    <div class="f">
+      <div class="fname">MeboostWidget.swift<i>155 baris</i></div>
+      <div class="fwhat">Satu kartu jatuh tempo di home screen, bisa dijawab langsung.</div>
+      <div class="fwhy">Widget tidak butuh izin apa pun — ini yang tersisa buat
+      user yang menolak notifikasi. <span class="ref">3E</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>App utama — Models</h2>
+  <p class="sub">Enam file. Satu-satunya bagian yang menyentuh SwiftData.</p>
+
+  <div class="group">
+    <div class="f">
+      <div class="fname">AppSchema.swift<i>57 baris</i></div>
+      <div class="fwhat"><code>VersionedSchema</code> sejak awal, biar penambahan field bermigrasi alih-alih menghapus store.</div>
+      <div class="fwhy">Satu versi, sengaja: versi kedua yang mendaftarkan tipe
+      model yang sama gagal saat launch dengan "Duplicate version checksums".
+      <span class="ref">15J.1</span></div>
+    </div>
+
+    <div class="f">
+      <div class="fname">AppContainer.swift<i>33 baris</i></div>
+      <div class="fwhat">Store dibuka satu kali.</div>
+      <div class="fwhy">App Intent jalan di proses app sendiri jadi boleh membaca
+      langsung. Yang haram itu membuka container <em>kedua</em> ke file yang
+      sama.</div>
+    </div>
+
+    <div class="f key">
+      <div class="fname">Note.swift<i>86 baris</i></div>
+      <div class="fwhat"><code>rawText</code> yang user simpan, <code>modelText</code> terjemahan Inggris yang dibaca model.</div>
+      <div class="fwhy">Verifier mencocokkan jawaban kartu ke
+      <code>modelText</code>, bukan <code>rawText</code> — kartu yang dibuat dari
+      terjemahan tak bisa diperiksa terhadap aslinya. <span class="ref">17.1</span></div>
+    </div>
+
+    <div class="f">
+      <div class="fname">Card.swift<i>68 baris</i></div>
+      <div class="fwhat">State kartu eksplisit, tak pernah disimpulkan dari kombinasi field.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">ReviewLog.swift<i>43 baris</i></div>
+      <div class="fwhat">Riwayat jawaban. <code>cardID</code> disimpan sebagai nilai, bukan relasi.</div>
+      <div class="fwhy">Supaya riwayatnya selamat ketika kartunya dihapus — pola
+      lupa lintas-kartu adalah dasar seluruh loop 2. <span class="ref">15D.6</span></div>
+    </div>
+
+    <div class="f">
+      <div class="fname">AgentTrace.swift<i>97 baris</i></div>
+      <div class="fwhat">Ringkasan yang dikerjakan agent tiap run.</div>
+      <div class="fwhy">Sengaja bukan transcript: <code>session.transcript</code>
+      besar dan memuat materinya sendiri, yang tak boleh disimpan dua kali.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>App utama — Agent</h2>
+  <p class="sub">14 file, dan di sinilah klaim agentic app ini berdiri atau
+  jatuh. Dua loop: satu mengubah materi jadi kartu, satu memutuskan apa yang
+  direview hari ini.</p>
+
+  <div class="group">
+    <div class="group-head"><h3>Pintu ke model</h3><span>4 file</span></div>
+
+    <div class="f">
+      <div class="fname">AgentProvider.swift<i>112 baris</i></div>
+      <div class="fwhat">Satu-satunya jalan masuk ke model.</div>
+      <div class="fwhy">Protocol di atas satu implementasi, bukan abstraksi
+      demi abstraksi: tes harus jalan di mesin yang tak punya Apple Intelligence.
+      <code>@MainActor</code> karena <code>LanguageModelSession</code> bukan
+      <code>Sendable</code> — inferensinya sendiri tetap di luar proses.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">FoundationModelsProvider.swift<i>102 baris</i></div>
+      <div class="fwhat">Implementasi aslinya, on-device.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">ModelAvailability.swift<i>85 baris</i></div>
+      <div class="fwhat">Apakah model bisa dipakai — dalam istilah app ini sendiri.</div>
+      <div class="fwhy">Apple melaporkan tiga alasan berbeda dan ketiganya butuh
+      jawaban berbeda: satu permanen, satu tinggal toggle di Settings, satu
+      selesai sendiri. Digabung jadi "tidak tersedia" = user buntu.
+      <span class="ref">20</span></div>
+    </div>
+
+    <div class="f">
+      <div class="fname">AgentInstructions.swift<i>60 baris</i></div>
+      <div class="fwhat">Instructions dibaca dari file, bukan string literal.</div>
+      <div class="fwhy">Karena itu bagian yang paling sering diubah saat menyetel
+      kualitas kartu — file bisa di-diff dan versinya dicatat bersama kartu yang
+      dihasilkannya.</div>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-head"><h3>Loop 1 — materi menjadi kartu</h3><span>6 file</span></div>
+
+    <div class="f key">
+      <div class="fname">CaptureAgent.swift<i>711 baris</i></div>
+      <div class="fwhat">Loop 1 itu sendiri.</div>
+      <div class="fwhy">Loop-nya milik <code>LanguageModelSession</code> —
+      perencanaan, tool call, refleksi semuanya framework. Yang ditulis tangan
+      adalah yang mengelilinginya: menentukan bahasa, menerjemahkan, membatasi
+      tool call, dan menolak memercayai hasilnya.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">CaptureCoordinator.swift<i>233 baris</i></div>
+      <div class="fwhat">Menjalankan loop 1 di belakang punggung user.</div>
+      <div class="fwhy">Catatan sudah tersimpan dan tampil di layar sebelum ini
+      mulai. Pembuatan kartu terukur 2–4 detik, jauh terlalu lama untuk menahan
+      orang di spinner yang tak mereka minta. <span class="ref">15E.1</span></div>
+    </div>
+
+    <div class="f">
+      <div class="fname">CardSchema.swift<i>72 baris</i></div>
+      <div class="fwhat"><code>@Generable</code> — mengunci <em>bentuk</em> keluaran model.</div>
+      <div class="fwhy">Tidak mengunci kebenarannya. Sengaja kecil: tiap field
+      tambahan adalah satu lagi hal yang bisa disalahkan model kecil.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">TextChunker.swift<i>132 baris</i></div>
+      <div class="fwhat">Memotong materi yang tak muat sekali jalan.</div>
+      <div class="fwhy">Batasnya nyata, bukan teoretis: teks ~170.000 karakter
+      kembali sebagai <code>exceededContextWindowSize</code> di perangkat.</div>
+    </div>
+
+    <div class="f key">
+      <div class="fname">TranslationService.swift<i>233 baris</i></div>
+      <div class="fwhat">Menjembatani materi yang tak bisa dibaca model.</div>
+      <div class="fwhy">Foundation Models mendukung 23 bahasa dan Indonesia bukan
+      salah satunya. Diterjemahkan ke Inggris dulu; user tetap menulis dan
+      membaca Indonesia. <span class="ref">3B</span></div>
+    </div>
+
+    <div class="f key">
+      <div class="fname">DefinitionCards.swift<i>210 baris</i></div>
+      <div class="fwhat">Satu-satunya kartu di app ini yang <em>tidak</em> ditulis model.</div>
+      <div class="fwhy">Kalimat "X adalah Y" sudah ada di materinya. Tiga cara
+      meminta model melakukannya diukur dan ketiganya dikembalikan — instruksi
+      lebih tegas menurunkan keep rate 25%→12%, panggilan model kedua cuma dapat
+      4 dari 18 dengan waktu capture +82%.</div>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-head"><h3>Loop 2 — memilih review hari ini</h3><span>3 file</span></div>
+
+    <div class="f key">
+      <div class="fname">ScheduleAgent.swift<i>524 baris</i></div>
+      <div class="fwhat">Memutuskan apa yang direview hari ini, dan kenapa.</div>
+      <div class="fwhy">Klaim agentic terkuat, karena tak ada yang memintanya.
+      Leitner biasa bilang "empat puluh ini jatuh tempo"; ini bilang "tiga ini,
+      dan begini yang meleset minggu lalu". <strong>Tak satu pun tulisan user
+      sampai ke model di sini</strong> — kartu jadi angka, topik jadi label, dan
+      pemetaan baliknya tugas file ini.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">NoteStore.swift<i>143 baris</i></div>
+      <div class="fwhat"><code>@ModelActor</code> — akses baca buat tool agent.</div>
+      <div class="fwhy"><code>Note</code> bukan <code>Sendable</code> dan
+      <code>Tool.call</code> jalan di luar main actor, jadi mengoper model ke
+      tool bukan cuma tidak rapi — memang tidak mungkin. Yang menyeberang adalah
+      snapshot nilai.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">Tools/AgentTools.swift<i>233 baris</i></div>
+      <div class="fwhat">Lima tool yang boleh dipanggil model.</div>
+      <div class="fwhy">Semuanya patuh pada pembagian yang sama: <strong>tool
+      menghitung, model menafsirkan.</strong> Kemiripan diukur di sini, jatuh
+      tempo dihitung di sini, laju lupa ditally di sini.</div>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-head"><h3>Penjaga</h3><span>1 file</span></div>
+
+    <div class="f key">
+      <div class="fname">Verifier.swift<i>833 baris</i></div>
+      <div class="fwhat">Penjaga yang berdiri di luar model. File terbesar kedua di codebase.</div>
+      <div class="fwhy">Ada karena model yang mengarang tidak bisa ditanya apakah
+      dia mengarang. Terukur di perangkat: diberi satu kata "Router.", model
+      mengembalikan 258 karakter tentang alamat IP, firewall, proxy dan DNS —
+      tak satu pun ada di materinya, semuanya masuk akal. Tiap aturan di sini
+      adalah pencarian atau hitungan; tak ada yang butuh pertimbangan, dan itu
+      persis kenapa tak satu pun boleh diserahkan ke model.
+      <span class="ref">17.2</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>App utama — Services</h2>
+  <p class="sub">12 file. Tiga di antaranya adalah "satu-satunya tempat"
+  sesuatu boleh terjadi — itu yang paling mungkin ditanya.</p>
+
+  <div class="group">
+    <div class="f key">
+      <div class="fname">LeitnerScheduler.swift<i>73 baris</i></div>
+      <div class="fwhat">Satu-satunya tempat <code>nextReviewAt</code> dihitung.</div>
+      <div class="fwhy">Tidak ada view, ekstensi, atau service lain yang
+      menghitung tanggal review sendiri. <span class="ref">15D.3</span></div>
+    </div>
+
+    <div class="f key">
+      <div class="fname">ReviewService.swift<i>185 baris</i></div>
+      <div class="fwhat">Satu-satunya jalan yang dilalui tiap jawaban, dari permukaan mana pun.</div>
+      <div class="fwhy">Notifikasi dan widget memanggil ini juga — tak ada kode
+      lain yang boleh memindahkan kotak Leitner atau menulis ReviewLog.
+      <span class="ref">15D.4</span></div>
+    </div>
+
+    <div class="f">
+      <div class="fname">TimeScale.swift<i>60 baris</i></div>
+      <div class="fwhat">Kompresi waktu untuk pengujian: siklus Leitner penuh 55 hari jadi 55 menit.</div>
+      <div class="fwhy">Tanpa ini, membuktikan sebuah kartu sampai ke kotak 5
+      butuh menunggu dua bulan. <span class="ref">15B.1</span></div>
+    </div>
+
+    <div class="f">
+      <div class="fname">SimilarityService.swift<i>190 baris</i></div>
+      <div class="fwhat">Mengukur kemiripan dua teks, buat menangkap kartu kembar.</div>
+      <div class="fwhy">Angka ambangnya <em>diukur di perangkat</em> terhadap
+      catatan contoh, bukan ditebak: sama persis 1.000, satu sinonim ditukar
+      0.980, beda tanda baca 0.938. <span class="ref">7.1</span></div>
+    </div>
+
+    <div class="f">
+      <div class="fname">LanguageDetector.swift<i>84 baris</i></div>
+      <div class="fwhat">Bahasa materi diputuskan di kode, bukan oleh model.</div>
+      <div class="fwhy">Tak bisa diserahkan ke model: Foundation Models menolak
+      materi Indonesia mentah-mentah, jadi ia tak pernah sampai punya pendapat.
+      <span class="ref">3B.6</span></div>
+    </div>
+
+    <div class="f">
+      <div class="fname">NotificationService.swift<i>368 baris</i></div>
+      <div class="fwhat">Menjadwalkan pengingat, dan menangani izin yang ditolak.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">CaptureImporter.swift<i>45 baris</i></div>
+      <div class="fwhat">Mengubah antrean tangkapan jadi <code>Note</code>.</div>
+      <div class="fwhy">Sisi penerima dari aturan satu-penulis.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">AnswerImporter.swift<i>44 baris</i></div>
+      <div class="fwhat">Menerapkan jawaban yang ditinggalkan banner dan widget di App Group.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">BackgroundRefresh.swift<i>80 baris</i></div>
+      <div class="fwhat">Bangun harian di belakang loop 2.</div>
+      <div class="fwhy"><code>BGAppRefreshTask</code> itu permintaan, bukan janji
+      — iOS yang memutuskan kapan, atau apakah, ia dijalankan. Yang selalu
+      bekerja adalah <code>ScheduleAgent.runDaily</code> saat app dibuka.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">ExportService.swift<i>144 baris</i></div>
+      <div class="fwhat">Seluruh isi app jadi JSON yang bisa dibawa user.</div>
+      <div class="fwhy">Dua guna, dan yang kedua yang penting: jawaban atas
+      "kalau saya berhenti pakai ini, catatan saya bagaimana".</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">Invariants.swift<i>64 baris</i></div>
+      <div class="fwhat">Pemeriksaan khusus debug, dijalankan setelah menulis.</div>
+      <div class="fwhy">Supaya kartu yang rusak ketahuan saat dibuat, bukan tiga
+      hari kemudian. <span class="ref">15D.7</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>App utama — Views</h2>
+  <p class="sub">10 file. Enam untuk user, empat untuk melihat ke dalam mesinnya
+  — dan yang empat itu justru yang dipakai saat demo.</p>
+
+  <div class="group">
+    <div class="group-head"><h3>Yang dilihat user</h3><span>6 file</span></div>
+
+    <div class="f">
+      <div class="fname">HomeView.swift<i>439 baris</i></div>
+      <div class="fwhat">Layar utama: yang jatuh tempo di atas, catatan di bawah, pencarian atas semuanya.</div>
+      <div class="fwhy">Juga tempat tombol "Hapus catatan contoh".</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">ReviewView.swift<i>298 baris</i></div>
+      <div class="fwhat">Sesi review lengkap di dalam app.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">SettingsView.swift<i>243 baris</i></div>
+      <div class="fwhat">Yang boleh diputuskan user.</div>
+      <div class="fwhy">Agent bekerja di dalam batas ini dan boleh
+      <em>menyarankan</em> mengubahnya, tapi tak pernah mengubahnya sendiri.
+      <span class="ref">3F.2</span></div>
+    </div>
+
+    <div class="f">
+      <div class="fname">CardEditorView.swift<i>181 baris</i></div>
+      <div class="fwhat">Menulis kartu dengan tangan, dua format sekaligus.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">NoteDetailView.swift<i>176 baris</i></div>
+      <div class="fwhat">Satu catatan: ringkasan yang bisa diedit, kartunya, dan teks asalnya.</div>
+      <div class="fwhy">Teks aslinya bisa dibetulkan di sini — jalan keluar untuk
+      dikte Siri yang salah dengar.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">LeitnerBoxView.swift<i>113 baris</i></div>
+      <div class="fwhat">Lima kotak, biar kelihatan topik mana yang masih nyangkut di kotak 1.</div>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-head"><h3>Yang dipakai saat demo</h3><span>4 file</span></div>
+
+    <div class="f key">
+      <div class="fname">TraceView.swift<i>133 baris</i></div>
+      <div class="fwhat">Apa yang dikerjakan agent, run demi run.</div>
+      <div class="fwhy">Satu-satunya layar di mana agent-nya sendiri yang jadi
+      subjek. Berapa kartu diusulkan, berapa yang lolos Verifier, berapa lama,
+      dan instructions versi berapa. <strong>Langkah 2 di urutan demo.</strong></div>
+    </div>
+
+    <div class="f key">
+      <div class="fname">DebugPanelView.swift<i>540 baris</i></div>
+      <div class="fwhat">File terbesar di seluruh codebase. Tombol skenario 8B ada di sini.</div>
+      <div class="fwhy">Termasuk "Data seed" — jangan dipencet kalau mau
+      mendemokan capture dari nol.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">LogViewerView.swift<i>163 baris</i></div>
+      <div class="fwhat">Log app di perangkat, tanpa Console.app.</div>
+      <div class="fwhy">Kegagalan yang layak dibaca terjadi di ekstensi dan di
+      latar, menit-menit setelah tak ada yang menonton.
+      <code>OSLogStore</code> bisa dibaca dari dalam app.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">CalibrationView.swift<i>165 baris</i></div>
+      <div class="fwhat">Melihat angka kemiripan pada catatanmu sendiri, dan memanggil tiap tool satu-satu.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>App utama — Intents dan Debug</h2>
+
+  <div class="group">
+    <div class="group-head"><h3>Intents — Siri dan Shortcuts</h3><span>5 file</span></div>
+
+    <div class="f">
+      <div class="fname">AppShortcuts.swift<i>56 baris</i></div>
+      <div class="fwhat">Frasa yang didengarkan Siri. Bahasa Indonesia.</div>
+      <div class="fwhy">Tiap frasa <em>wajib</em> memuat
+      <code>\(.applicationName)</code>; sistem menolak yang tidak, diam-diam, dan
+      shortcut-nya lalu tak pernah menyala.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">SaveNoteIntent.swift<i>54 baris</i></div>
+      <div class="fwhat">"Simpan catatan di me.boost".</div>
+      <div class="fwhy">Menulis ke antrean, bukan ke SwiftData: intent bisa
+      dijalankan saat app tidak hidup, dalam launch yang bisa dipotong sistem
+      kapan saja.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">SearchNotesIntent.swift<i>41 baris</i></div>
+      <div class="fwhat">"Cari catatan di me.boost".</div>
+      <div class="fwhy">Satu-satunya intent yang menjawab tanpa membuka app —
+      pertanyaan layak dijawab di tempat ia diajukan.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">StartReviewIntent.swift<i>47 baris</i></div>
+      <div class="fwhat">"Mulai review di me.boost".</div>
+      <div class="fwhy">Memakai router yang sama dengan tap notifikasi, jadi ada
+      satu jalan masuk yang berperilaku sama.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">NoteEntity.swift<i>81 baris</i></div>
+      <div class="fwhat">Catatan sebagaimana dilihat Siri dan Shortcuts.</div>
+      <div class="fwhy">Sebuah nilai, bukan <code>@Model</code> — sistem intent
+      menyalin apa pun yang diberikan melintasi batas proses.</div>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-head"><h3>Debug — infrastruktur demo</h3><span>3 file</span></div>
+    <p class="note">Ketiganya ada karena alasan yang sama: <strong>demo gagal di
+    penyiapan data, bukan di modelnya.</strong> Agent yang didemokan di install
+    baru tak punya apa pun untuk dinalar, dan langsung tampak seperti pemilih
+    acak.</p>
+
+    <div class="f">
+      <div class="fname">SeedData.swift<i>360 baris</i></div>
+      <div class="fwhat">Empat minggu riwayat yang tak pernah terjadi.</div>
+      <div class="fwhy">Tiap skenario 8B bergantung pada sebuah <em>pola</em> —
+      topik yang berulang gagal, topik yang dikuasai, topik yang tak pernah
+      disentuh. Dibangun sengaja, jadi ucapan agent bisa dicek terhadap apa yang
+      ditunjukkan padanya. <span class="ref">15B.3</span></div>
+    </div>
+
+    <div class="f">
+      <div class="fname">SampleNotes.swift<i>240 baris</i></div>
+      <div class="fwhat">Tiga catatan bercard, biar peluncuran pertama bukan layar kosong.</div>
+      <div class="fwhy">Bertanda tag yang bisa dihapus user dalam satu ketukan —
+      berikut riwayat review-nya, yang justru bagian sulitnya. Setelah dihapus
+      tidak kembali: penyemaiannya dijaga flag di UserDefaults.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">ScenarioBuilder.swift<i>117 baris</i></div>
+      <div class="fwhat">Satu ketukan per skenario penalaran 8B.</div>
+      <div class="fwhy">Mencapai "dua belas kartu jatuh tempo dan satu topik
+      gagal" dengan tangan butuh menit-menit mengetuk di depan penonton, dan satu
+      ketukan salah membuat agent tak punya bahan.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Tes — 22 file, 273 tes</h2>
+  <p class="sub">Yang perlu diingat cuma pembagiannya: mana yang bisa
+  dijalankan di mana pun, dan mana yang butuh perangkat sungguhan.</p>
+
+  <div class="group">
+    <div class="f key">
+      <div class="fname">VerifierTests.swift<i>888 baris · 66 tes</i></div>
+      <div class="fwhat">Seperempat dari seluruh tes ada di sini.</div>
+      <div class="fwhy">Inilah tes yang memutuskan apakah kartu karangan sampai
+      ke user. Tak satu pun butuh model.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">ScheduleAgentTests.swift<i>378 baris · 19 tes</i></div>
+      <div class="fwhat">Penjaga yang berdiri di luar loop 2.</div>
+      <div class="fwhy">Jawaban model berupa daftar angka dan label, dan tiap
+      aturan tentang apa yang boleh dilakukan atas keduanya bisa diputuskan di
+      sini — tanpa model.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">DemoDataTests.swift<i>307 baris · 16 tes</i></div>
+      <div class="fwhat">Memastikan pola yang seharusnya dibaca agent memang ada di data seed-nya.</div>
+      <div class="fwhy">Seed di mana "jaringan" ternyata tidak benar-benar gagal
+      menghasilkan agent tanpa bahan nalar.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">IndonesianPipelineTests.swift<i>197 baris · 11 tes</i></div>
+      <div class="fwhat">Janji utama app: materi Indonesia menghasilkan kartu Indonesia.</div>
+    </div>
+
+    <div class="f key">
+      <div class="fname">EvalRunnerTests.swift<i>231 baris · 3 tes</i></div>
+      <div class="fwhat">Bukan suite lulus/gagal — ini yang menjalankan 11 kasus evaluasi dan mencetak hasilnya untuk dinilai orang.</div>
+      <div class="fwhy"><strong>Dilewati di simulator.</strong> Simulator
+      melaporkan dirinya siap lalu menggagalkan tiap permintaan. Empat hitungan
+      yang tetap di-assert — kartu ya/tidak, opsi kembar, jawaban mengulang,
+      pertanyaan kepanjangan — semuanya harus nol.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">DefinitionCardsTests.swift<i>197 baris · 17 tes</i></div>
+      <div class="fwhat">Kartu "Apa itu X?" termasuk kartunya lolos Verifier.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">ChunkerAndLanguageTests.swift<i>148 baris · 16 tes</i></div>
+      <div class="fwhat">Dua-duanya jalan sebelum model dipanggil.</div>
+      <div class="fwhy">Kesalahan di sini tak terlihat di keluaran model dan
+      malah ditimpakan ke modelnya.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">AgentToolTests.swift<i>257 baris · 15 tes</i></div>
+      <div class="fwhat">Tiap tool diuji sendiri-sendiri terhadap store yang dibangun untuk kasusnya.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">SimilarityTests.swift<i>165 baris · 14 tes</i></div>
+      <div class="fwhat">Mengunci kalibrasinya — gagal kalau pengukuran di perangkat berhenti berlaku.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">CaptureCoordinatorTests.swift<i>204 baris · 11 tes</i></div>
+      <div class="fwhat">Keputusan apa yang diproses dan kapan — tiap salah keputusan berbiaya detik waktu model.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">ReminderScheduleTests.swift<i>162 baris · 11 tes</i></div>
+      <div class="fwhat">Aritmetika slot jamnya saja.</div>
+      <div class="fwhy">Apakah iOS benar-benar mengirim banner bukan sesuatu yang
+      bisa dijawab tes.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">LeitnerCycleTests.swift<i>176 baris · 9 tes</i></div>
+      <div class="fwhat">Membuktikan kartu sampai kotak 5 — di memori, dalam sedetik.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">AnswerQueueTests.swift<i>152 baris · 9 tes</i></div>
+      <div class="fwhat">Separuh tahap 8 yang tak butuh perangkat, banner, atau tekan-lama.</div>
+      <div class="fwhy">Berbagi App Group asli dengan app, jadi suite-nya
+      <code>.serialized</code> dan tiap tes mulai dengan mengosongkannya.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">ModelAvailabilityTests.swift<i>159 baris · 9 tes</i></div>
+      <div class="fwhat">Tiap keadaan yang bisa dialami user harus menyebut apa yang terjadi dan menawarkan jalan maju.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">CapturedTextTests.swift<i>95 baris · 9 tes</i></div>
+      <div class="fwhat">Baris atribusi situs berita yang ikut tersalin.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">AppIntentTests.swift<i>145 baris · 8 tes</i></div>
+      <div class="fwhat">Menjalankan intent yang asli, bukan cuma mengecek tipenya ada.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">CaptureQueueTests.swift<i>102 baris · 8 tes</i></div>
+      <div class="fwhat">Jalan masuk app ini, dan sampai belakangan satu-satunya antrean tanpa tes sendiri.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">OCRTests.swift<i>100 baris · 5 tes</i></div>
+      <div class="fwhat">Bergantung pada bahasa yang benar-benar dipasang Vision di perangkat <em>ini</em>.</div>
+      <div class="fwhy"><code>recognitionLanguages</code> itu permintaan, bukan jaminan.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">StuckCardTests.swift<i>99 baris · 5 tes</i></div>
+      <div class="fwhat">Kartu yang salah berulang kali butuh jalan keluar selain dihapus.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">WidgetSnapshotTests.swift<i>107 baris · 4 tes</i></div>
+      <div class="fwhat">Snapshot harus bisa <em>dikosongkan</em>, bukan cuma diisi.</div>
+      <div class="fwhy">Dulu ditulis di bawah penjaga pengingat — padahal widget
+      tak butuh izin apa pun.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">QueuedAnswerTests.swift<i>105 baris · 4 tes</i></div>
+      <div class="fwhat">Jeda antara menampilkan kartu di luar app dan menerapkan jawabannya di dalam.</div>
+    </div>
+
+    <div class="f">
+      <div class="fname">NotificationPayloadTests.swift<i>58 baris · 4 tes</i></div>
+      <div class="fwhat">Perjalanan bolak-balik <code>userInfo</code>.</div>
+      <div class="fwhy">Kalau ini rusak, ekstensinya merender kosong — dan
+      kegagalan itu tak terlihat dari Xcode.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Kalau juri menunjuk sesuatu</h2>
+  <p class="sub">Enam pertanyaan yang paling mungkin, dengan jawaban yang bisa
+  ditunjuk ke file — bukan diklaim.</p>
+
+  <div class="qa">
+    <div class="q">
+      <h3>"Mana bagian agentic-nya? Ini kan cuma memanggil API."</h3>
+      <p>Dua loop. Loop 1 <strong>diminta</strong> user — dia share materi, dia
+      mau kartu. Loop 2 <strong>tidak diminta siapa pun</strong>: tak ada yang
+      bilang "pilihkan tiga kartu buatku hari ini dan jelaskan kenapa". Leitner
+      biasa cuma bisa bilang "empat puluh ini jatuh tempo".</p>
+      <p>Yang paling membedakan: kalau satu topik gagal berulang,
+      <strong>seluruh kelompok kartu topik itu diturunkan</strong> — termasuk
+      yang belum jatuh tempo. Leitner biasa cuma menurunkan kartu yang barusan
+      salah.</p>
+      <span class="where">ScheduleAgent.swift · skenario 8B.2 di Debug Panel</span>
+    </div>
+
+    <div class="q">
+      <h3>"Kenapa perlu Verifier, modelnya kan sudah bagus?"</h3>
+      <p>Diberi satu kata <strong>"Router."</strong>, model mengembalikan 258
+      karakter tentang alamat IP, firewall, proxy dan DNS. Tak satu pun ada di
+      materinya. Semuanya masuk akal — dan itu persis masalahnya.</p>
+      <p>Model yang mengarang tidak bisa ditanya apakah dia mengarang. Tiap
+      aturan Verifier adalah pencarian atau hitungan, tak ada yang butuh
+      pertimbangan.</p>
+      <span class="where">Verifier.swift, 833 baris · VerifierTests, 66 tes</span>
+    </div>
+
+    <div class="q">
+      <h3>"Kenapa ekstensi tidak menulis database langsung saja?"</h3>
+      <p>iOS mematikan ekstensi di tengah jalan, dan tulisan SwiftData yang
+      terpotong meninggalkan file rusak. Menulis satu entri ke App Group selesai
+      dalam milidetik.</p>
+      <p>Dan pernah ada bug nyata dari sini: penulisan ke App Group yang gagal
+      <em>tidak bisa melempar error</em> — tipenya <code>Void</code>. Share sheet
+      dulu bilang "Tersimpan" tanpa memeriksanya.</p>
+      <span class="where">CaptureQueue.swift · ShareViewController.swift</span>
+    </div>
+
+    <div class="q">
+      <h3>"Foundation Models tidak mendukung Bahasa Indonesia."</h3>
+      <p>Betul — 23 bahasa, dan Indonesia bukan salah satunya. Materinya
+      diterjemahkan ke Inggris dulu, modelnya bekerja dalam Inggris, lalu
+      diminta menjawab dalam Indonesia. <strong>User tak pernah melihat langkah
+      itu.</strong></p>
+      <p>Terjemahannya disimpan, bukan dibuang: Verifier harus mencocokkan
+      jawaban kartu ke teks yang benar-benar dipakai membuatnya.</p>
+      <span class="where">TranslationService.swift · Note.modelText · IndonesianPipelineTests</span>
+    </div>
+
+    <div class="q">
+      <h3>"Kartu 'Apa itu X?' itu dari model?"</h3>
+      <p><strong>Bukan.</strong> Itu satu-satunya kartu di app ini yang dipotong
+      langsung dari kalimat materinya, tanpa model. Jawabannya salinan harfiah,
+      jadi tak mungkin dikarang.</p>
+      <p>Tiga cara meminta model melakukannya sudah dibangun dan diukur, dan
+      ketiganya dikembalikan. Biayanya disebut terus terang: kartu ini tidak
+      agentic. Sisanya iya.</p>
+      <span class="where">DefinitionCards.swift · EVAL.md</span>
+    </div>
+
+    <div class="q">
+      <h3>"Kalau modelnya tidak ada di perangkat?"</h3>
+      <p>Apple melaporkan tiga alasan berbeda dan ketiganya butuh jawaban
+      berbeda: perangkat tak didukung (permanen), Apple Intelligence mati
+      (tinggal toggle), model sedang diunduh (selesai sendiri).</p>
+      <p>Digabung jadi satu pesan "tidak tersedia" berarti user buntu — dan
+      aturan proyeknya menyebut itu terlarang: <strong>tiap jalur gagal harus
+      menunjukkan sesuatu yang bisa dilakukan.</strong></p>
+      <span class="where">ModelAvailability.swift · ModelAvailabilityTests</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Dihitung dari sumber pada <code>c112d62</code>. Nomor dalam kotak biru
+  (<span class="ref">15D.1</span>) menunjuk ke bagian di <code>PROJECTC3.md</code>
+  — tiap file mengutip bagiannya sendiri di komentar teratas, jadi peta ini bisa
+  dibangun ulang dari kodenya kalau strukturnya berubah.
+</footer>
+
+</div>

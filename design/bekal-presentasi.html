@@ -1,0 +1,874 @@
+<title>Bekal Presentasi me.boost</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+
+<style>
+  :root {
+    --paper:      #f2f5f4;
+    --surface:    #ffffff;
+    --sunken:     #e7ecea;
+    --ink:        #111917;
+    --ink-soft:   #4e5c58;
+    --ink-faint:  #7d8b87;
+    --rule:       #d3dcd9;
+    --accent:     #0e6b70;
+    --accent-soft:#e2eeee;
+    --kept:       #2f6b46;
+    --kept-soft:  #e3eee8;
+    --reverted:   #9c5a19;
+    --revert-soft:#f5e9dc;
+    --stop:       #a3323c;
+
+    --f-display: "Spectral", Georgia, "Times New Roman", serif;
+    --f-body:    "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --f-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --measure: 68ch;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:      #0d1413;
+      --surface:    #141d1c;
+      --sunken:     #1b2624;
+      --ink:        #dfe7e5;
+      --ink-soft:   #a3b1ad;
+      --ink-faint:  #74827e;
+      --rule:       #2a3634;
+      --accent:     #46b2b6;
+      --accent-soft:#16302f;
+      --kept:       #6fbd8c;
+      --kept-soft:  #16291f;
+      --reverted:   #d99a52;
+      --revert-soft:#2d2116;
+      --stop:       #e0737c;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper:      #0d1413;
+    --surface:    #141d1c;
+    --sunken:     #1b2624;
+    --ink:        #dfe7e5;
+    --ink-soft:   #a3b1ad;
+    --ink-faint:  #74827e;
+    --rule:       #2a3634;
+    --accent:     #46b2b6;
+    --accent-soft:#16302f;
+    --kept:       #6fbd8c;
+    --kept-soft:  #16291f;
+    --reverted:   #d99a52;
+    --revert-soft:#2d2116;
+    --stop:       #e0737c;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .shell {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 24px 96px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0 56px;
+  }
+
+  @media (min-width: 1020px) {
+    .shell { grid-template-columns: 190px minmax(0, 1fr); }
+    .masthead { grid-column: 1 / -1; }
+  }
+
+  /* ---------- masthead ---------- */
+
+  .masthead {
+    padding: 56px 0 32px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .eyebrow {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 14px;
+  }
+
+  h1 {
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: clamp(2.2rem, 6vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    margin: 0 0 16px;
+  }
+
+  .standfirst {
+    font-family: var(--f-display);
+    font-style: italic;
+    font-size: 1.2rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    max-width: 58ch;
+    margin: 0;
+  }
+
+  .figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    margin-top: 34px;
+    border-top: 1px solid var(--rule);
+    padding-top: 18px;
+  }
+
+  .figure {
+    flex: 1 1 96px;
+    padding-right: 20px;
+  }
+
+  .figure dt {
+    font-family: var(--f-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 3px;
+  }
+
+  .figure dd {
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+    margin: 0;
+    color: var(--ink);
+  }
+
+  /* ---------- side nav ---------- */
+
+  nav.side { display: none; }
+
+  @media (min-width: 1020px) {
+    nav.side {
+      display: block;
+      position: sticky;
+      top: 28px;
+      align-self: start;
+      padding-top: 42px;
+    }
+    nav.side ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border-left: 1px solid var(--rule);
+    }
+    nav.side a {
+      display: block;
+      padding: 5px 0 5px 14px;
+      margin-left: -1px;
+      border-left: 2px solid transparent;
+      font-family: var(--f-mono);
+      font-size: 11.5px;
+      line-height: 1.35;
+      letter-spacing: 0.02em;
+      color: var(--ink-faint);
+      text-decoration: none;
+    }
+    nav.side a:hover,
+    nav.side a:focus-visible { color: var(--accent); border-left-color: var(--accent); }
+  }
+
+  /* ---------- sections ---------- */
+
+  main { min-width: 0; padding-top: 42px; display: flex; flex-direction: column; gap: 60px; }
+
+  section { scroll-margin-top: 20px; }
+
+  h2 {
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0 0 6px;
+  }
+
+  .sec-note {
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    max-width: var(--measure);
+    margin: 0 0 24px;
+  }
+
+  h3 {
+    font-family: var(--f-body);
+    font-weight: 600;
+    font-size: 1.02rem;
+    letter-spacing: 0.005em;
+    margin: 0 0 8px;
+  }
+
+  p { max-width: var(--measure); margin: 0 0 14px; }
+  p:last-child { margin-bottom: 0; }
+
+  code {
+    font-family: var(--f-mono);
+    font-size: 0.86em;
+    background: var(--sunken);
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+    word-break: break-word;
+  }
+
+  strong { font-weight: 600; }
+  em { font-style: italic; }
+
+  .num {
+    font-family: var(--f-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  /* ---------- pipeline ---------- */
+
+  .loop {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 20px 22px;
+    margin-bottom: 14px;
+  }
+
+  .loop-name {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 10px;
+  }
+
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .steps li {
+    font-family: var(--f-mono);
+    font-size: 12px;
+    line-height: 1.35;
+    padding: 7px 10px;
+    background: var(--sunken);
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+  }
+
+  .steps li.gate {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .steps .arrow {
+    background: none;
+    color: var(--ink-faint);
+    padding: 7px 0;
+  }
+
+  /* ---------- file map ---------- */
+
+  .map {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(232px, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .map-group { background: var(--surface); padding: 16px 18px 18px; }
+
+  .map-group h3 {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 10px;
+  }
+
+  .map-group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+
+  .map-group li { font-size: 0.855rem; line-height: 1.4; color: var(--ink-soft); }
+
+  .map-group b {
+    display: block;
+    font-family: var(--f-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  /* ---------- rules ---------- */
+
+  .rules { display: flex; flex-direction: column; gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+
+  .rule-row { background: var(--surface); padding: 16px 18px; display: grid; grid-template-columns: 1fr; gap: 4px; }
+
+  @media (min-width: 720px) {
+    .rule-row { grid-template-columns: 15rem minmax(0, 1fr); gap: 22px; align-items: baseline; }
+  }
+
+  .rule-row .what { font-family: var(--f-mono); font-size: 0.8rem; font-weight: 600; line-height: 1.4; }
+  .rule-row .why { font-size: 0.9rem; color: var(--ink-soft); margin: 0; max-width: none; }
+
+  /* ---------- ledger ---------- */
+
+  .scroller { overflow-x: auto; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); }
+
+  table { border-collapse: collapse; width: 100%; min-width: 640px; }
+
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+
+  thead th {
+    font-family: var(--f-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-weight: 600;
+    white-space: nowrap;
+    background: var(--sunken);
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  td.n { font-family: var(--f-mono); font-variant-numeric: tabular-nums; color: var(--ink-faint); width: 1%; }
+  td.what { font-size: 0.9rem; }
+  td.moved { font-family: var(--f-mono); font-size: 0.79rem; font-variant-numeric: tabular-nums; color: var(--ink-soft); white-space: nowrap; }
+
+  .verdict {
+    display: inline-block;
+    font-family: var(--f-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .verdict.kept { background: var(--kept-soft); color: var(--kept); }
+  .verdict.back { background: var(--revert-soft); color: var(--reverted); }
+
+  /* ---------- Q&A ---------- */
+
+  .qa { display: flex; flex-direction: column; gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+
+  .q { background: var(--surface); padding: 20px 22px 22px; }
+
+  .q > .ask {
+    font-family: var(--f-display);
+    font-style: italic;
+    font-size: 1.1rem;
+    line-height: 1.4;
+    color: var(--ink);
+    margin: 0 0 14px;
+    text-wrap: balance;
+    max-width: 56ch;
+  }
+
+  .q .ask::before { content: "“"; color: var(--accent); }
+  .q .ask::after  { content: "”"; color: var(--accent); }
+
+  .pull {
+    float: right;
+    width: 168px;
+    margin: 2px 0 12px 22px;
+    padding-left: 14px;
+    border-left: 2px solid var(--accent);
+  }
+  .pull .big { font-family: var(--f-mono); font-weight: 600; font-size: 1.35rem; font-variant-numeric: tabular-nums; line-height: 1.15; color: var(--accent); display: block; }
+  .pull .cap { font-size: 0.78rem; line-height: 1.35; color: var(--ink-faint); display: block; margin-top: 4px; }
+
+  @media (max-width: 640px) {
+    .pull { float: none; width: auto; margin: 0 0 14px; }
+  }
+
+  .q p { font-size: 0.95rem; }
+
+  /* ---------- limits & checklist ---------- */
+
+  .limits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+
+  .limits li {
+    max-width: var(--measure);
+    padding-left: 16px;
+    border-left: 2px solid var(--stop);
+    font-size: 0.93rem;
+    color: var(--ink-soft);
+  }
+  .limits b { color: var(--ink); }
+
+  .warn {
+    background: var(--revert-soft);
+    border-left: 3px solid var(--reverted);
+    border-radius: 0 4px 4px 0;
+    padding: 16px 20px;
+    max-width: var(--measure);
+  }
+  .warn p { margin: 0; font-size: 0.94rem; }
+  .warn b { color: var(--reverted); }
+
+  .checks { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(224px, 1fr)); gap: 8px 26px; }
+  .checks li { font-size: 0.9rem; color: var(--ink-soft); padding-left: 24px; position: relative; }
+  .setup { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 7px; max-width: var(--measure); }
+  .setup li { font-size: 0.93rem; color: var(--ink-soft); }
+  .setup li::marker { font-family: var(--f-mono); font-size: 0.8em; color: var(--accent); }
+  .setup strong, .limits b { color: var(--ink); }
+
+  .checks li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0.42em;
+    width: 12px; height: 12px;
+    border: 1.5px solid var(--ink-faint);
+    border-radius: 2px;
+  }
+
+  footer {
+    grid-column: 1 / -1;
+    margin-top: 64px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--f-mono);
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+  }
+
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<div class="shell">
+
+  <header class="masthead">
+    <p class="eyebrow">Apple Institute · Challenge 3 · bekal latihan</p>
+    <h1>Bekal Presentasi me.boost</h1>
+    <p class="standfirst">Aplikasi pengulangan berjarak yang membuat kartunya sendiri, seluruhnya di perangkat. Halaman ini isinya jawaban — dengan angkanya.</p>
+
+    <dl class="figures">
+      <div class="figure"><dt>Tahap</dt><dd>17 / 17</dd></div>
+      <div class="figure"><dt>Tes</dt><dd>273</dd></div>
+      <div class="figure"><dt>Berkas Swift</dt><dd>89</dd></div>
+      <div class="figure"><dt>Baris</dt><dd>14.586</dd></div>
+      <div class="figure"><dt>Commit</dt><dd>103</dd></div>
+      <div class="figure"><dt>Percobaan</dt><dd>7</dd></div>
+    </dl>
+  </header>
+
+  <nav class="side" aria-label="Isi halaman">
+    <ol>
+      <li><a href="#kerja">Cara kerjanya</a></li>
+      <li><a href="#peta">Peta berkas</a></li>
+      <li><a href="#aturan">Aturan yang tak bisa ditawar</a></li>
+      <li><a href="#percobaan">Tujuh percobaan</a></li>
+      <li><a href="#tanya">Pertanyaan sulit</a></li>
+      <li><a href="#batas">Batas yang diketahui</a></li>
+      <li><a href="#rekam">Rekam videonya</a></li>
+      <li><a href="#hari-h">Hari-H</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <!-- ============ CARA KERJANYA ============ -->
+    <section id="kerja">
+      <h2>Cara kerjanya</h2>
+      <p class="sec-note">Dua loop agentic. Loop 1 mengubah materi jadi kartu; loop 2 memutuskan kartu mana yang muncul kapan. Keduanya jalan tanpa jaringan sama sekali.</p>
+
+      <div class="loop">
+        <p class="loop-name">Loop 1 — Capture</p>
+        <ul class="steps">
+          <li>Share / OCR</li>
+          <li class="arrow">→</li>
+          <li>Antrean App Group</li>
+          <li class="arrow">→</li>
+          <li>Deteksi bahasa</li>
+          <li class="arrow">→</li>
+          <li>Terjemah (kalau Indonesia)</li>
+          <li class="arrow">→</li>
+          <li>Potong jadi bagian</li>
+          <li class="arrow">→</li>
+          <li>Foundation Models</li>
+          <li class="arrow">→</li>
+          <li class="gate">Verifier</li>
+          <li class="arrow">→</li>
+          <li>SwiftData</li>
+        </ul>
+      </div>
+
+      <div class="loop">
+        <p class="loop-name">Loop 2 — Schedule</p>
+        <ul class="steps">
+          <li>Riwayat review</li>
+          <li class="arrow">→</li>
+          <li>ScheduleAgent</li>
+          <li class="arrow">→</li>
+          <li>LeitnerScheduler</li>
+          <li class="arrow">→</li>
+          <li>Notifikasi</li>
+          <li class="arrow">→</li>
+          <li>Jawab dari banner</li>
+          <li class="arrow">→</li>
+          <li>Antrean jawaban</li>
+        </ul>
+      </div>
+
+      <p>Materi Indonesia <strong>tidak pernah dibaca model secara langsung.</strong> Foundation Models mendukung 23 bahasa dan Indonesia bukan salah satunya, jadi teksnya diterjemahkan ke Inggris dulu — lalu model disuruh menulis kartunya kembali dalam Indonesia, dan <code>Verifier</code> membuang kartu yang bahasanya meleset.</p>
+    </section>
+
+    <!-- ============ PETA ============ -->
+    <section id="peta">
+      <h2>Peta berkas</h2>
+      <p class="sec-note">89 berkas, tapi cuma sepuluh yang perlu kamu bisa jelaskan. Sisanya view, model, dan pembungkus.</p>
+
+      <div class="map">
+        <div class="map-group">
+          <h3>Agent</h3>
+          <ul>
+            <li><b>CaptureAgent</b>Loop 1. Memutuskan bahasa, menerjemahkan, memanggil model, dan meminta ulang sekali kalau kartunya kurang dari dua.</li>
+            <li><b>Verifier</b>Penjaga. Nol model — hanya <code>SwiftData</code>, <code>Foundation</code>, <code>OSLog</code>. 15 alasan penolakan.</li>
+            <li><b>ScheduleAgent</b>Loop 2. Memilih kartu mana yang dikirim, dari riwayat lupa per topik.</li>
+            <li><b>DefinitionCards</b>Satu-satunya kartu yang bukan tulisan model. Memotong kalimat “X adalah Y”.</li>
+            <li><b>TextChunker</b>Memotong materi panjang sebelum model melihatnya.</li>
+          </ul>
+        </div>
+
+        <div class="map-group">
+          <h3>Services</h3>
+          <ul>
+            <li><b>LeitnerScheduler</b>Satu-satunya tempat tanggal dihitung. Semua dikali <code>TimeScale.current.unit</code>.</li>
+            <li><b>LanguageDetector</b>Bahasa diputuskan kode, bukan model — model menolak Indonesia sebelum sempat berpendapat.</li>
+            <li><b>NotificationService</b>Menyusun jadwal banner, dan sekarang jujur soal izin yang ditolak.</li>
+          </ul>
+        </div>
+
+        <div class="map-group">
+          <h3>Batas proses</h3>
+          <ul>
+            <li><b>Shared/CaptureQueue</b>Extension menulis ke sini; hanya app utama yang menulis SwiftData.</li>
+            <li><b>Shared/CapturedText</b>Membuang baris sumber yang nempel waktu menyalin dari situs berita.</li>
+          </ul>
+        </div>
+
+        <div class="map-group">
+          <h3>Bukti</h3>
+          <ul>
+            <li><b>EVAL.md</b>Tujuh percobaan berikut angkanya, termasuk yang gagal.</li>
+            <li><b>EvalDataset.json</b>13 materi uji, satu di antaranya ditambahkan setelah bug ditemukan pengguna.</li>
+            <li><b>TraceView</b>Tiap jalan agent: lama, kartu diusulkan vs lolos, versi instructions.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ATURAN ============ -->
+    <section id="aturan">
+      <h2>Aturan yang tak bisa ditawar</h2>
+      <p class="sec-note">Lima aturan yang melanggarnya menyebabkan bug sungguhan. Kalau juri tanya “kenapa begitu”, jawabannya ada di kolom kanan.</p>
+
+      <div class="rules">
+        <div class="rule-row">
+          <p class="what">Hanya app utama yang menulis SwiftData</p>
+          <p class="why">Extension menulis ke antrean App Group. Dua <code>ModelContainer</code> ke berkas yang sama punya cache sendiri-sendiri, dan catatan yang baru disimpan tidak terlihat oleh yang lain.</p>
+        </div>
+        <div class="rule-row">
+          <p class="what">Semua tanggal lewat LeitnerScheduler</p>
+          <p class="why">Selalu dikali <code>TimeScale.current.unit</code>. Tanpa itu, mode demo yang memampatkan satu hari jadi satu menit akan bocor separuh.</p>
+        </div>
+        <div class="rule-row">
+          <p class="what">Semua keluaran model lewat Verifier</p>
+          <p class="why">Diukur: diberi satu kata <code>Router.</code>, model mengembalikan 258 huruf soal alamat IP, firewall, dan DNS — tak satu pun ada di materi, semuanya masuk akal.</p>
+        </div>
+        <div class="rule-row">
+          <p class="what">Tidak pernah mencatat isi catatan atau teks kartu</p>
+          <p class="why">Hanya ID, jumlah, dan panjang. Konsekuensinya nyata: selama lima jalan perangkat, “apakah Verifier terlalu ketat” tidak bisa diperiksa sama sekali sampai dibuat alat khusus yang hanya hidup di DEBUG.</p>
+        </div>
+        <div class="rule-row">
+          <p class="what">Tidak ada jalan buntu</p>
+          <p class="why">Tiap jalur gagal harus menunjukkan sesuatu yang bisa dilakukan. Tiga bug terakhir yang ditemukan semuanya pelanggaran aturan ini — dan tak satu pun menggagalkan tes apa pun.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PERCOBAAN ============ -->
+    <section id="percobaan">
+      <h2>Tujuh percobaan</h2>
+      <p class="sec-note">Urutannya kronologis dan itu bagian dari isinya: tiap percobaan dijawab oleh yang sebelumnya. Tiga sengaja dikembalikan — dan itu bagian terkuat dari ceritanya, bukan yang perlu disembunyikan.</p>
+
+      <div class="scroller">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Yang dicoba</th>
+              <th>Yang bergerak</th>
+              <th>Hasil</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="n">1</td>
+              <td class="what">Instructions diperketat: larangan tegas kartu ya/tidak</td>
+              <td class="moved">kartu ya/tidak 5 → 6</td>
+              <td><span class="verdict back">dikembalikan</span></td>
+            </tr>
+            <tr>
+              <td class="n">2</td>
+              <td class="what">Aturan yang sama pindah ke <code>Verifier</code> sebagai kode</td>
+              <td class="moved">kartu ya/tidak 5 → 0</td>
+              <td><span class="verdict kept">dipertahankan</span></td>
+            </tr>
+            <tr>
+              <td class="n">3</td>
+              <td class="what"><code>answerRepeatsQuestion</code>, dikalibrasi pada 21 kartu berlabel</td>
+              <td class="moved">rata-rata 10,38 → 9,87</td>
+              <td><span class="verdict kept">dipertahankan</span></td>
+            </tr>
+            <tr>
+              <td class="n">4</td>
+              <td class="what">Percobaan ulang sekali kalau kartunya gugur semua</td>
+              <td class="moved">kartu 23 → 31 (3 jalan)</td>
+              <td><span class="verdict kept">dipertahankan</span></td>
+            </tr>
+            <tr>
+              <td class="n">5</td>
+              <td class="what">Alat untuk <em>melihat</em> kartu yang dibuang, bukan cuma menghitungnya</td>
+              <td class="moved">35 dari 39 benar dibuang</td>
+              <td><span class="verdict kept">dipertahankan</span></td>
+            </tr>
+            <tr>
+              <td class="n">6</td>
+              <td class="what">Kartu definisi juga jadi pilihan ganda, pengecoh dari materi yang sama</td>
+              <td class="moved">2 format dari 1 catatan</td>
+              <td><span class="verdict kept">dipertahankan</span></td>
+            </tr>
+            <tr>
+              <td class="n">7</td>
+              <td class="what">Aturan ya/tidak dipindah ke <code>@Guide</code> level field</td>
+              <td class="moved">16,5 → 17,0 (tak bergerak)</td>
+              <td><span class="verdict back">dikembalikan</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="warn" style="margin-top:22px">
+        <p><b>Temuan terpenting justru soal alat ukurnya sendiri.</b> Kode yang <em>identik persis</em> dijalankan lima kali memberi rata-rata rubrik 9,00 sampai 11,08 — rentang <span class="num">2,08</span> poin, sementara jarak ke ambang cuma sekitar <span class="num">1</span> poin. Artinya satu jalan evaluasi tidak bisa membedakan perbaikan sungguhan dari keberuntungan, dan dua percobaan sempat salah dibaca di dalam derau itu. Sejak itu penilaian pindah ke hitungan yang tidak ikut bergerak dengan suasana hati model.</p>
+      </div>
+    </section>
+
+    <!-- ============ PERTANYAAN ============ -->
+    <section id="tanya">
+      <h2>Pertanyaan sulit</h2>
+      <p class="sec-note">Enam yang paling mungkin ditanyakan, dengan angka penentunya ditarik ke pinggir supaya gampang diingat.</p>
+
+      <div class="qa">
+
+        <div class="q">
+          <p class="ask">Ini proyek agentic. Kenapa <code>DefinitionCards</code> kamu tulis pakai pencocokan pola, bukan model?</p>
+          <div class="pull"><span class="big">3 dari 3</span><span class="cap">cara meminta lewat model dicoba, diukur, dan dikembalikan</span></div>
+          <p>Karena tiga cara meminta model melakukannya sudah dicoba dan diukur gagal: instruksi tegas menjatuhkan tingkat lolos dari <span class="num">25%</span> ke <span class="num">12%</span>; panggilan model kedua hanya berhasil <span class="num">4 dari 18</span> dan memperpanjang capture <span class="num">82%</span>; dan aturan Verifier mustahil — Verifier hanya bisa menolak, tidak pernah membuat.</p>
+          <p>Yang tersisa: kalimatnya <em>sudah ada</em> di materinya. “UUID adalah kode 128-bit…” tidak butuh pemahaman untuk jadi pertanyaan, cuma butuh kata “adalah” dan gunting. Jawabannya salinan harfiah dari materi, jadi tidak mungkin dikarang — dan itu justru kegagalan yang bikin Verifier ada.</p>
+          <p><strong>Biayanya kusebut apa adanya:</strong> kartu ini tidak agentic. Sisanya di loop 1 tetap dari model.</p>
+        </div>
+
+        <div class="q">
+          <p class="ask">Verifier-nya tidak pakai model sama sekali. Bagaimana kamu tahu dia benar?</p>
+          <div class="pull"><span class="big">35 / 39</span><span class="cap">kartu yang dibuang, dibaca satu per satu, memang pantas dibuang</span></div>
+          <p>Dengan melihat kartunya, bukan hitungannya. Selama lima jalan perangkat itu tidak mungkin — aturan proyek melarang menulis teks kartu ke log — jadi dibuat alat khusus yang hanya hidup di DEBUG dan mengembalikan kartunya di memori, bukan mencatatnya.</p>
+          <p>Hasilnya: <span class="num">35</span> dari <span class="num">39</span> penolakan memang benar. Keempat belas kartu <code>guessableAnswer</code> semuanya betulan dijawab “Ya” atau “Tidak” telanjang. Dua yang keliru ada di <code>answerNotInSource</code>, dan keduanya parafrase setia.</p>
+          <p>Verifier tidak pernah diklaim menjaga <em>kebenaran</em> — dia menjaga <em>bentuk</em>. Itu batas yang disebutkan sendiri di dokumennya.</p>
+        </div>
+
+        <div class="q">
+          <p class="ask">Sepertiga keluaran model kamu buang. Bukannya itu artinya modelnya gagal?</p>
+          <div class="pull"><span class="big">36–46%</span><span class="cap">penolakan yang berupa kartu ya/tidak, di tiap jalan</span></div>
+          <p>Itu artinya penjaganya bekerja. Model 3B di perangkat memang sesering itu menulis pertanyaan yang bisa dijawab dengan menebak, dan diukur langsung: keempat belas kartunya dibaca, dan tidak satu pun salah dibuang.</p>
+          <p>Cara memperbaikinya sudah dicoba tiga kali — larangan di instructions dua kali, lalu pindah ke <code>@Guide</code> level field. Tidak satu pun menggeser hitungannya. Jadi biayanya nyata, dan alternatifnya adalah meloloskan kartu yang tidak mengukur ingatan apa pun.</p>
+        </div>
+
+        <div class="q">
+          <p class="ask">Kenapa aturannya di kode, bukan di prompt saja?</p>
+          <div class="pull"><span class="big">4×</span><span class="cap">larangan di prosa diukur tidak mengikat</span></div>
+          <p>Karena diukur empat kali dan tidak pernah mengikat. Yang paling telak: <code>capture.txt</code> diberi larangan tegas <em>“jangan pernah bertanya yang bisa dijawab ya atau tidak”</em>, dan jalan berikutnya menghasilkan enam kartu semacam itu — naik dari lima — termasuk pertanyaan yang persis sama dengan yang dilarang.</p>
+          <p>Aturan yang sama, dipindah ke kode, menjatuhkannya ke <span class="num">nol</span> dalam satu jalan.</p>
+          <p>Percobaan 7 menajamkan aturannya: yang <strong>bisa diperiksa model sambil mengisi field</strong> — bahasa, panjang — memang berhasil di <code>@Guide</code>. Yang butuh <strong>penilaian</strong> tidak tertolong oleh pindah tempat, ke mana pun.</p>
+        </div>
+
+        <div class="q">
+          <p class="ask">Kalau materinya bahasa Indonesia, modelnya kan tidak bisa baca. Gimana?</p>
+          <div class="pull"><span class="big">23</span><span class="cap">bahasa yang didukung Foundation Models — Indonesia bukan salah satunya</span></div>
+          <p>Diterjemahkan ke Inggris dulu, model membacanya di sana, lalu disuruh menulis kartunya kembali dalam Indonesia. Bahasanya diputuskan <code>LanguageDetector</code> di kode — bukan model, karena model menolak Indonesia sebelum sempat berpendapat.</p>
+          <p>Dan aturan “jawaban harus ada di materi” mencocokkan kata, jadi kartu Indonesia yang benar tidak berbagi kata apa pun dengan materi Inggris. Diukur: <span class="num">0 dari 3</span> kartu Indonesia yang benar selamat. Perbaikannya bukan melonggarkan aturannya, tapi memberi materinya <em>dalam semua bahasa yang dipunya</em> sekaligus.</p>
+        </div>
+
+        <div class="q">
+          <p class="ask">Angka <code>0.7</code> di aturan echo itu dari mana? Ngarang?</p>
+          <div class="pull"><span class="big">0,600 · 0,714</span><span class="cap">jawaban asli tertinggi, dan pengulangan terendah</span></div>
+          <p>Dari 21 kartu sungguhan dari empat jalan perangkat, dilabeli dengan skor rubrik yang <em>sudah</em> diberikan sebelumnya. <span class="num">0,7</span> duduk persis di celah antara jawaban asli tertinggi di <span class="num">0,600</span> dan pengulangan terendah di <span class="num">0,714</span>.</p>
+          <p>Satu angka ternyata tidak memisahkan, jadi aturannya baca dua: berapa yang diulang, dan berapa kata baru yang dibawa. Lalu ditambah angka ketiga setelah aturan itu membunuh kartu dari materi pengguna sungguhan — pertanyaan yang subjeknya satu kata selalu skor <span class="num">1,00</span> begitu jawabannya benar.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ BATAS ============ -->
+    <section id="batas">
+      <h2>Batas yang diketahui</h2>
+      <p class="sec-note">Sebutkan duluan sebelum ditanya. Batas yang kamu sebut sendiri terbaca sebagai penguasaan; batas yang ketahuan juri terbaca sebagai kelalaian.</p>
+
+      <ul class="limits">
+        <li><b>Kartu bisa benar bentuknya tapi salah faktanya.</b> Materi Kubernetes menghasilkan <em>“Apa unit terbesar yang dikelola Kubernetes?” → “Pod”</em>, padahal Pod yang terkecil. Mengecek arah perbandingan bukan pekerjaan pencocokan kata.</li>
+        <li><b>Parafrase yang setia bisa ikut terbuang.</b> Materi berbunyi <em>“keeps recently used data close by”</em> menghasilkan <em>“To improve data retrieval by storing frequently accessed items”</em> — benar isinya, rasionya <span class="num">0,14</span> terhadap ambang <span class="num">0,6</span>. Bukan ambang yang meleset; itu batas dari mencocokkan kata.</li>
+        <li><b>Terjemahan bolak-balik kadang merusak kalimat.</b> <em>“Gelombang tidak mencapai intakt.”</em> Kata-katanya ada di materi, susunannya ngaco, dan tidak ada aturan yang bisa melihatnya.</li>
+        <li><b>Materi berat kadang tetap nol kartu.</b> Pada materi 3.002 huruf, satu dari lima jalan tetap kosong meski sudah ada percobaan ulang. Jalan keluarnya disebutkan di layar: Tambah kartu.</li>
+        <li><b>Rubriknya belum pernah lolos ambang.</b> Rata-rata terbaik <span class="num">10,38</span> dari <span class="num">11</span>, dan kedalaman mentok <span class="num">33%</span> dari target <span class="num">60%</span>. Itu terukur, bukan diperkirakan.</li>
+      </ul>
+    </section>
+
+    <!-- ============ REKAM ============ -->
+    <section id="rekam">
+      <h2>Rekam videonya</h2>
+      <p class="sec-note">Layar iPhone bisa direkam langsung ke Mac lewat kabel, tanpa aplikasi tambahan. Urutan tembakannya mengikuti §15I.3 yang sudah kamu tulis — bukan urutan baru.</p>
+
+      <h3 style="margin-bottom:10px">Menyiapkan rekamannya</h3>
+      <ol class="setup">
+        <li>Sambungkan iPhone ke Mac pakai kabel, dan <strong>Trust This Computer</strong> di HP.</li>
+        <li>Buka <strong>QuickTime Player</strong> → <code>File</code> → <strong>New Movie Recording</strong>.</li>
+        <li>Klik panah kecil di sebelah tombol rekam → pilih <strong>piyuuUhuuy</strong> sebagai <em>Camera</em>.</li>
+        <li>Di menu yang sama, set <em>Microphone</em> ke <strong>None</strong>. Alasannya di bawah — ini bagian yang gampang bikin take-nya gagal total.</li>
+        <li>Layar HP muncul di jendela Mac. Tekan rekam.</li>
+      </ol>
+
+      <div class="warn" style="margin-top:20px">
+        <p><b>Jangan pilih iPhone sebagai sumber mikrofon.</b> CHECKLIST-mu sendiri sudah mencatat bahwa Foundation Models menolak berjalan selama mikrofon aktif — dan memilih iPhone sebagai <em>Microphone</em> di QuickTime menyalakan mic HP-nya. Kalau itu terjadi, pembuatan kartu mati di tengah rekaman, dan itu justru satu-satunya hal yang mau kamu tunjukkan. <strong>Rekam narasinya terpisah, atau pakai mic Mac.</strong> Uji sekali dulu sebelum take sungguhan — jangan percaya paragraf ini begitu saja.</p>
+      </div>
+
+      <h3 style="margin:30px 0 6px">Sebelum menekan rekam</h3>
+      <ul class="checks" style="margin-top:10px">
+        <li>Kamera ditutup, tidak ada app lain pakai mic</li>
+        <li>Do Not Disturb <strong>mati</strong></li>
+        <li>Panel debug → <strong>Pasang riwayat 4 minggu</strong></li>
+        <li>Mode pesawat menyala — buktikan offline</li>
+      </ul>
+
+      <h3 style="margin:30px 0 12px">Daftar tembakan</h3>
+      <div class="scroller">
+        <table>
+          <thead>
+            <tr><th>Waktu</th><th>Yang dilakukan</th><th>Yang ditunjukkan</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="moved">0:00</td>
+              <td class="what">Safari, blok satu paragraf → Share → me.boost</td>
+              <td class="what">Sheet-nya bilang <em>“Tersimpan di me.boost”</em> lalu tutup sendiri. Pindah ke app: catatannya sudah ada dan sedang diproses.</td>
+            </tr>
+            <tr>
+              <td class="moved">0:35</td>
+              <td class="what">Pengaturan → <strong>Jejak agent</strong></td>
+              <td class="what"><strong>Berapa kartu diusulkan versus berapa yang lolos.</strong> Selisihnya adalah Verifier, dan itu klaim terkuatmu.</td>
+            </tr>
+            <tr>
+              <td class="moved">1:00</td>
+              <td class="what">Share materi kedua yang setopik</td>
+              <td class="what">Kartu penghubung muncul, dan kartu yang mengulang materi lama ditolak sendiri.</td>
+            </tr>
+            <tr>
+              <td class="moved">1:25</td>
+              <td class="what">Panel debug → <strong>Kirim notifikasi uji</strong></td>
+              <td class="what">Tekan lama banner-nya, jawab <strong>tanpa membuka app</strong>.</td>
+            </tr>
+            <tr>
+              <td class="moved">1:50</td>
+              <td class="what"><strong>8B.2 — salah 3x setopik</strong>, lalu <strong>Jalankan ScheduleAgent</strong></td>
+              <td class="what">Agent menyebut <em>“jaringan”</em> sebagai topik bermasalah dan menurunkan <strong>seluruh</strong> kartunya — termasuk yang belum jatuh tempo. Inilah pembedanya dari Leitner biasa.</td>
+            </tr>
+            <tr>
+              <td class="moved">2:25</td>
+              <td class="what"><strong>8B.1 — 12 jatuh tempo, batas 3</strong>, lalu <strong>Jalankan ScheduleAgent</strong></td>
+              <td class="what"><strong>Alasan per kartu</strong>, dan topik yang sudah dikuasai tidak mendominasi pilihannya.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p style="margin-top:20px">Tiap tombol skenario mencetak kalimat harapannya sendiri di bawah tombolnya — <em>“Agent harus menyebut jaringan sebagai topik bermasalah…”</em>. Biarkan terlihat di rekaman. Itu mengubah layar penuh kartu jadi klaim yang bisa diperiksa penonton.</p>
+
+      <p><strong>Satu take per langkah, bukan satu take untuk semuanya.</strong> Enam klip pendek jauh lebih mudah diulang daripada tiga menit yang gagal di detik ke-140 — dan pembuatan kartu memang butuh 10–30 detik yang tidak bisa kamu percepat.</p>
+    </section>
+
+    <!-- ============ HARI-H ============ -->
+    <section id="hari-h">
+      <h2>Hari-H</h2>
+
+      <div class="warn">
+        <p><b>Tutup Kamera dan apa pun yang memakai mikrofon.</b> Foundation Models menolak berjalan selama keduanya aktif — jadi merekam layar dengan mic menyala akan mematikan seluruh pembuatan kartu di tengah demo.</p>
+      </div>
+
+      <ul class="checks">
+        <li>Baterai HP penuh</li>
+        <li>Do Not Disturb <strong>mati</strong> — notifikasi harus muncul</li>
+        <li>HP tidak terkunci, layar tidak tidur</li>
+        <li>Data seed terpasang</li>
+        <li>Demo dari build debug — kotak Leitner 2–5 butuh riwayat</li>
+        <li>Skenario cadangan tanpa internet siap</li>
+      </ul>
+
+      <p style="margin-top:26px"><strong>Soal catatan contoh:</strong> jangan dihapus, tapi sebutkan. Tiap barisnya sudah berbadge <em>Contoh</em>, datanya sendiri bertanda <code>instructionsVersion: "sample"</code>, dan tidak satu pun membuat jejak agent palsu — jadi TraceView tetap jujur. Bilang saja: <em>“yang bertanda Contoh ini saya tulis tangan; yang ini barusan dibuat agent.”</em></p>
+
+      <p><strong>Dan siapkan diri untuk perbandingannya:</strong> kartu contoh lebih bagus daripada kartu hasil agent, karena kamu yang menulisnya. Itu justru pembuka jawaban terbaikmu — kartu sedikit yang lolos penjaga lebih meyakinkan daripada lima kartu yang salah satunya karangan.</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>me.boost · iOS 26 · Swift 6 · SwiftData · Foundation Models</span>
+    <span>Seluruhnya di perangkat, tanpa jaringan</span>
+    <span>Angka dari iPhone 17, iOS 26.6.1</span>
+  </footer>
+
+</div>

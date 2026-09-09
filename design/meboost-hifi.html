@@ -1,0 +1,470 @@
+<title>me.boost Hi-Fi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --ground:#E8EAEE; --ink:#262B33; --muted:#6E7683; --stroke:#B4BAC4;
+    --accent:#35566E;
+    --sans:'Archivo','Helvetica Neue',Arial,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
+    /* iOS light-mode tokens: the phone screens never flip, they depict iOS light */
+    --g:#F2F2F7; --c:#FFFFFF; --sep:#C6C6C8; --lab:#000; --sec:#6C6C70; --ter:#8E8E93;
+    --blue:#007AFF; --red:#FF3B30; --fill:#E9E9EB; --barbg:#F9F9F9;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--ground);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;margin:0}
+  .wrap{max-width:1180px;margin:0 auto;padding:44px 24px 64px}
+
+  .masthead{border-bottom:1.5px solid var(--stroke);padding-bottom:22px}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  h1{font-size:42px;font-weight:700;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+  .lede{color:var(--muted);font-size:15px;line-height:1.55;max-width:64ch;margin:0}
+
+  section{margin-top:48px}
+  .stage-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+  .stage-num{font-family:var(--mono);font-size:12px;color:var(--accent)}
+  h2{font-size:19px;font-weight:600;margin:0}
+  .stage-note{color:var(--muted);font-size:14px;line-height:1.5;max-width:62ch;margin:0 0 26px}
+
+  .frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,308px));gap:34px 28px;justify-content:start}
+  .frame{display:flex;flex-direction:column;gap:14px;width:308px}
+  .cap{display:flex;gap:9px}
+  .cap .n{font-family:var(--mono);font-size:10px;color:var(--muted);border:1px solid var(--stroke);border-radius:3px;padding:1px 4px;height:fit-content;flex:none}
+  .cap .txt{font-size:12.5px;line-height:1.45;color:var(--muted)}
+  .cap .txt b{color:var(--ink);font-weight:600;display:block;margin-bottom:2px;font-size:13px}
+
+  /* ---------- device ---------- */
+  .phone{width:308px;padding:4px;background:#15171B;border-radius:38px;box-shadow:0 12px 34px rgba(24,28,36,.16)}
+  .viewport{width:300px;height:650px;border-radius:34px;overflow:hidden;background:var(--g);position:relative}
+  .screen{width:393px;height:852px;transform:scale(.76336);transform-origin:top left;position:relative;overflow:hidden;
+          background:var(--g);color:var(--lab);font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;font-size:17px}
+
+  /* status bar */
+  .sb{position:relative;height:54px;flex:none}
+  .sb .time{position:absolute;left:34px;top:15px;font-size:17px;font-weight:600;letter-spacing:.1px}
+  .sb .di{position:absolute;left:50%;transform:translateX(-50%);top:11px;width:125px;height:37px;background:#000;border-radius:19px}
+  .sb .stat{position:absolute;right:30px;top:18px;display:flex;gap:7px;align-items:center}
+  .hi{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);width:139px;height:5px;border-radius:3px;background:#000;opacity:.85}
+
+  /* nav */
+  .nav-lg{padding:0 20px}
+  .nav-lg .bar{height:44px;display:flex;align-items:center;justify-content:flex-end}
+  .nav-lg h3{font-size:34px;font-weight:700;letter-spacing:.36px;margin:0;padding-bottom:6px}
+  .nav-in{height:44px;display:flex;align-items:center;padding:0 8px;background:rgba(249,249,249,.94);border-bottom:.5px solid rgba(60,60,67,.29);flex:none}
+  .nav-in .t{position:absolute;left:0;right:0;text-align:center;font-size:17px;font-weight:600;pointer-events:none}
+  .nav-in .lead,.nav-in .trail{display:flex;align-items:center;gap:2px;color:var(--blue);font-size:17px;z-index:1}
+  .nav-in .trail{margin-left:auto;padding-right:8px}
+
+  .search{margin:9px 16px 0;height:36px;border-radius:10px;background:#E4E4E6;display:flex;align-items:center;gap:5px;padding:0 8px;color:var(--ter)}
+
+  /* grouped list */
+  .list{padding:0 20px}
+  .grp{background:var(--c);border-radius:12px;overflow:hidden}
+  .hdr{font-size:13px;color:var(--sec);padding:0 16px 7px;margin-top:24px}
+  .ftr{font-size:13px;color:var(--sec);padding:7px 16px 0;line-height:1.36}
+  .row{min-height:44px;padding:11px 16px;display:flex;align-items:center;gap:10px;position:relative}
+  .row+.row::before{content:'';position:absolute;left:16px;right:0;top:0;height:.5px;background:var(--sep)}
+  .row .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+  .blue{color:var(--blue)} .red{color:var(--red)} .sec{color:var(--sec)}
+  .fn{font-size:13px} .cap1{font-size:12px} .sh{font-size:15px} .hl{font-weight:600}
+  .t3{font-size:20px;font-weight:600;line-height:1.28}
+  .ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .badge{font-size:11px;color:var(--sec);background:rgba(116,116,128,.14);border-radius:20px;padding:2px 7px;flex:none}
+
+  .btn-p{background:var(--blue);color:#fff;font-size:17px;font-weight:600;border-radius:14px;padding:13px;text-align:center}
+  .btn-p.gray{background:#8E8E93}
+  .btn-s{background:rgba(118,118,128,.12);color:var(--blue);border-radius:12px;padding:11px 14px;font-size:17px;display:flex;align-items:center;gap:10px}
+  .btn-sm{background:var(--blue);color:#fff;font-size:15px;font-weight:600;border-radius:10px;padding:7px 16px;display:inline-block}
+  .stepper{background:rgba(118,118,128,.12);border-radius:8px;width:94px;height:32px;display:flex;flex:none}
+  .stepper span{flex:1;display:flex;align-items:center;justify-content:center;color:var(--lab)}
+  .stepper span+span{box-shadow:-.5px 0 0 rgba(60,60,67,.2)}
+  .toggle{width:51px;height:31px;border-radius:16px;background:#E9E9EB;position:relative;flex:none}
+  .toggle::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+  .toggle.on{background:#34C759}.toggle.on::after{left:22px}
+  .bar-track{height:4px;border-radius:2px;background:rgba(120,120,128,.2);overflow:hidden}
+  .bar-track i{display:block;height:100%;border-radius:2px;background:var(--blue)}
+
+  .cuv{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0 48px;text-align:center}
+  .cuv .big{color:#B9B9BE}
+  .cuv h4{font-size:20px;font-weight:600;margin:6px 0 0}
+  .cuv p{font-size:15px;color:var(--sec);margin:0;line-height:1.35}
+
+  .tabbar{position:absolute;left:0;right:0;bottom:0;height:83px;background:rgba(249,249,249,.94);border-top:.5px solid rgba(60,60,67,.29);display:flex;padding-top:9px}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ter);font-size:10px}
+  .tab.on{color:var(--blue)}
+
+  .col{display:flex;flex-direction:column;height:100%}
+  .pad{padding:20px} .gap8{gap:8px} .gap12{gap:12px} .gap16{gap:16px} .gap24{gap:24px}
+  .f{display:flex;flex-direction:column}
+  svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  svg.i.sm{width:16px;height:16px;stroke-width:1.9}
+  svg.i.lg{width:27px;height:27px}
+  svg.i.xl{width:56px;height:56px;stroke-width:1.2}
+  svg.i.fill{fill:currentColor;stroke:none}
+
+  .note{margin-top:52px;border-top:1.5px solid var(--stroke);padding-top:22px;font-size:13px;line-height:1.6;color:var(--muted);max-width:78ch}
+  .note b{color:var(--ink)}
+  .note p{margin:0 0 10px}
+</style>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="chev-r" viewBox="0 0 24 24"><path d="M9 4.5l7.5 7.5L9 19.5"/></symbol>
+  <symbol id="chev-l" viewBox="0 0 24 24"><path d="M15 4.5L7.5 12l7.5 7.5"/></symbol>
+  <symbol id="chev-ud" viewBox="0 0 24 24"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.6 15.6L21 21"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><circle cx="12" cy="12" r="7.3"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5"/></symbol>
+  <symbol id="tray" viewBox="0 0 24 24"><path d="M3 14h5l1.4 2.6h5.2L16 14h5M4.8 14L6.6 4.8h10.8L19.2 14v4.6a1.6 1.6 0 0 1-1.6 1.6H6.4a1.6 1.6 0 0 1-1.6-1.6z"/></symbol>
+  <symbol id="tray-full" viewBox="0 0 24 24"><path d="M3 14h5l1.4 2.6h5.2L16 14h5M4.8 14L6.6 4.8h10.8L19.2 14v4.6a1.6 1.6 0 0 1-1.6 1.6H6.4a1.6 1.6 0 0 1-1.6-1.6z"/><path d="M8.4 8.2h7.2M9.2 11.1h5.6"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><path d="M12 3v12M8.2 6.8L12 3l3.8 3.8M5.2 11.5v7.9a1.6 1.6 0 0 0 1.6 1.6h10.4a1.6 1.6 0 0 0 1.6-1.6v-7.9"/></symbol>
+  <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6.5h3.6l9.8 11h4.2M3 17.5h3.6l3-3.4M13.4 9.9l3-3.4h4.2M18.3 3.4l2.9 3.1-2.9 3.1M18.3 14.4l2.9 3.1-2.9 3.1"/></symbol>
+  <symbol id="note" viewBox="0 0 24 24"><path d="M5.4 4h13.2v11.4L14 20H5.4z"/><path d="M18.6 15.4H14V20"/><path d="M8.4 8.4h7.2M8.4 11.8h5.4"/></symbol>
+  <symbol id="stack" viewBox="0 0 24 24"><path d="M12 2.8l8.4 4-8.4 4-8.4-4z"/><path d="M3.6 11.4l8.4 4 8.4-4M3.6 15.8l8.4 4 8.4-4"/></symbol>
+  <symbol id="rects" viewBox="0 0 24 24"><rect x="3.2" y="7.4" width="12.6" height="10.2" rx="2"/><path d="M7.6 7.4V6.4a2 2 0 0 1 2-2h9.2a2 2 0 0 1 2 2v7.2a2 2 0 0 1-2 2h-1.2"/></symbol>
+  <symbol id="bullets" viewBox="0 0 24 24"><circle cx="4.4" cy="6.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.4" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.4" cy="17.4" r="1.3" fill="currentColor" stroke="none"/><path d="M9 6.6h11M9 12h11M9 17.4h11"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.2 4.2v4.6h-4.6"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M3.8 4.2v4.6h4.6"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M4.5 12.6l5 5L20 6.8"/></symbol>
+  <symbol id="ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><circle cx="7.9" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="16.1" cy="12" r="1.15" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="circ" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/></symbol>
+  <symbol id="check-f" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M7.2 12.3l3.2 3.2 6.4-6.6" stroke="#fff" stroke-width="2.1" fill="none"/></symbol>
+  <symbol id="x-f" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M8.6 8.6l6.8 6.8M15.4 8.6l-6.8 6.8" stroke="#fff" stroke-width="2.1" fill="none"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><path d="M4.6 6.6h14.8M9.4 6.6V4.4h5.2v2.2M6.6 6.6l.9 12.2a1.6 1.6 0 0 0 1.6 1.5h5.8a1.6 1.6 0 0 0 1.6-1.5l.9-12.2"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10.6" width="14" height="10.2" rx="2.6"/><path d="M8.2 10.6V7.9a3.8 3.8 0 0 1 7.6 0v2.7"/></symbol>
+  <symbol id="wifi" viewBox="0 0 24 24"><path d="M2.4 8.6a15 15 0 0 1 19.2 0M5.6 12.4a10.2 10.2 0 0 1 12.8 0M8.9 16.2a5.2 5.2 0 0 1 6.2 0" stroke-width="2"/><circle cx="12" cy="19.4" r="1.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="cell" viewBox="0 0 24 24"><rect x="1.5" y="14" width="3.6" height="6" rx="1" fill="currentColor" stroke="none"/><rect x="7.2" y="10.6" width="3.6" height="9.4" rx="1" fill="currentColor" stroke="none"/><rect x="12.9" y="7.2" width="3.6" height="12.8" rx="1" fill="currentColor" stroke="none"/><rect x="18.6" y="3.8" width="3.6" height="16.2" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="batt" viewBox="0 0 30 24"><rect x="1" y="7.6" width="24" height="12.8" rx="4" stroke-width="1.6"/><rect x="3.2" y="9.8" width="17" height="8.4" rx="2.2" fill="currentColor" stroke="none"/><path d="M27 12.4v3.2" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="msg" viewBox="0 0 24 24"><path d="M12 3.6c5 0 9 3.3 9 7.5s-4 7.5-9 7.5a11 11 0 0 1-2.6-.3l-4.4 2 1.2-3.3C3.9 15.6 3 13.5 3 11.1c0-4.2 4-7.5 9-7.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="currentColor" stroke="none"/><path d="M4.5 8l7.5 5.4L19.5 8" stroke="#fff" stroke-width="1.8" fill="none"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8.4" y="3.4" width="12.2" height="15.2" rx="2.6"/><path d="M15.6 20.6H5.9a2.5 2.5 0 0 1-2.5-2.5V7.6"/></symbol>
+</svg>
+
+<div class="wrap">
+<div class="masthead">
+  <div class="kicker">me.boost · Hi-Fi · Challenge 3</div>
+  <h1>Sembilan layar, sudah berwarna</h1>
+  <p class="lede">Hi-fi dari sembilan layar yang sama dengan wireframe-nya, digambar dari kode view yang benar-benar terpasang: teksnya teks yang dipakai app, angkanya nilai default yang tersimpan, kartunya kartu contoh yang di-seed saat pertama dibuka. Tidak ada teks isian, tidak ada layar yang belum ada.</p>
+</div>
+
+<!-- ============ 01 TANGKAP ============ -->
+<section>
+  <div class="stage-head"><span class="stage-num">01</span><h2>Tangkap</h2></div>
+  <p class="stage-note">Jalan masuknya Share sheet, dan itu satu-satunya. Kalau materinya tidak sampai, extension bilang begitu — bukan diam-diam bilang tersimpan.</p>
+  <div class="frames">
+
+    <!-- 01 share sheet -->
+    <div class="frame">
+      <div class="phone"><div class="viewport"><div class="screen">
+        <div style="position:absolute;inset:0;background:#fff;padding:54px 22px 0">
+          <div style="font-size:15px;color:var(--ter);margin-bottom:14px">id.wikipedia.org</div>
+          <div style="font-size:26px;font-weight:700;line-height:1.2;margin-bottom:12px">Jaringan nirkabel</div>
+          <div style="font-size:16px;line-height:1.55;color:#1c1c1e">
+            WiFi mengirim data lewat gelombang radio, bukan lewat kabel.
+            <span style="background:#B4D5FE">Router menerima data dari internet melalui kabel, lalu memancarkannya sebagai gelombang ke sekitarnya, dan perangkatmu menangkapnya dengan antena kecil di dalamnya.</span>
+            Gelombang itu bekerja di dua frekuensi utama. Frekuensi 2,4 GHz merambat lebih jauh dan lebih tahan menembus tembok, tetapi lebih lambat dan lebih ramai karena banyak alat lain memakainya. Frekuensi 5 GHz jauh lebih cepat, tetapi jangkauannya pendek dan mudah terhalang dinding. Itu sebabnya sinyal di kamar yang jauh dari router sering melemah.
+          </div>
+        </div>
+        <div style="position:absolute;inset:0;background:rgba(0,0,0,.32)"></div>
+        <div class="sb" style="position:relative;z-index:2;color:#fff"><div class="time">9:41</div><div class="di"></div>
+          <div class="stat"><svg class="i sm fill"><use href="#cell"/></svg><svg class="i sm"><use href="#wifi"/></svg><svg class="i sm" style="width:26px"><use href="#batt"/></svg></div></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;z-index:2;background:#F2F2F7;border-radius:14px 14px 0 0;padding:10px 0 34px">
+          <div style="width:36px;height:5px;border-radius:3px;background:#C6C6C8;margin:0 auto 14px"></div>
+          <div style="padding:0 16px;display:flex;align-items:center;gap:12px;margin-bottom:18px">
+            <div style="width:40px;height:40px;border-radius:9px;background:#E4E4E6;display:flex;align-items:center;justify-content:center;color:var(--ter)"><svg class="i"><use href="#note"/></svg></div>
+            <div class="f"><div class="hl" style="font-size:16px">Jaringan nirkabel</div><div class="fn sec">Teks dipilih · Safari</div></div>
+          </div>
+          <div style="display:flex;gap:20px;padding:0 16px 18px;align-items:flex-start">
+            <div class="f" style="align-items:center;gap:6px;width:60px"><div style="width:60px;height:60px;border-radius:15px;background:#34C759;color:#fff;display:flex;align-items:center;justify-content:center"><svg class="i lg fill"><use href="#msg"/></svg></div><div style="font-size:11px;text-align:center">Pesan</div></div>
+            <div class="f" style="align-items:center;gap:6px;width:60px"><div style="width:60px;height:60px;border-radius:15px;background:#1D8FF5;color:#fff;display:flex;align-items:center;justify-content:center"><svg class="i lg"><use href="#mail"/></svg></div><div style="font-size:11px;text-align:center">Mail</div></div>
+            <div class="f" style="align-items:center;gap:6px;width:60px">
+              <div style="width:60px;height:60px;border-radius:15px;background:linear-gradient(160deg,#3F6C8C,#243C4E);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;letter-spacing:-.5px;box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--blue)">m.b</div>
+              <div style="font-size:11px;text-align:center;font-weight:600">me.boost</div>
+            </div>
+          </div>
+          <div style="margin:0 16px;background:#fff;border-radius:12px;overflow:hidden">
+            <div class="row"><div class="grow"><div>Salin</div></div><svg class="i sec"><use href="#copy"/></svg></div>
+            <div class="row"><div class="grow"><div>Tambah ke Bacaan</div></div><svg class="i sec"><use href="#tray"/></svg></div>
+          </div>
+        </div>
+      </div></div></div>
+      <div class="cap"><span class="n">01</span><span class="txt"><b>Blok teks, lalu Share</b>Bekerja di app apa pun, bukan cuma Safari. Screenshot juga bisa — tulisannya dibaca lewat Vision.</span></div>
+    </div>
+
+    <!-- 02 empty -->
+    <div class="frame">
+      <div class="phone"><div class="viewport"><div class="screen"><div class="col">
+        <div class="sb"><div class="time">9:41</div><div class="di"></div>
+          <div class="stat"><svg class="i sm fill"><use href="#cell"/></svg><svg class="i sm"><use href="#wifi"/></svg><svg class="i sm" style="width:26px"><use href="#batt"/></svg></div></div>
+        <div class="nav-lg"><div class="bar"><svg class="i blue"><use href="#gear"/></svg></div><h3>me.boost</h3></div>
+        <div class="search"><svg class="i sm"><use href="#search"/></svg><span style="font-size:17px">Cari catatan</span></div>
+        <div class="cuv"><svg class="i xl big"><use href="#tray"/></svg><h4>Belum ada catatan</h4><p>Blok teks di app lain, lalu bagikan ke me.boost.</p></div>
+        <div class="tabbar">
+          <div class="tab on"><svg class="i lg"><use href="#note"/></svg><span>Catatan</span></div>
+          <div class="tab"><svg class="i lg"><use href="#stack"/></svg><span>Leitner</span></div>
+        </div>
+        <div class="hi"></div>
+      </div></div></div></div>
+      <div class="cap"><span class="n">02</span><span class="txt"><b>Keadaan kosong</b>Menggantikan daftar, bukan menumpukinya — kalau ditumpuk, judul section masih tercetak di belakangnya.</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ 02 KELOLA ============ -->
+<section>
+  <div class="stage-head"><span class="stage-num">02</span><h2>Kelola</h2></div>
+  <p class="stage-note">Catatan tersimpan lebih dulu, kartunya menyusul di latar belakang. Tiga catatan contoh sudah ada sejak pertama dibuka, dan bisa dihapus sekali tap.</p>
+  <div class="frames">
+
+    <!-- 03 home -->
+    <div class="frame">
+      <div class="phone"><div class="viewport"><div class="screen"><div class="col">
+        <div class="sb"><div class="time">9:41</div><div class="di"></div>
+          <div class="stat"><svg class="i sm fill"><use href="#cell"/></svg><svg class="i sm"><use href="#wifi"/></svg><svg class="i sm" style="width:26px"><use href="#batt"/></svg></div></div>
+        <div class="nav-lg"><div class="bar"><svg class="i blue"><use href="#gear"/></svg></div><h3>me.boost</h3></div>
+        <div class="search"><svg class="i sm"><use href="#search"/></svg><span style="font-size:17px">Cari catatan</span></div>
+        <div class="list" style="margin-top:18px">
+          <div class="grp"><div class="row"><div class="grow gap12">
+            <div style="display:flex;align-items:center;gap:8px"><svg class="i"><use href="#tray-full"/></svg><span class="hl">4 kartu siap direview</span></div>
+            <div><span class="btn-sm">Mulai</span></div>
+          </div></div></div>
+
+          <div class="grp" style="margin-top:22px"><div class="row"><div class="grow" style="gap:6px">
+            <div style="display:flex;align-items:center;gap:7px"><svg class="i sm blue"><use href="#share"/></svg><span class="sh hl">Menambah materi sendiri</span></div>
+            <div class="fn sec" style="line-height:1.36">Blok teks di app mana pun — Safari, Notes, chat — lalu Bagikan → me.boost. Screenshot juga bisa; tulisannya dibaca otomatis.</div>
+          </div></div></div>
+
+          <div class="hdr">Catatan</div>
+          <div class="grp">
+            <div class="row"><div class="grow">
+              <div style="display:flex;align-items:center;gap:6px"><span class="ell">Cara kerja sistem Leitner</span><span class="badge">Contoh</span></div>
+              <div class="cap1 sec">2 kartu · box 1 · 2 hari lalu</div></div><svg class="i sm" style="color:#C4C4C7"><use href="#chev-r"/></svg></div>
+            <div class="row"><div class="grow">
+              <div style="display:flex;align-items:center;gap:6px"><span class="ell">Cara kerja WiFi</span><span class="badge">Contoh</span></div>
+              <div class="cap1 sec">2 kartu · box 1-2 · 2 hari lalu</div></div><svg class="i sm" style="color:#C4C4C7"><use href="#chev-r"/></svg></div>
+            <div class="row"><div class="grow">
+              <div style="display:flex;align-items:center;gap:6px"><span class="ell">Beda RAM dan penyimpanan</span><span class="badge">Contoh</span></div>
+              <div class="cap1 sec">2 kartu · box 1 · 2 hari lalu</div></div><svg class="i sm" style="color:#C4C4C7"><use href="#chev-r"/></svg></div>
+          </div>
+
+          <div class="grp" style="margin-top:22px"><div class="row blue" style="gap:10px"><svg class="i"><use href="#shuffle"/></svg><span>Latihan bebas</span></div></div>
+          <div class="ftr">Jawab kartu apa pun, termasuk yang belum jatuh tempo. Jadwal Leitner-nya tidak bergeser.</div>
+        </div>
+        <div class="tabbar">
+          <div class="tab on"><svg class="i lg"><use href="#note"/></svg><span>Catatan</span></div>
+          <div class="tab"><svg class="i lg"><use href="#stack"/></svg><span>Leitner</span></div>
+        </div>
+        <div class="hi"></div>
+      </div></div></div></div>
+      <div class="cap"><span class="n">03</span><span class="txt"><b>Beranda</b>Dua cara masuk sesi: yang terjadwal menggeser kotak Leitner, latihan bebas tidak menggesernya sama sekali.</span></div>
+    </div>
+
+    <!-- 04 note detail -->
+    <div class="frame">
+      <div class="phone"><div class="viewport"><div class="screen"><div class="col">
+        <div class="sb"><div class="time">9:41</div><div class="di"></div>
+          <div class="stat"><svg class="i sm fill"><use href="#cell"/></svg><svg class="i sm"><use href="#wifi"/></svg><svg class="i sm" style="width:26px"><use href="#batt"/></svg></div></div>
+        <div class="nav-in"><div class="lead"><svg class="i sm"><use href="#chev-l"/></svg><span>me.boost</span></div><div class="t">Cara kerja WiFi</div></div>
+        <div class="list" style="padding-top:2px;overflow:hidden">
+          <div class="hdr">Ringkasan</div>
+          <div class="grp"><div class="row"><div class="grow">Cara kerja WiFi</div></div></div>
+
+          <div class="hdr">Kartu</div>
+          <div class="grp">
+            <div class="row"><div class="grow">
+              <div style="line-height:1.3">Kenapa sinyal WiFi melemah di ruangan yang jauh dari router?</div>
+              <div class="cap1 sec" style="display:flex;align-items:center;gap:5px"><svg class="i sm" style="width:13px;height:13px"><use href="#bullets"/></svg>Pilihan ganda · box 2</div></div></div>
+            <div class="row"><div class="grow">
+              <div style="line-height:1.3">Apa bedanya frekuensi 2,4 GHz dan 5 GHz pada WiFi?</div>
+              <div class="cap1 sec" style="display:flex;align-items:center;gap:5px"><svg class="i sm" style="width:13px;height:13px"><use href="#rects"/></svg>Flashcard · box 1</div></div></div>
+            <div class="row blue" style="gap:10px"><svg class="i sm"><use href="#plus"/></svg><span>Tambah kartu</span></div>
+            <div class="row blue" style="gap:10px"><svg class="i sm"><use href="#refresh"/></svg><span>Buat kartu lagi</span></div>
+          </div>
+
+          <div class="hdr">Teks asli</div>
+          <div class="grp"><div class="row"><div class="grow" style="font-size:16px;line-height:1.4;color:#1c1c1e">WiFi mengirim data lewat gelombang radio, bukan lewat kabel. Router menerima data dari internet melalui kabel, lalu memancarkannya sebagai gelombang ke sekitarnya…</div></div></div>
+          <div class="ftr">Kalau teksnya salah dengar atau kepotong, betulkan di sini lalu buat kartunya lagi. Kartu lama tetap ada — hapus yang tidak kamu pakai.</div>
+        </div>
+        <div class="hi"></div>
+      </div></div></div></div>
+      <div class="cap"><span class="n">04</span><span class="txt"><b>Detail catatan</b>Teks aslinya bisa diedit. Siri pernah mendengar “fotosintesis” jadi “photosynthetic” — tanpa kolom ini, materinya salah selamanya.</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ 03 TAGIH ============ -->
+<section>
+  <div class="stage-head"><span class="stage-num">03</span><h2>Tagih</h2></div>
+  <p class="stage-note">Layar yang paling menentukan: kartunya dijawab di dalam notifikasi, tanpa membuka app. Jawabannya masuk antrean di App Group — extension tidak pernah menyentuh database.</p>
+  <div class="frames">
+
+    <!-- 05 notification -->
+    <div class="frame">
+      <div class="phone"><div class="viewport"><div class="screen" style="background:linear-gradient(165deg,#2A3742,#151B22 55%,#0D1116)">
+        <div class="sb" style="color:#fff"><div class="time">18.00</div><div class="di"></div>
+          <div class="stat"><svg class="i sm fill"><use href="#cell"/></svg><svg class="i sm"><use href="#wifi"/></svg><svg class="i sm" style="width:26px"><use href="#batt"/></svg></div></div>
+        <div style="text-align:center;color:#fff;margin-top:8px">
+          <svg class="i" style="opacity:.75;margin-bottom:6px"><use href="#lock"/></svg>
+          <div style="font-size:15px;opacity:.8;letter-spacing:.2px">Rabu, 9 September</div>
+          <div style="font-size:76px;font-weight:600;line-height:1.05;letter-spacing:-1px">18.00</div>
+        </div>
+        <div style="margin:26px 12px 0;background:rgba(255,255,255,.94);border-radius:20px;overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.3)">
+          <div style="display:flex;align-items:center;gap:7px;padding:11px 16px 6px">
+            <div style="width:19px;height:19px;border-radius:5px;background:linear-gradient(160deg,#3F6C8C,#243C4E);color:#fff;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700">mb</div>
+            <span style="font-size:12.5px;letter-spacing:.5px;color:var(--sec)">ME.BOOST</span>
+            <span style="margin-left:auto;font-size:12.5px;color:var(--sec)">sekarang</span>
+          </div>
+          <div style="padding:2px 16px 16px">
+            <div class="cap1 sec" style="margin-bottom:7px">Kartu 1 dari 3</div>
+            <div style="font-size:17px;font-weight:600;line-height:1.32;margin-bottom:14px">Kenapa sinyal WiFi melemah di ruangan yang jauh dari router?</div>
+            <div class="f gap8">
+              <div class="btn-s" style="font-size:15px;padding:9px 13px;line-height:1.3">Gelombang radionya melemah karena jarak dan dinding</div>
+              <div class="btn-s" style="font-size:15px;padding:9px 13px;line-height:1.3">Kecepatan internet dari provider ikut menurun</div>
+              <div class="btn-s" style="font-size:15px;padding:9px 13px;line-height:1.3">Router membagi kuota ke tiap ruangan</div>
+              <div class="btn-s" style="font-size:15px;padding:9px 13px;line-height:1.3">Perangkat yang jauh diberi prioritas lebih rendah</div>
+            </div>
+          </div>
+        </div>
+        <div class="hi" style="background:#fff"></div>
+      </div></div></div>
+      <div class="cap"><span class="n">05</span><span class="txt"><b>Jawab di notifikasi</b>Notification Content Extension. Opsinya diacak tiap kali dikirim, jadi posisi tidak pernah jadi petunjuk.</span></div>
+    </div>
+
+    <!-- 06 flashcard -->
+    <div class="frame">
+      <div class="phone"><div class="viewport"><div class="screen" style="background:#fff"><div class="col">
+        <div class="sb"><div class="time">9:41</div><div class="di"></div>
+          <div class="stat"><svg class="i sm fill"><use href="#cell"/></svg><svg class="i sm"><use href="#wifi"/></svg><svg class="i sm" style="width:26px"><use href="#batt"/></svg></div></div>
+        <div class="nav-in" style="background:#fff"><div class="lead" style="padding-left:8px">Tutup</div><div class="t">Kartu 2 dari 4</div><div class="trail"><svg class="i"><use href="#ellipsis"/></svg></div></div>
+        <div class="pad f gap24" style="flex:1">
+          <div class="cap1 sec" style="display:flex;align-items:center;gap:6px"><svg class="i sm" style="width:14px;height:14px"><use href="#note"/></svg>Cara kerja WiFi</div>
+          <div class="t3">Apa bedanya frekuensi 2,4 GHz dan 5 GHz pada WiFi?</div>
+          <div class="f gap16">
+            <div style="font-size:17px;line-height:1.42">2,4 GHz jangkauannya lebih jauh dan tahan menembus tembok, 5 GHz lebih cepat tapi jangkauannya pendek.</div>
+            <div class="sec" style="font-size:16px;line-height:1.4">Selalu ada pertukaran antara jarak dan kecepatan.</div>
+          </div>
+          <div class="sec" style="font-size:16px">Tadi kamu ingat jawabannya?</div>
+          <div style="display:flex;gap:12px">
+            <div class="btn-p gray" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px"><svg class="i sm"><use href="#undo"/></svg>Lupa</div>
+            <div class="btn-p" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px"><svg class="i sm"><use href="#check"/></svg>Ingat</div>
+          </div>
+        </div>
+        <div class="hi"></div>
+      </div></div></div></div>
+      <div class="cap"><span class="n">06</span><span class="txt"><b>Flashcard</b>Lupa dan Ingat diberi bobot visual setara, supaya tidak ada dorongan menjawab tidak jujur.</span></div>
+    </div>
+
+    <!-- 07 multiple choice answered -->
+    <div class="frame">
+      <div class="phone"><div class="viewport"><div class="screen" style="background:#fff"><div class="col">
+        <div class="sb"><div class="time">9:41</div><div class="di"></div>
+          <div class="stat"><svg class="i sm fill"><use href="#cell"/></svg><svg class="i sm"><use href="#wifi"/></svg><svg class="i sm" style="width:26px"><use href="#batt"/></svg></div></div>
+        <div class="nav-in" style="background:#fff"><div class="lead" style="padding-left:8px">Tutup</div><div class="t">Kartu 3 dari 4</div><div class="trail"><svg class="i"><use href="#ellipsis"/></svg></div></div>
+        <div class="pad f gap16" style="flex:1">
+          <div class="cap1 sec" style="display:flex;align-items:center;gap:6px"><svg class="i sm" style="width:14px;height:14px"><use href="#note"/></svg>Beda RAM dan penyimpanan</div>
+          <div class="t3" style="margin-bottom:4px">Kenapa HP dengan penyimpanan besar masih bisa terasa lambat?</div>
+          <div class="f" style="gap:10px;opacity:.45">
+            <div class="btn-s" style="align-items:flex-start;line-height:1.3;font-size:16px"><svg class="i sm" style="margin-top:2px"><use href="#check-f"/></svg><span>RAM-nya kecil, jadi aplikasi harus bergantian dimuat</span></div>
+            <div class="btn-s" style="align-items:flex-start;line-height:1.3;font-size:16px"><svg class="i sm" style="margin-top:2px"><use href="#circ"/></svg><span>Penyimpanannya terlalu penuh oleh foto</span></div>
+            <div class="btn-s" style="align-items:flex-start;line-height:1.3;font-size:16px"><svg class="i sm" style="margin-top:2px"><use href="#circ"/></svg><span>Prosesor ikut melambat kalau penyimpanannya besar</span></div>
+            <div class="btn-s" style="align-items:flex-start;line-height:1.3;font-size:16px"><svg class="i sm" style="margin-top:2px"><use href="#circ"/></svg><span>Data di penyimpanan hilang setiap HP dimatikan</span></div>
+          </div>
+          <div class="f gap12" style="margin-top:6px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600"><svg class="i" style="color:#34C759"><use href="#check-f"/></svg>Benar</div>
+            <div class="sec" style="font-size:16px;line-height:1.4">Penyimpanan itu lemarinya, RAM itu mejanya. Meja sempit bikin kerja bolak-balik.</div>
+            <div class="cap1 sec">Kartu ini sekarang di kotak 2.</div>
+            <div class="btn-p">Lanjut</div>
+          </div>
+        </div>
+        <div class="hi"></div>
+      </div></div></div></div>
+      <div class="cap"><span class="n">07</span><span class="txt"><b>Pilihan ganda</b>Benar/salah ditandai ikon dan kata, tidak pernah warna saja. Semua opsi meredup setelah dijawab — memang begitu tampilannya.</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ 04 LACAK ============ -->
+<section>
+  <div class="stage-head"><span class="stage-num">04</span><h2>Lacak &amp; atur</h2></div>
+  <p class="stage-note">Intervalnya dihitung di kode, tidak pernah oleh model: 1, 3, 7, 14, 30 hari. Yang diputuskan AI adalah kartu mana yang dikirim hari ini — bukan tanggalnya.</p>
+  <div class="frames">
+
+    <!-- 08 leitner -->
+    <div class="frame">
+      <div class="phone"><div class="viewport"><div class="screen"><div class="col">
+        <div class="sb"><div class="time">9:41</div><div class="di"></div>
+          <div class="stat"><svg class="i sm fill"><use href="#cell"/></svg><svg class="i sm"><use href="#wifi"/></svg><svg class="i sm" style="width:26px"><use href="#batt"/></svg></div></div>
+        <div class="nav-lg"><div class="bar"></div><h3>Leitner</h3></div>
+        <div class="list" style="margin-top:12px;overflow:hidden">
+          <div class="grp">
+            <div class="row"><div class="grow" style="gap:7px"><div style="display:flex"><span class="hl">Kotak 1</span><span class="sec" style="margin-left:auto">6 kartu</span></div><div class="bar-track"><i style="width:100%"></i></div><div class="cap1 sec">Muncul lagi setelah 1 hari</div></div></div>
+            <div class="row"><div class="grow" style="gap:7px"><div style="display:flex"><span class="hl">Kotak 2</span><span class="sec" style="margin-left:auto">4 kartu</span></div><div class="bar-track"><i style="width:66%"></i></div><div class="cap1 sec">Muncul lagi setelah 3 hari</div></div></div>
+            <div class="row"><div class="grow" style="gap:7px"><div style="display:flex"><span class="hl">Kotak 3</span><span class="sec" style="margin-left:auto">3 kartu</span></div><div class="bar-track"><i style="width:50%"></i></div><div class="cap1 sec">Muncul lagi setelah 7 hari</div></div></div>
+            <div class="row"><div class="grow" style="gap:7px"><div style="display:flex"><span class="hl">Kotak 4</span><span class="sec" style="margin-left:auto">1 kartu</span></div><div class="bar-track"><i style="width:17%"></i></div><div class="cap1 sec">Muncul lagi setelah 14 hari</div></div></div>
+            <div class="row"><div class="grow" style="gap:7px"><div style="display:flex"><span class="hl">Kotak 5</span><span class="sec" style="margin-left:auto">2 kartu</span></div><div class="bar-track"><i style="width:33%"></i></div><div class="cap1 sec">Muncul lagi setelah 30 hari</div></div></div>
+          </div>
+          <div class="ftr">Kartu naik satu kotak setiap kamu mengingatnya, dan kembali ke kotak 1 kalau lupa. Kartu tidak pernah dibuang.</div>
+          <div class="hdr">Masih di kotak 1</div>
+          <div class="grp">
+            <div class="row"><div class="grow">Cara kerja sistem Leitner</div><span class="sec">3 kartu</span></div>
+            <div class="row"><div class="grow">Beda RAM dan penyimpanan</div><span class="sec">2 kartu</span></div>
+            <div class="row"><div class="grow">Cara kerja WiFi</div><span class="sec">1 kartu</span></div>
+          </div>
+          <div class="ftr">Yang bertahan di sini adalah yang paling perlu kamu ulang.</div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><svg class="i lg"><use href="#note"/></svg><span>Catatan</span></div>
+          <div class="tab on"><svg class="i lg"><use href="#stack"/></svg><span>Leitner</span></div>
+        </div>
+        <div class="hi"></div>
+      </div></div></div></div>
+      <div class="cap"><span class="n">08</span><span class="txt"><b>Kotak Leitner</b>Kemajuan yang terlihat. Kotak 1 ditonjolkan lagi di bawah, karena di situlah materi yang belum menempel berkumpul.</span></div>
+    </div>
+
+    <!-- 09 settings -->
+    <div class="frame">
+      <div class="phone"><div class="viewport"><div class="screen"><div class="col">
+        <div class="sb"><div class="time">9:41</div><div class="di"></div>
+          <div class="stat"><svg class="i sm fill"><use href="#cell"/></svg><svg class="i sm"><use href="#wifi"/></svg><svg class="i sm" style="width:26px"><use href="#batt"/></svg></div></div>
+        <div class="nav-in"><div class="lead"><svg class="i sm"><use href="#chev-l"/></svg><span>me.boost</span></div><div class="t">Pengaturan</div></div>
+        <div class="list" style="padding-top:2px;overflow:hidden">
+          <div style="height:14px"></div>
+          <div class="grp"><div class="row"><div class="grow">Jeda pengingat</div><div class="toggle"></div></div></div>
+          <div class="ftr">Kartu tetap menunggu, cuma tidak ada yang mengingatkan.</div>
+
+          <div class="hdr">Pengingat</div>
+          <div class="grp"><div class="row"><div class="grow">Pengingat per hari: 3</div>
+            <div class="stepper"><span>&minus;</span><span>+</span></div></div></div>
+          <div class="ftr">Sedikit interupsi, tapi tiap interupsi boleh panjang.</div>
+
+          <div class="hdr">Jam pengiriman</div>
+          <div class="grp">
+            <div class="row"><div class="grow">Pengingat 1</div><span class="sec">12.00</span><svg class="i sm" style="color:#C4C4C7"><use href="#chev-ud"/></svg></div>
+            <div class="row"><div class="grow">Pengingat 2</div><span class="sec">18.00</span><svg class="i sm" style="color:#C4C4C7"><use href="#chev-ud"/></svg></div>
+            <div class="row"><div class="grow">Pengingat 3</div><span class="sec">21.00</span><svg class="i sm" style="color:#C4C4C7"><use href="#chev-ud"/></svg></div>
+          </div>
+
+          <div class="hdr">Per sesi</div>
+          <div class="grp"><div class="row"><div class="grow">Maksimal 5 kartu</div>
+            <div class="stepper"><span>−</span><span>+</span></div></div></div>
+          <div class="ftr">Berlaku untuk kartu yang dikirim lewat notifikasi dan untuk latihan bebas. Di dalam app kamu tetap bisa menghabiskan semuanya.</div>
+
+          <div class="hdr">Bahasa</div>
+          <div class="grp"><div class="row"><div class="grow">Bahasa Indonesia</div><span class="sec">Terpasang</span></div></div>
+        </div>
+        <div class="hi"></div>
+      </div></div></div></div>
+      <div class="cap"><span class="n">09</span><span class="txt"><b>Pengaturan</b>User memegang ritmenya, agent bekerja di dalam batas itu. Nol pengingat adalah pilihan yang sah.</span></div>
+    </div>
+
+  </div>
+</section>
+
+<div class="note">
+  <p><b>Cara baca hi-fi ini.</b> Semua teks di layar diambil dari kode yang terpasang, bukan ditulis ulang untuk mockup: kalimat footer, label tombol, format subtitle “2 kartu · box 1”, dan angka default 3 pengingat / 5 kartu per sesi semuanya sesuai <span style="font-family:var(--mono);font-size:12px">SampleNotes</span>, <span style="font-family:var(--mono);font-size:12px">ReviewSettings</span>, dan view-nya masing-masing.</p>
+  <p><b>Yang digambar ulang.</b> Bingkai iOS-nya digambar tangan — ikon, tab bar, dan bentuk tombolnya mendekati, bukan render iOS 26 yang persis. Untuk yang persis, pakai screenshot dari perangkat: appnya sudah jalan, jadi itu selalu tersedia dan selalu lebih tepat daripada gambar ini.</p>
+  <p><b>Batas yang dipegang.</b> Hanya app utama yang menulis ke database; extension menulis ke antrean bersama. Semua keluaran model diperiksa kode sebelum sampai ke layar. Seluruhnya berjalan on-device, tanpa internet.</p>
+</div>
+</div>
+<script>document.title = document.documentElement.scrollHeight;</script>

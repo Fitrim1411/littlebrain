@@ -4,20 +4,20 @@ Bahan visual dan presentasi. Tidak ikut ke build app.
 
 | Berkas | Isi |
 |---|---|
-| `meboost-hifi.html` | Sumber lembar hi-fi. Dirender ke `../meboost-hifi.png` |
+| `littlebrain-hifi.html` | Sumber lembar hi-fi. Dirender ke `../littlebrain-hifi.png` |
 | `bekal-presentasi.html` | Bekal presentasi: narasi, urutan demo, jawaban pertanyaan juri |
 | `figma-plugin/` | Plugin Figma yang menggambar 10 layar + 16 link prototype |
 | `peta-codebase.html` | Peta 67 file sumber: apa isinya, kenapa ada, jawaban pertanyaan juri |
 
-Lembar lo-fi ada di `../meboost-lofi.png`, diagram alur di `../meboost-app-flow.drawio`.
+Lembar lo-fi ada di `../littlebrain-lofi.png`, diagram alur di `../littlebrain-app-flow.drawio`.
 
 ## Merender ulang hi-fi
 
 ```sh
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --headless --disable-gpu --force-device-scale-factor=2 \
-  --window-size=1240,4289 --screenshot=meboost-hifi.png \
-  design/meboost-hifi.html
+  --window-size=1240,4289 --screenshot=littlebrain-hifi.png \
+  design/littlebrain-hifi.html
 ```
 
 Tinggi jendela harus disesuaikan kalau isinya berubah: halaman itu menulis

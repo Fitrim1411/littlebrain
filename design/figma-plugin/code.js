@@ -406,8 +406,8 @@ function screenShare() {
     ]);
   };
 
-  const meboost = appIcon("me.boost", C.brand, null, true);
-  hits.meboost = meboost;
+  const littlebrain = appIcon("me.boost", C.brand, null, true);
+  hits.littlebrain = littlebrain;
 
   const sheet = stack("Share sheet", { w: W, radius: 14, bg: C.ground, pt: 10, pb: 34, gap: 0 }, [
     stack("Pegangan", { w: W, align: "CENTER", pb: 14 }, [box("Grabber", 36, 5, C.sep, 2.5)]),
@@ -421,7 +421,7 @@ function screenShare() {
     row("Aplikasi", { px: 16, gap: 20, pb: 18, align: "MIN", stretch: true }, [
       appIcon("Pesan", C.green, "msg", false),
       appIcon("Mail", "#1D8FF5", "mail", false),
-      meboost
+      littlebrain
     ]),
     stack("Aksi", { px: 16, stretch: true }, [
       group("Kartu aksi", [
@@ -878,7 +878,7 @@ async function main() {
 
   const links = [
     ["02", "hint", "01", "LEFT"],
-    ["01", "meboost", "03", "LEFT"],
+    ["01", "littlebrain", "03", "LEFT"],
     ["03", "gear", "09", "LEFT"],
     ["03", "catatan", "04", "LEFT"],
     ["03", "mulai", "06", "LEFT"],

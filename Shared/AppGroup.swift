@@ -1,6 +1,6 @@
 //
 //  AppGroup.swift
-//  meboost
+//  littlebrain
 //
 
 import Foundation

@@ -1,6 +1,6 @@
 //
 //  WidgetSnapshot.swift
-//  meboost
+//  littlebrain
 //
 
 import Foundation

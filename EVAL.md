@@ -6,9 +6,9 @@ perubahan instructions mana yang benar-benar menolong.
 Cara mengambil angkanya:
 
 ```
-xcodebuild test -scheme meboostTests \
+xcodebuild test -scheme littlebrainTests \
   -destination 'platform=iOS,id=<id iPhone>' \
-  -only-testing:meboostTests/EvalRunnerTests
+  -only-testing:littlebrainTests/EvalRunnerTests
 ```
 
 Evaluasi **dilewati di simulator** — Foundation Models melaporkan dirinya siap

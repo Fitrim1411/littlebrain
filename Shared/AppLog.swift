@@ -1,6 +1,6 @@
 //
 //  AppLog.swift
-//  meboost
+//  littlebrain
 //
 
 import OSLog

@@ -1,6 +1,6 @@
 //
 //  CapturedText.swift
-//  meboost
+//  littlebrain
 //
 
 import Foundation

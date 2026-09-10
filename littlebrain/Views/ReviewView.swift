@@ -1,0 +1,298 @@
+//
+//  ReviewView.swift
+//  littlebrain
+//
+
+import SwiftUI
+import SwiftData
+
+/// A full review session inside the app (4.3).
+struct ReviewView: View {
+    /// Held in @State, not a plain `let`: the parent recomputes its due list
+    /// on every answer, and a plain property would hand this view a shorter
+    /// array mid-session — cards would be skipped and the session would end
+    /// early. @State keeps the list the session started with.
+    @State private var cards: [Card]
+
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+
+    /// Free practice answers any card, due or not, and never moves a box
+    /// (3F.4). It is still logged — the agent needs the pattern.
+    private let isScheduled: Bool
+
+    init(cards: [Card], isScheduled: Bool = true) {
+        _cards = State(initialValue: cards)
+        _options = State(initialValue: cards.first?.options.shuffled() ?? [])
+        self.isScheduled = isScheduled
+    }
+
+    @State private var index = 0
+    @State private var revealed = false
+    @State private var chosen: String?
+    /// Shuffled per card. Both sample cards happen to keep the right answer
+    /// first, and the agent will have its own habits — position must never
+    /// be a clue.
+    @State private var options: [String] = []
+    @State private var remembered = 0
+    @State private var forgot = 0
+    @State private var canOfferReminders = false
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if index < cards.count {
+                    question(cards[index])
+                } else {
+                    finished
+                }
+            }
+            .navigationTitle(index < cards.count ? "Kartu \(index + 1) dari \(cards.count)" : "Selesai")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    // Stopping early costs nothing: no streak, no penalty (16).
+                    Button("Tutup") { dismiss() }
+                }
+                if index < cards.count {
+                    ToolbarItem(placement: .primaryAction) {
+                        stuckMenu(for: cards[index])
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Question
+
+    private func question(_ card: Card) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                if let source = card.note?.displayTitle {
+                    // Every card points back at where it came from (16).
+                    Label(source, systemImage: "note.text")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+
+                Text(card.question)
+                    .font(.title3.weight(.semibold))
+
+                switch displayFormat(of: card) {
+                case .flashcard:
+                    flashcard(card)
+                case .multipleChoice:
+                    multipleChoice(card)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+        }
+    }
+
+    /// A multiple choice card with nothing to choose from cannot be answered,
+    /// and a screen with no way forward is a dead end (16). Until the Verifier
+    /// lands at stage 14, fall back to the flashcard flow.
+    private func displayFormat(of card: Card) -> CardFormat {
+        card.format == .multipleChoice && card.options.count < 2 ? .flashcard : card.format
+    }
+
+    @ViewBuilder
+    private func flashcard(_ card: Card) -> some View {
+        if revealed {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(card.answer)
+                    .font(.body)
+                if !card.explanation.isEmpty {
+                    Text(card.explanation)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Text("Tadi kamu ingat jawabannya?")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+
+            HStack(spacing: 12) {
+                Button {
+                    answer(card, .forgot)
+                    advance()
+                } label: {
+                    Label("Lupa", systemImage: "arrow.counterclockwise")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.secondary)
+
+                Button {
+                    answer(card, .remembered)
+                    advance()
+                } label: {
+                    Label("Ingat", systemImage: "checkmark")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            .controlSize(.large)
+        } else {
+            Button("Lihat jawaban") { revealed = true }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    @ViewBuilder
+    private func multipleChoice(_ card: Card) -> some View {
+        VStack(spacing: 10) {
+            ForEach(options, id: \.self) { option in
+                Button {
+                    choose(option, on: card)
+                } label: {
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: marker(for: option, on: card))
+                        Text(option)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(.vertical, 4)
+                }
+                .buttonStyle(.bordered)
+                .disabled(chosen != nil)
+            }
+        }
+
+        if let chosen {
+            let correct = chosen == card.answer
+            VStack(alignment: .leading, spacing: 12) {
+                // Icon and words, never colour alone (15J.3).
+                Label(
+                    correct ? "Benar" : "Belum tepat",
+                    systemImage: correct ? "checkmark.circle.fill" : "xmark.circle.fill"
+                )
+                .font(.headline)
+
+                if !correct {
+                    Text("Jawabannya: \(card.answer)")
+                }
+                if !card.explanation.isEmpty {
+                    Text(card.explanation)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+                Text(isScheduled
+                     ? "Kartu ini sekarang di kotak \(card.leitnerBox)."
+                     : "Latihan bebas, jadwalnya tidak bergeser.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Button("Lanjut", action: advance)
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .frame(maxWidth: .infinity)
+            }
+            .padding(.top, 8)
+        }
+    }
+
+    /// Marks the correct option and the one the user picked, so the feedback
+    /// reads without relying on colour.
+    private func marker(for option: String, on card: Card) -> String {
+        guard let chosen else { return "circle" }
+        if option == card.answer { return "checkmark.circle.fill" }
+        return option == chosen ? "xmark.circle.fill" : "circle"
+    }
+
+    /// A card answered wrong five times running becomes something the user
+    /// dreads seeing. Every one of these is a way out (15E.5).
+    private func stuckMenu(for card: Card) -> some View {
+        Menu {
+            Button("Tunda kartu ini seminggu", systemImage: "clock") {
+                ReviewService.snooze(card, context: context)
+                advance()
+            }
+            Button("Belum siap belajar topik ini", systemImage: "tray.and.arrow.down") {
+                ReviewService.snoozeTopic(of: card, context: context)
+                advance()
+            }
+            Button("Kartu ini kurang bagus", systemImage: "hand.thumbsdown", role: .destructive) {
+                ReviewService.reject(card, context: context)
+                advance()
+            }
+        } label: {
+            Label("Opsi kartu", systemImage: "ellipsis.circle")
+        }
+    }
+
+    // MARK: - Finished
+
+    private var finished: some View {
+        ContentUnavailableView {
+            Label("Sesi selesai", systemImage: "checkmark.circle")
+        } description: {
+            Text(summary)
+        } actions: {
+            // The first moment a reminder actually means something: the user
+            // has just seen what they would be reminded of.
+            if canOfferReminders {
+                Button("Nyalakan pengingat") {
+                    Task {
+                        let granted = await NotificationService.requestAuthorization()
+                        canOfferReminders = false
+                        // Permission is not a schedule. Every answer in this
+                        // session already asked for a reschedule, but each one
+                        // returned early on a permission that did not exist
+                        // yet — and nothing asks again until the app next
+                        // comes forward. Without this, the user who just
+                        // switched reminders on gets none today.
+                        guard granted else { return }
+                        let all = (try? context.fetch(FetchDescriptor<Card>())) ?? []
+                        await NotificationService.reschedule(for: all)
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            Button("Tutup") { dismiss() }
+        }
+        .task {
+            canOfferReminders = await NotificationService.authorizationStatus() == .notDetermined
+        }
+    }
+
+    private var summary: String {
+        guard remembered + forgot > 0 else { return "Tidak ada kartu yang dijawab." }
+        guard forgot > 0 else { return "\(remembered) kartu diingat. Semuanya naik satu kotak." }
+        return "\(remembered) diingat, \(forgot) lupa. Yang lupa kembali ke kotak 1 dan muncul lagi besok."
+    }
+
+    // MARK: - Answering
+
+    private func choose(_ option: String, on card: Card) {
+        chosen = option
+        answer(card, option == card.answer ? .remembered : .forgot)
+    }
+
+    /// The counters move first so the screen updates before storage is
+    /// touched (15E.3).
+    private func answer(_ card: Card, _ result: ReviewResult) {
+        switch result {
+        case .remembered: remembered += 1
+        case .forgot: forgot += 1
+        }
+        ReviewService.recordAnswer(
+            cardID: card.id,
+            result: result,
+            surface: .inApp,
+            isScheduled: isScheduled,
+            context: context
+        )
+    }
+
+    private func advance() {
+        revealed = false
+        chosen = nil
+        index += 1
+        options = index < cards.count ? cards[index].options.shuffled() : []
+    }
+}

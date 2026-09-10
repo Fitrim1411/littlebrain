@@ -1,6 +1,6 @@
 //
 //  ReviewSettings.swift
-//  meboost
+//  littlebrain
 //
 
 import Foundation

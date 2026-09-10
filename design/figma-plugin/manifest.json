@@ -1,6 +1,6 @@
 {
   "name": "me.boost hi-fi",
-  "id": "meboost-hifi-builder",
+  "id": "littlebrain-hifi-builder",
   "api": "1.0.0",
   "main": "code.js",
   "editorType": ["figma"]

@@ -1,0 +1,231 @@
+//
+//  EvalRunnerTests.swift
+//  littlebrainTests
+//
+
+import Testing
+import SwiftData
+import Foundation
+@testable import littlebrain
+
+/// Stage 14: measuring card quality rather than guessing at it (15C).
+///
+/// This is not a pass/fail suite. It runs the ten cases from `EvalDataset.json`
+/// through the real capture path and prints what came out, so a change to
+/// `capture.txt` can be compared against the run before it. Scoring is by the
+/// rubric in 15C.2, by a person.
+///
+/// Only the shape is asserted — the parts that are decidable in code. Whether
+/// a card is *good* is exactly the judgement this exists to inform.
+@Suite("Evaluasi kartu")
+struct EvalRunnerTests {
+
+    struct Dataset: Decodable {
+        let cases: [Case]
+        struct Case: Decodable {
+            let id: String
+            let tests: String
+            let expect: String
+            let text: String
+        }
+    }
+
+    private func loadDataset() throws -> Dataset {
+        let url = try #require(
+            Bundle(for: BundleMarker.self).url(forResource: "EvalDataset", withExtension: "json"),
+            "EvalDataset.json tidak ikut ke bundle tes"
+        )
+        return try JSONDecoder().decode(Dataset.self, from: Data(contentsOf: url))
+    }
+
+    /// The dataset is a deliverable in its own right: 15C.1 names the ten
+    /// kinds of material that have to be covered, and a gap here means a whole
+    /// class of failure goes unmeasured.
+    @Test func theDatasetCoversEveryCaseTheSpecAsksFor() throws {
+        let dataset = try loadDataset()
+        #expect(dataset.cases.count >= 10)
+
+        let ids = Set(dataset.cases.map(\.id))
+        for required in [
+            "1-indonesia-teknis", "2-inggris-teknis", "3-panjang",
+            "4-sangat-pendek", "4b-satu-kata", "4c-kosong",
+            "5-definisi", "6-konseptual", "7-sekali-pakai",
+            "8-duplikat", "9-ocr-rusak", "10-campuran",
+            // Added after a user shared real material and the app returned
+            // nothing: a note defining UUID died on the echo rule, because a
+            // question whose subject is one word scores a full repeat the
+            // moment the answer names it — which every correct definition
+            // does. Twelve cases had been measured for weeks and not one of
+            // them asked "Apa itu X?", the most ordinary question there is
+            // about the most ordinary material anyone shares.
+            "11-istilah"
+        ] {
+            #expect(ids.contains(required), "Kasus \(required) hilang dari dataset")
+        }
+
+        for testCase in dataset.cases {
+            #expect(!testCase.tests.isEmpty, "\(testCase.id) tidak menjelaskan apa yang diuji")
+            #expect(!testCase.expect.isEmpty, "\(testCase.id) tidak menyebut hasil yang diharapkan")
+        }
+    }
+
+    /// The cases that need no model at all: chunking and language routing run
+    /// before it, and they must survive every one of these inputs.
+    @Test func everyCaseSurvivesThePreModelPath() throws {
+        let dataset = try loadDataset()
+        for testCase in dataset.cases {
+            let language = LanguageDetector.language(of: testCase.text)
+            let chunks = TextChunker.chunks(of: testCase.text)
+
+            if testCase.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                #expect(chunks.isEmpty, "\(testCase.id): teks kosong harus menghasilkan nol potongan")
+            } else {
+                #expect(!chunks.isEmpty, "\(testCase.id): materi tidak menghasilkan potongan apa pun")
+                #expect(chunks.count <= TextChunker.maximumChunks)
+            }
+            #expect(language.languageCode != nil, "\(testCase.id): bahasa tidak terdeteksi")
+        }
+    }
+
+    /// Runs the real path and prints the result for scoring. Needs the model,
+    /// so it skips where there is none — the simulator reports itself ready
+    /// and then fails every request.
+    @Test @MainActor func runTheDatasetAndReportWhatCameOut() async throws {
+        #if targetEnvironment(simulator)
+        print("Dilewati — evaluasi butuh perangkat sungguhan.")
+        return
+        #else
+        let dataset = try loadDataset()
+        let container = try ModelContainer(
+            for: Note.self, Card.self, ReviewLog.self, AgentTrace.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = ModelContext(container)
+
+        var produced: [Card] = []
+        var emptyCases = 0
+        var thrownAway: [Verifier.Discarded] = []
+
+        print("\n=== EVALUASI \(dataset.cases.count) KASUS ===")
+        print("instructions: \(AgentInstructions.version(of: "capture"))\n")
+
+        for testCase in dataset.cases {
+            let note = Note(sourceType: .text, rawText: testCase.text, summary: testCase.id)
+            context.insert(note)
+            try context.save()
+
+            let clock = ContinuousClock()
+            let started = clock.now
+            Verifier.resetDiscarded()
+            let outcome = await CaptureAgent(container: container).run(noteID: note.id)
+            let elapsed = clock.now - started
+            let rejected = Verifier.discarded
+            thrownAway.append(contentsOf: rejected)
+
+            print("--- \(testCase.id) [\(testCase.tests)]")
+            print("    harapan : \(testCase.expect)")
+            print("    hasil   : \(outcome.message)  (\(elapsed))")
+            // Read back through a fresh context. The agent saves through its
+            // own, and this one never sees those writes: the first run printed
+            // "no cards" for a note that had just saved four, which is the one
+            // thing this test exists to show.
+            let cards = try savedCards(of: note.id, in: container)
+            for card in cards {
+                print("      [\(card.format)] \(card.question)")
+                print("        -> \(card.answer)")
+                if !card.options.isEmpty { print("        opsi: \(card.options)") }
+            }
+            if cards.isEmpty { print("      (tidak ada kartu)") }
+            // The half that has never been visible. A count of rejections says
+            // a rule fired; only the card says whether it should have.
+            //
+            // Trustworthy only when this test runs alone — `Verifier.discarded`
+            // is one collector for the process, and a parallel suite writes
+            // into it too. The counts above are unaffected; they are read back
+            // from the store.
+            for card in rejected {
+                print("      DIBUANG [\(card.reason.rawValue)] \(card.question)")
+                print("        -> \(card.answer)")
+            }
+            produced.append(contentsOf: cards)
+            if cards.isEmpty { emptyCases += 1 }
+        }
+
+        report(produced, emptyCases: emptyCases, total: dataset.cases.count)
+        reportDiscarded(thrownAway)
+        #endif
+    }
+
+    /// The half of 15C.4 that a machine can decide.
+    ///
+    /// Rubric averages cannot carry this on their own: five runs of identical
+    /// code scored 9,00 to 11,08, a spread of two points against a threshold
+    /// about one point away. Anything smaller than that spread is invisible,
+    /// and two experiments were read as a win and then a loss inside it.
+    ///
+    /// These four counts do not move with the model's mood. They are
+    /// properties of the cards that survived, so a regression shows up as a
+    /// number that stopped being zero rather than as an average that drifted.
+    @MainActor
+    private func report(_ cards: [Card], emptyCases: Int, total: Int) {
+        let guessable = cards.filter { Verifier.isGuessable($0.answer) }
+        let repeatedOptions = cards.filter { card in
+            !card.options.isEmpty
+                && Set(card.options.map { $0.lowercased() }).count != card.options.count
+        }
+        let restating = cards.filter { card in
+            let measured = Verifier.echo(question: card.question, answer: card.answer)
+            return measured.repeated >= Verifier.echoRepeat
+                && measured.added <= Verifier.echoNewWords
+        }
+        let overlong = cards.filter { $0.question.count > Verifier.maximumQuestionLength }
+
+        print("""
+
+            === RINGKASAN (15C.4) ===
+            kasus berkartu       : \(total - emptyCases) dari \(total)
+            kartu total          : \(cards.count)
+            kartu ya/tidak       : \(guessable.count)   (harus 0)
+            opsi kembar          : \(repeatedOptions.count)   (harus 0)
+            jawaban mengulang    : \(restating.count)   (harus 0)
+            pertanyaan > \(Verifier.maximumQuestionLength)     : \(overlong.count)   (harus 0)
+            """)
+
+        // Asserted, not merely printed. Each of these is a rule the Verifier
+        // already enforces; a non-zero count here means it stopped working on
+        // the real path, which no unit test would notice.
+        #expect(guessable.isEmpty, "kartu ya/tidak lolos ke pengguna")
+        #expect(repeatedOptions.isEmpty, "pilihan ganda beropsi kembar lolos")
+        #expect(restating.isEmpty, "jawaban yang mengulang pertanyaannya lolos")
+        #expect(overlong.isEmpty, "pertanyaan terlalu panjang untuk banner")
+    }
+
+    /// The rejected cards grouped by the rule that killed them, so a rule
+    /// that is too strict shows up as a block of cards that look correct.
+    ///
+    /// Prints rather than asserts. Whether a thrown-away card deserved it is
+    /// the same judgement the rubric exists for, and it is not decidable here.
+    @MainActor
+    private func reportDiscarded(_ cards: [Verifier.Discarded]) {
+        guard !cards.isEmpty else { return }
+        print("\n=== YANG DIBUANG (\(cards.count)) ===")
+        let byReason = Dictionary(grouping: cards, by: \.reason)
+        for (reason, group) in byReason.sorted(by: { $0.value.count > $1.value.count }) {
+            let share = Double(group.count) / Double(cards.count) * 100
+            print("\n--- \(reason.rawValue): \(group.count) (\(String(format: "%.0f", share))%)")
+            for card in group {
+                print("    \(card.question)")
+                print("      -> \(card.answer)")
+            }
+        }
+    }
+
+    private func savedCards(of noteID: UUID, in container: ModelContainer) throws -> [Card] {
+        let context = ModelContext(container)
+        let descriptor = FetchDescriptor<Note>(predicate: #Predicate { $0.id == noteID })
+        return try context.fetch(descriptor).first?.cards ?? []
+    }
+}
+
+/// Locates the test bundle for resource loading.
+private final class BundleMarker {}

@@ -9,7 +9,7 @@ Build (Cmd+R) setelah setiap tahap.
 
 ### Xcode
 - [x] File > New > Project > iOS > App
-- [x] Product Name: `meboost`
+- [x] Product Name: `littlebrain`
 - [x] Organization Identifier: `com.fitrimaharani`
 - [x] Interface: SwiftUI, Language: Swift, Storage: None, Testing: None
 - [x] Simpan di folder baru
@@ -35,7 +35,7 @@ Build (Cmd+R) setelah setiap tahap.
 ### Dokumen
 - [x] Salin `CLAUDE.md` ke folder yang ada `.xcodeproj`
 - [x] Salin `PROJECTC3.md` ke folder yang sama
-- [x] Buat folder `meboost/Agent/Instructions/`
+- [x] Buat folder `littlebrain/Agent/Instructions/`
 - [x] Salin `capture.txt` dan `schedule.txt` ke folder itu
 
 ### VS Code
@@ -152,8 +152,8 @@ Prompt: *"Kerjakan tahap 6: ReviewView, LeitnerBoxView, dan recordAnswer sesuai 
 - [x] Jawab benar 5 kali berturut → kartu sampai box 5
 - [x] Jawab salah → turun ke box 1
 
-Diverifikasi otomatis oleh `meboostTests` (9 tes):
-`xcodebuild test -scheme meboostTests -destination 'platform=iOS Simulator,name=iPhone 17'`
+Diverifikasi otomatis oleh `littlebrainTests` (9 tes):
+`xcodebuild test -scheme littlebrainTests -destination 'platform=iOS Simulator,name=iPhone 17'`
 
 **Selesai kalau:** siklus Leitner lengkap bisa diuji.
 

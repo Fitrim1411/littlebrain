@@ -141,6 +141,63 @@ struct DefinitionCardsTests {
         ) == nil)
     }
 
+    /// Shipped material, and the card it produced: "Apa itu Berikut?". The
+    /// sentence points at the comparison table underneath it, and every
+    /// existing guard let it through — one word, four-word meaning, and
+    /// "berikut" was not on the list.
+    @Test func aSentenceThatPointsAtWhatFollowsIsNotADefinition() {
+        #expect(DefinitionCards.split(
+            "Berikut adalah perbandingan mendalam antara keduanya:"
+        ) == nil)
+        #expect(DefinitionCards.extract(from: dockerNote).isEmpty)
+    }
+
+    private let dockerNote = """
+        Docker menggunakan teknologi kontainerisasi yang berbagi kernel sistem \
+        operasi (OS) host, sedangkan Virtual Machine (VM) melakukan emulasi \
+        perangkat keras dan menjalankan OS penuh di atasnya.
+        Berikut adalah perbandingan mendalam antara keduanya:
+        """
+
+    /// Shipped material again, and the card it produced: "Apa itu Jika
+    /// diibaratkan komputer?". The word list added for "Berikut" did not have
+    /// "jika" in it and never would have — which is the argument for counting
+    /// the marker instead of listing the words.
+    @Test func aSentenceThatSaysAdalahThreeTimesIsNotOneDefinition() {
+        #expect(DefinitionCards.split("""
+            Jika diibaratkan komputer adalah sebuah restoran, maka perangkat \
+            lunak adalah pelanggan, dan perangkat keras adalah dapur
+            """) == nil)
+    }
+
+    /// The good half of the same note has to survive: one "adalah", a real
+    /// term, a real meaning.
+    @Test func theKernelDefinitionInTheSameNoteStillBecomesACard() throws {
+        let card = try #require(DefinitionCards.extract(from: kernelNote).first)
+        #expect(card.question == "Apa itu Kernel?")
+    }
+
+    private let kernelNote = """
+        Kernel adalah inti dari sistem operasi (OS) yang bertindak sebagai \
+        jembatan antara perangkat lunak dan perangkat keras komputer.
+        Jika diibaratkan komputer adalah sebuah restoran, maka perangkat \
+        lunak adalah pelanggan, dan perangkat keras adalah dapur.
+        """
+
+    /// The rule that needs no word list: a meaning ending in a colon is
+    /// introducing what comes next, whatever the term happens to be.
+    @Test func aMeaningEndingInAColonIntroducesRatherThanDefines() {
+        #expect(DefinitionCards.split("Komponennya adalah sebagai berikut ini:") == nil)
+    }
+
+    /// The list only covers words that point at text. A real term that merely
+    /// starts with one of them still has to work.
+    @Test func aTermIsNotRefusedForContainingAListedWord() {
+        #expect(DefinitionCards.split(
+            "Caching adalah penyimpanan sementara untuk data yang sering dipakai"
+        ) != nil)
+    }
+
     @Test func aMeaningTooShortToBeOneIsRefused() {
         #expect(DefinitionCards.split("RAM adalah memori") == nil)
     }

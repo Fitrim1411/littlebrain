@@ -167,6 +167,13 @@ enum DefinitionCards {
     /// not a definition of anything. A very short right side is not a meaning.
     static func split(_ sentence: String) -> (term: String, meaning: String)? {
         guard let range = sentence.range(of: marker) else { return nil }
+        // A definition says one thing. A sentence that says "adalah" twice is
+        // a compound one — "Jika diibaratkan komputer adalah sebuah restoran,
+        // maka perangkat lunak adalah pelanggan, dan perangkat keras adalah
+        // dapur" — and cutting it at the first one is wrong every time, which
+        // is how "Apa itu Jika diibaratkan komputer?" reached a user. No word
+        // list can anticipate this; counting can.
+        guard sentence.ranges(of: marker).count == 1 else { return nil }
 
         let term = cleaned(String(sentence[sentence.startIndex..<range.lowerBound]))
         let meaning = cleaned(String(sentence[range.upperBound...]))
@@ -179,14 +186,43 @@ enum DefinitionCards {
         // on the first word only: "Protokol yang dipakai adalah…" is still a
         // clause, but its term runs to four words and is caught above.
         guard !clauseOpeners.contains(termWords[0].lowercased()) else { return nil }
+        // A meaning that ends in a colon is announcing what comes next, not
+        // saying what something is: "Berikut adalah perbandingan mendalam
+        // antara keduanya:" is a heading with a verb in it. Structural rather
+        // than a word, so it catches the ones no list anticipated.
+        guard !meaning.hasSuffix(":") else { return nil }
         // A term is a word, not a number or a date.
         guard term.contains(where: \.isLetter) else { return nil }
         return (term, meaning)
     }
 
+    /// Words that cannot be the start of a term.
+    ///
+    /// Two kinds, and the first is the reliable one. Conjunctions and
+    /// prepositions are a closed class — Indonesian has a finite list of them
+    /// and it does not grow — so a term starting with one is a clause every
+    /// time. The second group is open-ended and therefore always incomplete:
+    /// nouns that name a relationship to the surrounding text rather than a
+    /// thing in it. "Berikut adalah perbandingan mendalam antara keduanya"
+    /// defines nothing, it points at the table underneath it.
+    ///
+    /// The structural rules above carry the weight. This list only trims what
+    /// they leave, and a card slipping past it is expected rather than a
+    /// surprise.
     private static let clauseOpeners: Set<String> = [
-        "yang", "ini", "itu", "salah", "hal", "bagian", "contoh", "tujuan",
-        "kelebihan", "kekurangan", "kelemahan", "alasan", "akibat", "sebab"
+        // Closed class: conjunctions, prepositions, discourse markers.
+        "yang", "ini", "itu", "jika", "kalau", "bila", "apabila", "ketika",
+        "saat", "setelah", "sebelum", "karena", "meski", "meskipun", "walau",
+        "walaupun", "agar", "supaya", "sehingga", "sedangkan", "sementara",
+        "namun", "tetapi", "tapi", "dan", "atau", "untuk", "dengan", "dari",
+        "pada", "dalam", "jadi", "maka", "oleh", "selain", "tanpa", "bahwa",
+        "seperti", "secara", "sebagai", "menurut", "berdasarkan", "adapun",
+        // Open class: nouns that point at text instead of naming a thing.
+        "salah", "hal", "bagian", "contoh", "tujuan", "kelebihan",
+        "kekurangan", "kelemahan", "alasan", "akibat", "sebab", "berikut",
+        "demikian", "selanjutnya", "intinya", "kesimpulannya", "artinya",
+        "misalnya", "sisanya", "langkah", "cara", "syarat", "ciri", "manfaat",
+        "dampak", "perbedaan", "persamaan"
     ]
 
     /// Sentences, split on the punctuation that ends one. Newlines count:

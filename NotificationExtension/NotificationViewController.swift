@@ -100,15 +100,15 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
     private func revealAnswer(of card: NotificationCard) {
         clearButtons()
         showFeedback(card.answer, extra: card.explanation)
-        // Same order as the widget, not just the same colours. A card turns up
-        // on either surface, and a pair that swaps sides between them trains
-        // the thumb to hit the wrong one.
-        addButton("Ingat", tint: .systemGreen, symbol: "checkmark") { [weak self] in
-            self?.answer(card, .remembered)
-        }
-        addButton("Lupa", tint: .systemOrange, symbol: "arrow.uturn.left") { [weak self] in
-            self?.answer(card, .forgot)
-        }
+        // Same order, same colours, same side as the widget.
+        addButtonPair(
+            makeButton("Ingat", tint: .systemGreen, symbol: "checkmark") { [weak self] in
+                self?.answer(card, .remembered)
+            },
+            makeButton("Lupa", tint: .systemOrange, symbol: "arrow.uturn.left") { [weak self] in
+                self?.answer(card, .forgot)
+            }
+        )
         resize()
     }
 
@@ -162,12 +162,12 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
     ///
     /// Colour is never the only signal (15J.3): the word carries it on its
     /// own, and the symbol carries it again for anyone the colour fails.
-    private func addButton(
+    private func makeButton(
         _ title: String,
         tint: UIColor? = nil,
         symbol: String? = nil,
         action: @escaping () -> Void
-    ) {
+    ) -> UIButton {
         var configuration = UIButton.Configuration.bordered()
         configuration.title = title
         configuration.titleLineBreakMode = .byWordWrapping
@@ -191,12 +191,47 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
         }
 
         let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in action() })
-        // Centred for the coloured pair, which is one word on a full-width
-        // bar, and leading for everything else — a multiple choice option is
-        // a sentence, and centred sentences are harder to scan down.
+        // Centred for the coloured pair, which is one word on its own button,
+        // and leading for everything else — a multiple choice option is a
+        // sentence, and centred sentences are harder to scan down.
         button.contentHorizontalAlignment = tint == nil ? .leading : .center
         button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
-        buttons.addArrangedSubview(button)
+        return button
+    }
+
+    /// One button on a line of its own, which is what everything except the
+    /// verdict pair wants.
+    private func addButton(
+        _ title: String,
+        tint: UIColor? = nil,
+        symbol: String? = nil,
+        action: @escaping () -> Void
+    ) {
+        buttons.addArrangedSubview(makeButton(title, tint: tint, symbol: symbol, action: action))
+    }
+
+    /// The verdict pair, side by side on one line.
+    ///
+    /// A row of its own rather than two more entries in the vertical stack.
+    /// Vertical space is what a notification's question, answer and
+    /// explanation are already competing for, and stacking two words spends a
+    /// whole line of it. Side by side each button is around 170pt against a
+    /// 44pt floor, so nothing is given up to buy that line back.
+    ///
+    /// It also puts them where the widget keeps them. A card turns up on
+    /// either surface, and a pair that moves from beside to below trains the
+    /// thumb towards the wrong one.
+    ///
+    /// Multiple choice options are deliberately *not* laid out this way: they
+    /// are sentences, and they stay full width and stacked. The two controls
+    /// look different because they are different — choosing an answer is not
+    /// the same act as saying how well you knew it.
+    private func addButtonPair(_ first: UIButton, _ second: UIButton) {
+        let row = UIStackView(arrangedSubviews: [first, second])
+        row.axis = .horizontal
+        row.spacing = 8
+        row.distribution = .fillEqually
+        buttons.addArrangedSubview(row)
     }
 
     private func resize() {

@@ -343,6 +343,12 @@ struct HomeView: View {
         droppedQueue = CaptureQueue.didDropQueue
         AnswerImporter.drain(context: context)
         ReviewService.wakeSnoozedCards(context: context)
+        // Before anything can be answered. A multiple choice card whose answer
+        // is not literally one of its options marks the right tap wrong, and
+        // in DEBUG it takes the app down the moment it is answered — which is
+        // how it was found. Cards written by the version that allowed it are
+        // still in the store, and a rule added today does not reach them.
+        CardRepair.alignOptions(context: context)
         // Notes that arrived while the app was closed or backgrounded, and
         // notes whose generation was interrupted, are picked up here (15E.1).
         CaptureCoordinator.shared.processPending(context: context)

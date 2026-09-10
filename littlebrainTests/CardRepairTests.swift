@@ -1,0 +1,153 @@
+//
+//  CardRepairTests.swift
+//  littlebrainTests
+//
+
+import Testing
+import Foundation
+import SwiftData
+@testable import littlebrain
+
+/// A multiple choice card whose answer is not literally one of its options.
+///
+/// Found on a device: the app died inside `ReviewService.record` with
+/// "multiple choice answer must appear exactly once in options". The crash was
+/// the least of it — five places decide correctness with `option ==
+/// card.answer`, so such a card marks the right tap wrong and drops itself to
+/// box one, silently, on every surface.
+@MainActor
+@Suite("Membetulkan opsi pilihan ganda")
+struct CardRepairTests {
+
+    private func makeContext() throws -> ModelContext {
+        let container = try ModelContainer(
+            for: Note.self, Card.self, ReviewLog.self, AgentTrace.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        return ModelContext(container)
+    }
+
+    @discardableResult
+    private func insert(
+        _ context: ModelContext,
+        answer: String,
+        options: [String],
+        format: CardFormat = .multipleChoice
+    ) -> Card {
+        let note = Note(sourceType: .text, rawText: "materi", summary: "materi")
+        let card = Card(
+            format: format,
+            state: .active,
+            question: "Berapa komponen utamanya?",
+            answer: answer,
+            options: options,
+            nextReviewAt: Date()
+        )
+        context.insert(note)
+        card.note = note
+        return card
+    }
+
+    /// The exact shape that crashed: same word, different punctuation.
+    @Test func anOptionThatOnlyLooksLikeTheAnswerIsMadeIntoIt() throws {
+        let context = try makeContext()
+        let card = insert(context, answer: "Empat", options: ["Empat.", "Tiga", "Lima"])
+
+        let result = CardRepair.alignOptions(context: context)
+
+        #expect(result == (aligned: 1, demoted: 0))
+        #expect(card.options.filter { $0 == card.answer }.count == 1)
+        #expect(card.format == .multipleChoice)
+        // The others are left exactly as they were.
+        #expect(card.options.contains("Tiga"))
+        #expect(card.options.contains("Lima"))
+    }
+
+    @Test func leadingSpaceIsTheSameFailure() throws {
+        let context = try makeContext()
+        let card = insert(context, answer: "Empat", options: [" Empat ", "Tiga", "Lima"])
+
+        CardRepair.alignOptions(context: context)
+
+        #expect(card.options.filter { $0 == card.answer }.count == 1)
+    }
+
+    @Test func differentCaseIsToo() throws {
+        let context = try makeContext()
+        let card = insert(context, answer: "Bandwidth", options: ["bandwidth", "Latency", "Throughput"])
+
+        CardRepair.alignOptions(context: context)
+
+        #expect(card.options.filter { $0 == card.answer }.count == 1)
+    }
+
+    /// No option matches at all, so no tap on this card could ever be right.
+    /// It keeps its question and answer and becomes what it should have been.
+    @Test func aCardNoTapCouldEverGetRightBecomesAFlashcard() throws {
+        let context = try makeContext()
+        let card = insert(context, answer: "Empat", options: ["Tiga", "Lima", "Enam"])
+
+        let result = CardRepair.alignOptions(context: context)
+
+        #expect(result == (aligned: 0, demoted: 1))
+        #expect(card.format == .flashcard)
+        #expect(card.options.isEmpty)
+        #expect(card.answer == "Empat", "jawabannya ikut hilang")
+        #expect(card.question == "Berapa komponen utamanya?")
+    }
+
+    /// Trimming can leave too few to choose between.
+    @Test func tooFewOptionsAfterTrimmingBecomesAFlashcardToo() throws {
+        let context = try makeContext()
+        let card = insert(context, answer: "Empat", options: ["Empat", "   ", ""])
+
+        let result = CardRepair.alignOptions(context: context)
+
+        #expect(result == (aligned: 0, demoted: 1))
+        #expect(card.format == .flashcard)
+    }
+
+    /// The common case, and the one that must cost nothing: this runs on every
+    /// foreground, so a sound store has to come back untouched.
+    @Test func asoundCardIsLeftAlone() throws {
+        let context = try makeContext()
+        let card = insert(context, answer: "Empat", options: ["Empat", "Tiga", "Lima"])
+        let before = card.options
+
+        let result = CardRepair.alignOptions(context: context)
+
+        #expect(result == (aligned: 0, demoted: 0))
+        #expect(card.options == before)
+    }
+
+    @Test func flashcardsAreNotTouched() throws {
+        let context = try makeContext()
+        let card = insert(context, answer: "gelombang radio", options: [], format: .flashcard)
+
+        let result = CardRepair.alignOptions(context: context)
+
+        #expect(result == (aligned: 0, demoted: 0))
+        #expect(card.format == .flashcard)
+    }
+
+    /// Running twice must not undo the first run or count the same card again.
+    @Test func repairingTwiceChangesNothingTheSecondTime() throws {
+        let context = try makeContext()
+        insert(context, answer: "Empat", options: ["Empat.", "Tiga", "Lima"])
+
+        #expect(CardRepair.alignOptions(context: context) == (aligned: 1, demoted: 0))
+        #expect(CardRepair.alignOptions(context: context) == (aligned: 0, demoted: 0))
+    }
+
+    /// What the whole thing is for: after repair, the card satisfies the
+    /// invariant that took the app down.
+    @Test func theRepairedCardPassesTheInvariantThatCrashed() throws {
+        let context = try makeContext()
+        let card = insert(context, answer: "Empat", options: ["Empat.", "Tiga", "Lima"])
+
+        CardRepair.alignOptions(context: context)
+
+        #expect(card.options.count >= Verifier.minimumOptions)
+        #expect(card.options.filter { $0 == card.answer }.count == 1)
+    }
+}

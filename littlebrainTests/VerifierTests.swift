@@ -69,6 +69,42 @@ struct VerifierTests {
         """
     }
 
+    // MARK: - Yang disimpan harus yang sudah diperiksa
+
+    /// The rules here compare options normalised; five places in the app
+    /// compare them with `option == card.answer`. Storing the model's wording
+    /// untouched let those two disagree, and a card that passed every rule
+    /// then marked the right tap wrong.
+    @Test func theOptionThatIsTheAnswerIsStoredAsTheAnswer() {
+        let generated = GeneratedCard(
+            format: .multipleChoice,
+            question: "Berapa komponen utama MLflow yang disebutkan?",
+            // Trailing full stop on the option, none on the answer: normalised
+            // they match, character for character they do not.
+            answer: "Empat",
+            explanation: "Materinya menyebut empat komponen.",
+            options: ["Empat.", " Tiga", "Lima"]
+        )
+        let source = "MLflow memiliki empat komponen utama. Tiga dan lima bukan jumlahnya."
+
+        let card = try! #require(
+            Verifier.accept(
+                [generated], sourceText: source,
+                language: Locale.Language(identifier: "id"), existing: []
+            ).first
+        )
+
+        #expect(
+            card.options.filter { $0 == card.answer }.count == 1,
+            "jawaban dan opsinya masih dua string berbeda"
+        )
+        // Every option is stored trimmed, not just the matching one.
+        #expect(card.options.allSatisfy { $0 == $0.trimmingCharacters(in: .whitespaces) })
+        // And the answer keeps its own wording, since the notification, the
+        // widget snapshot and the review feedback all show it.
+        #expect(card.answer == "Empat")
+    }
+
     @Test func anIndonesianCardIsRejectedByAnEnglishOnlyAnchor() {
         let kept = Verifier.accept([indonesianCard], sourceText: source, language: indonesian, existing: [])
         #expect(kept.isEmpty, "Kalau ini lolos, bug-nya sudah berubah bentuk")

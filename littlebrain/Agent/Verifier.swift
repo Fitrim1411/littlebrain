@@ -822,15 +822,42 @@ enum Verifier {
             .joined(separator: " ")
     }
 
+    /// Stores what was checked, not what arrived.
+    ///
+    /// The options used to be stored exactly as the model wrote them while the
+    /// question, answer and explanation were trimmed, and `reject` above
+    /// compared them *normalised* — so an answer of "Empat" beside an option
+    /// of "Empat." or " empat" passed every rule here and was stored as two
+    /// strings that only look alike.
+    ///
+    /// That is not a tidiness problem. Five places decide whether the user
+    /// picked correctly with `option == card.answer`, plain string equality:
+    /// `ReviewView` twice, its marker, its answer path, and the notification.
+    /// A card like that marks the right answer wrong and drops itself to box
+    /// one. The DEBUG invariant is what finally said so, on a device.
+    ///
+    /// So the option that *is* the answer is stored as the answer, character
+    /// for character. The answer keeps its own wording rather than the
+    /// option's, because it is also what the notification, the widget snapshot
+    /// and the review feedback show. `repeatedOption` above has already
+    /// refused two options that normalise alike, so exactly one can match.
     private static func card(from generated: GeneratedCard) -> Card {
-        Card(
+        let answer = generated.answer.trimmingCharacters(in: .whitespacesAndNewlines)
+        let options = generated.format == .multipleChoice
+            ? generated.options
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+                .map { normalise($0) == normalise(answer) ? answer : $0 }
+            : []
+
+        return Card(
             format: generated.format.cardFormat,
             state: .active,
             instructionsVersion: AgentInstructions.version(of: "capture"),
             question: generated.question.trimmingCharacters(in: .whitespacesAndNewlines),
-            answer: generated.answer.trimmingCharacters(in: .whitespacesAndNewlines),
+            answer: answer,
             explanation: generated.explanation.trimmingCharacters(in: .whitespacesAndNewlines),
-            options: generated.format == .multipleChoice ? generated.options : [],
+            options: options,
             leitnerBox: LeitnerScheduler.firstBox,
             nextReviewAt: LeitnerScheduler.nextReviewDate(forBox: LeitnerScheduler.firstBox)
         )

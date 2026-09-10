@@ -642,20 +642,25 @@ yang menulis ke antrian yang sama.
 menempel di layar utama dan terlihat terus, jadi jawaban yang kelihatan sebelum
 kamu berusaha mengingat mengubah review jadi membaca.
 
-Tapi jawaban kartu yang **barusan** dijawab tampil sebagai satu baris **di
-atas pertanyaan berikutnya**, bukan menggantikannya. Tanpa itu ada lubang: kamu
-bilang ingat dan tidak pernah diberi tahu apakah benar, jadi kartu yang salah
-diingat naik satu kotak. Review yang tidak pernah mengoreksi adalah penilaian
-diri sendiri — hal yang justru mau digantikan spaced repetition.
+Yang berubah: **ada tombol untuk memintanya**, tiga langkah persis seperti
+notifikasi.
 
-Dua hal berbeda yang membuatnya aman: baris itu milik kartu yang **sudah**
-dijawab, jadi tidak membocorkan apa pun tentang pertanyaan di bawahnya; dan ia
-baru muncul sesudah tap, jadi tidak bisa dibaca menggantikan mengingat.
+```
+soal              -> [Lihat jawaban]
+soal + jawaban    -> [Ingat] [Lupa]
+kartu berikutnya
+```
 
-**Tidak ada jeda.** Pertanyaan berikutnya datang di tap yang sama. Versi
-pertama menahan kartu berikutnya 15 detik, dan itu salah untuk cara widget
-dipakai — orang menap beberapa kartu berturut-turut di waktu senggang, dan
-hitungan mundur di antaranya mengubah kebiasaan jadi antrean.
+Tanpa langkah tengah itu, widget menanyakan apakah kamu ingat sesuatu yang
+tidak akan pernah ia beri tahu — kartu yang salah diingat tetap naik satu
+kotak, dan tidak ada yang mengoreksinya. Review yang tidak mengoreksi adalah
+penilaian diri sendiri, hal yang justru mau digantikan spaced repetition.
+
+Aturan lamanya tidak dilanggar: jawaban tidak pernah tampil sampai diminta.
+Yang hilang selama ini memang cara memintanya, bukan penyembunyiannya.
+
+Penandanya dibersihkan begitu kartunya dijawab, supaya kartu berikutnya mulai
+tertutup lagi. Itu bagian yang tidak kelihatan orang dan ada tesnya.
 
 ---
 

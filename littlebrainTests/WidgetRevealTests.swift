@@ -7,166 +7,115 @@ import Testing
 import Foundation
 @testable import littlebrain
 
-/// The widget used to take an answer and never say whether it was right.
+/// The widget was a flashcard with no way to see the answer.
 ///
-/// You recalled a card in your head, tapped "Ingat", and the box moved. A card
-/// you had misremembered was filed as remembered, and nothing ever corrected
-/// it — which is self-assessment, the thing spaced repetition replaces.
+/// It showed a question and "Ingat"/"Lupa" underneath, so it asked whether you
+/// remembered something it would never tell you — a card you had
+/// misremembered was filed as remembered and moved up a box, and nothing ever
+/// corrected it. The notification has had the middle step since 3E; these
+/// cover the same three steps on the home screen.
 ///
-/// The answer now sits above the *next* question rather than in place of it.
-/// The first attempt held the next card back for fifteen seconds, which was
-/// wrong for how the widget is used: someone with a spare minute taps through
-/// several in a row, and a countdown between them makes that a wait.
-@Suite("Jawaban yang muncul sesudah tap di widget")
+/// `.serialized` because one key in the App Group holds the state, and a
+/// parallel test writing it would read as the wrong card being revealed.
+@Suite("Lihat jawaban di widget", .serialized)
 struct WidgetRevealTests {
 
-    private let card = WidgetCard(
-        id: UUID(),
-        question: "Apa yang dipancarkan router?",
-        answer: "gelombang radio",
-        leitnerBox: 2
-    )
+    private let card = UUID()
+    private let next = UUID()
 
-    private func answer(
-        _ card: WidgetCard,
-        _ result: ReviewResult = .remembered,
-        secondsAgo: TimeInterval,
-        surface: ReviewSurface = .widget,
-        now: Date
-    ) -> PendingAnswer {
-        PendingAnswer(
-            cardID: card.id,
-            result: result,
-            answeredAt: now.addingTimeInterval(-secondsAgo),
-            surface: surface
-        )
+    private func clean() { WidgetReveal.clear() }
+
+    @Test("Sebelum diminta, tidak ada jawaban yang tampil")
+    func nothingIsShownUntilItIsAskedFor() {
+        clean()
+        #expect(WidgetReveal.revealedCardID == nil)
+        #expect(!WidgetReveal.isRevealed(card))
     }
 
-    @Test("Jawaban yang barusan ditap muncul")
-    func theAnswerJustTappedIsShown() {
-        let now = Date()
-        let checked = WidgetReveal.current(
-            answers: [answer(card, secondsAgo: 1, now: now)], cards: [card], now: now
-        )
+    @Test("Meminta jawaban satu kartu menampilkannya")
+    func askingForAnAnswerShowsIt() {
+        clean()
+        WidgetReveal.reveal(card)
 
-        #expect(checked?.card == card)
-        #expect(checked?.remembered == true)
+        #expect(WidgetReveal.isRevealed(card))
     }
 
-    @Test("\"Lupa\" juga dapat jawabannya")
-    func forgettingGetsTheAnswerToo() {
-        // The half that matters more: a card you could not recall is the one
-        // you most need to see answered.
-        let now = Date()
-        let checked = WidgetReveal.current(
-            answers: [answer(card, .forgot, secondsAgo: 1, now: now)], cards: [card], now: now
-        )
+    /// The snapshot is rewritten whenever the app runs, so the marker can name
+    /// a card the widget has already moved past. An answer shown beside a
+    /// different card's question is worse than showing none.
+    @Test("Penanda kartu lain tidak membuka jawaban kartu ini")
+    func aMarkerForAnotherCardDoesNotOpenThisOne() {
+        clean()
+        WidgetReveal.reveal(card)
 
-        #expect(checked?.remembered == false)
+        #expect(!WidgetReveal.isRevealed(next))
     }
 
-    @Test("Sesudah jendelanya lewat, jawabannya hilang")
-    func theAnswerRetiresWhenItsWindowPasses() {
-        let now = Date()
-        let stale = answer(card, secondsAgo: WidgetReveal.window + 1, now: now)
+    @Test("Sesudah dibersihkan, penandanya hilang")
+    func clearingRemovesTheMarker() {
+        clean()
+        WidgetReveal.reveal(card)
+        WidgetReveal.clear()
 
-        #expect(WidgetReveal.current(answers: [stale], cards: [card], now: now) == nil)
+        #expect(WidgetReveal.revealedCardID == nil)
+        #expect(!WidgetReveal.isRevealed(card))
     }
 
-    /// The boundary itself, since the provider dates its second timeline entry
-    /// exactly here. If this were inclusive the widget would render a reveal
-    /// at the very moment it is meant to stop showing one.
-    @Test("Tepat di batas jendelanya sudah hilang")
-    func theWindowEndIsExclusive() {
-        let now = Date()
-        let edge = answer(card, secondsAgo: WidgetReveal.window, now: now)
-        let checked = WidgetReveal.current(
-            answers: [edge], cards: [card], now: now
-        )
+    /// The one a person cannot check and a test can. If answering left the
+    /// marker behind, the card that follows would arrive with its answer
+    /// already on screen — free, unasked for, and exactly what the widget is
+    /// built not to do.
+    @Test("Menjawab kartu tidak mewariskan jawabannya ke kartu berikutnya")
+    func answeringDoesNotHandTheNextCardItsAnswer() async throws {
+        clean()
+        AnswerQueue.removeAll()
+        defer { AnswerQueue.removeAll(); clean() }
 
-        #expect(checked == nil)
-        // And the entry the provider would schedule lands on that same moment.
-        let justBefore = try! #require(
-            WidgetReveal.current(
-                answers: [answer(card, secondsAgo: WidgetReveal.window - 1, now: now)],
-                cards: [card], now: now
-            )
-        )
-        #expect(justBefore.until.timeIntervalSince(now) <= 1)
+        WidgetReveal.reveal(card)
+        _ = try await AnswerCardIntent(cardID: card, remembered: true).perform()
+
+        #expect(!WidgetReveal.isRevealed(next), "kartu berikutnya terbuka sendiri")
+        #expect(WidgetReveal.revealedCardID == nil)
     }
 
-    @Test("Jawaban dari notifikasi tidak membajak layar utama")
-    func ananswerFromANotificationDoesNotTakeOverTheHomeScreen() {
-        // The notification has its own reveal. Reporting it here would be
-        // answering a question nobody asked on the home screen.
-        let now = Date()
-        let elsewhere = answer(card, secondsAgo: 1, surface: .notification, now: now)
+    /// And the intent behind the button, end to end: it is the only thing that
+    /// opens an answer, and it opens exactly the card it was given.
+    @Test("Intent Lihat jawaban membuka kartu yang diminta")
+    func theRevealIntentOpensTheCardItWasGiven() async throws {
+        clean()
+        defer { clean() }
 
-        #expect(WidgetReveal.current(answers: [elsewhere], cards: [card], now: now) == nil)
+        _ = try await RevealAnswerIntent(cardID: card).perform()
+
+        #expect(WidgetReveal.isRevealed(card))
+        #expect(!WidgetReveal.isRevealed(next))
     }
 
-    @Test("Yang paling baru yang menang")
-    func theMostRecentAnswerWins() {
-        let now = Date()
-        let other = WidgetCard(
-            id: UUID(), question: "Lewat apa router menerima data?",
-            answer: "kabel", leitnerBox: 1
-        )
-        let answers = [
-            answer(card, secondsAgo: 8, now: now),
-            answer(other, secondsAgo: 2, now: now)
-        ]
+    /// A malformed id cannot be allowed to open something arbitrary, and it
+    /// arrives from Shortcuts where anyone can type one.
+    @Test("Id kartu yang rusak tidak membuka apa pun")
+    func anUnusableCardIdOpensNothing() async throws {
+        clean()
+        defer { clean() }
 
-        let checked = WidgetReveal.current(answers: answers, cards: [card, other], now: now)
-        #expect(checked?.card == other)
+        var intent = RevealAnswerIntent()
+        intent.cardID = "bukan-uuid"
+        _ = try await intent.perform()
+
+        #expect(WidgetReveal.revealedCardID == nil)
     }
 
-    /// The snapshot is capped, so the card just answered can be missing from
-    /// it. Better no reveal than a crash or a blank one.
-    @Test("Kartu yang tidak ada di snapshot tidak dipaksakan")
-    func aCardMissingFromTheSnapshotIsNotForced() {
-        let now = Date()
-        let checked = WidgetReveal.current(
-            answers: [answer(card, secondsAgo: 1, now: now)], cards: [], now: now
-        )
+    @Test("Menjawab kartu tetap masuk antrean seperti biasa")
+    func answeringStillQueuesTheAnswer() async throws {
+        clean()
+        AnswerQueue.removeAll()
+        defer { AnswerQueue.removeAll(); clean() }
 
-        #expect(checked == nil)
-    }
+        WidgetReveal.reveal(card)
+        _ = try await AnswerCardIntent(cardID: card, remembered: false).perform()
 
-    /// A clock that moved between the tap and the read. Without the lower
-    /// bound this would pin the answer up on every refresh for the whole
-    /// window of a timestamp that never arrives.
-    @Test("Cap waktu dari masa depan diabaikan")
-    func aTimestampFromTheFutureIsIgnored() {
-        let now = Date()
-        let ahead = answer(card, secondsAgo: -30, now: now)
-
-        #expect(WidgetReveal.current(answers: [ahead], cards: [card], now: now) == nil)
-    }
-
-    /// What makes showing it safe at all: it is always a card already
-    /// answered, so it can never be the card being asked underneath it. The
-    /// view relies on this and cannot check it.
-    @Test("Yang ditampilkan selalu kartu yang sudah dijawab")
-    func whatIsShownIsAlwaysACardAlreadyAnswered() {
-        let now = Date()
-        let next = WidgetCard(
-            id: UUID(), question: "Lewat apa router menerima data?",
-            answer: "kabel", leitnerBox: 1
-        )
-        // Only the first has been answered; `next` is what the widget asks.
-        let answers = [answer(card, secondsAgo: 2, now: now)]
-
-        let checked = try! #require(
-            WidgetReveal.current(answers: answers, cards: [card, next], now: now)
-        )
-
-        #expect(answers.contains { $0.cardID == checked.card.id })
-        #expect(checked.card.id != next.id)
-    }
-
-    @Test("Antrean kosong berarti tidak ada yang ditampilkan")
-    func anEmptyQueueShowsNothing() {
-        #expect(WidgetReveal.current(answers: [], cards: [card], now: Date()) == nil)
+        let queued = try #require(AnswerQueue.all().first { $0.cardID == card })
+        #expect(queued.result == .forgot)
+        #expect(queued.surface == .widget)
     }
 }

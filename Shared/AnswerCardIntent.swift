@@ -54,6 +54,10 @@ struct AnswerCardIntent: AppIntent {
         AnswerQueue.enqueue(
             PendingAnswer(cardID: id, result: remembered ? .remembered : .forgot, surface: .widget)
         )
+        // The card is done, so its answer stops being on show. Left behind,
+        // the marker would hand the *next* card's question its answer for
+        // free, which is the one thing the widget is built not to do (2).
+        WidgetReveal.clear()
         AppLog.queue.notice("Intent queued an answer, remembered=\(remembered)")
 
         // WidgetKit reloads a widget after its own button runs an intent, but

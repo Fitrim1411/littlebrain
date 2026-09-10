@@ -32,9 +32,8 @@ struct DueCardEntry: TimelineEntry {
     /// True when there were cards but every one has been answered from the
     /// widget and the app has not caught up yet.
     let finishedForNow: Bool
-    /// The card just answered here, shown so the recall can be checked. See
-    /// `WidgetReveal` for why this is safe and why it was missing.
-    let checked: WidgetReveal.Checked?
+    /// True when the answer to `card` has been asked for. See `WidgetReveal`.
+    let revealed: Bool
 }
 
 struct DueCardProvider: TimelineProvider {
@@ -43,7 +42,7 @@ struct DueCardProvider: TimelineProvider {
             date: Date(),
             card: WidgetCard(id: UUID(), question: "Apa yang diukur oleh latency?",
                              answer: "Waktu satu paket data sampai ke penerima.", leitnerBox: 2),
-            remaining: 3, finishedForNow: false, checked: nil
+            remaining: 3, finishedForNow: false, revealed: false
         )
     }
 
@@ -57,18 +56,9 @@ struct DueCardProvider: TimelineProvider {
         // `WidgetRefresh.reload`. A timed refresh would only redraw the same
         // card at a cost in battery.
         //
-        // The one thing that does end on a clock is the line showing the last
-        // answer, so it is carried as a second entry dated when it stops
-        // rather than as a refresh policy. WidgetKit renders that one when its
-        // date arrives, and nothing has to wake up to make it happen. It holds
-        // up no card: the question underneath it is already the next one.
-        let now = Date()
-        let current = entry(now: now)
-        var entries = [current]
-        if let until = current.checked?.until {
-            entries.append(entry(now: until))
-        }
-        completion(Timeline(entries: entries, policy: .never))
+        // Revealing an answer moves on a tap too, not on a clock: it runs
+        // `RevealAnswerIntent`, which reloads exactly like answering does.
+        completion(Timeline(entries: [entry()], policy: .never))
     }
 
     /// The first card nobody has answered yet.
@@ -80,17 +70,18 @@ struct DueCardProvider: TimelineProvider {
     /// will drain (3E).
     private func entry(now: Date = Date()) -> DueCardEntry {
         let snapshot = WidgetStore.read()
-        let answers = AnswerQueue.all()
-        let answered = Set(answers.map(\.cardID))
+        let answered = Set(AnswerQueue.all().map(\.cardID))
         let pending = snapshot.cards.filter { !answered.contains($0.id) }
+        let card = pending.first
 
         return DueCardEntry(
             date: now,
-            card: pending.first,
+            card: card,
             // What the app still owes, not what fits in the snapshot.
             remaining: max(0, snapshot.dueCount - answered.count),
             finishedForNow: pending.isEmpty && !snapshot.cards.isEmpty,
-            checked: WidgetReveal.current(answers: answers, cards: snapshot.cards, now: now)
+            // Checked against the card actually on screen, never on its own.
+            revealed: card.map { WidgetReveal.isRevealed($0.id) } ?? false
         )
     }
 }
@@ -107,28 +98,24 @@ struct DueCardView: View {
         }
     }
 
-    /// The answer to the card that was just tapped, above the next question.
-    ///
-    /// It belongs to a card already answered, so it gives nothing away about
-    /// the one underneath it — and it costs no wait, which is the whole reason
-    /// it lives here instead of on a screen of its own.
-    @ViewBuilder
-    private func lastAnswer(_ checked: WidgetReveal.Checked) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            // Icon and colour, and the words carry it on their own (15J.3):
-            // this line is the answer, not a verdict that needs decoding.
-            Image(
-                systemName: checked.remembered
-                    ? "checkmark.circle.fill" : "arrow.uturn.left.circle.fill"
-            )
-            .foregroundStyle(checked.remembered ? .green : .orange)
+    /// The answer, once it has been asked for. Same three steps as the
+    /// notification: question, answer, then whether you had it (3E).
+    private func answerText(_ card: WidgetCard) -> some View {
+        Text(card.answer)
+            .font(family == .systemSmall ? .caption2 : .subheadline)
+            .foregroundStyle(.secondary)
+            .lineLimit(family == .systemSmall ? 3 : 4)
+            .minimumScaleFactor(0.7)
+    }
 
-            Text(checked.card.answer)
-                .foregroundStyle(.secondary)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
+    /// The step that was missing: asking to see it.
+    private func revealButton(_ card: WidgetCard) -> some View {
+        Button(intent: RevealAnswerIntent(cardID: card.id)) {
+            Label("Lihat jawaban", systemImage: "eye")
+                .font(.caption2.weight(.medium))
+                .frame(maxWidth: .infinity)
         }
-        .font(.caption2)
+        .buttonStyle(.bordered)
     }
 
     private func question(_ card: WidgetCard) -> some View {
@@ -141,11 +128,6 @@ struct DueCardView: View {
             .font(.caption2)
             .foregroundStyle(.secondary)
 
-            if let checked = entry.checked {
-                lastAnswer(checked)
-                Divider()
-            }
-
             Text(card.question)
                 .font(family == .systemSmall ? .caption : .subheadline)
                 .fontWeight(.medium)
@@ -155,20 +137,39 @@ struct DueCardView: View {
                 .minimumScaleFactor(0.7)
                 .lineLimit(family == .systemSmall ? 4 : 3)
 
+            if entry.revealed {
+                Divider()
+                answerText(card)
+            }
+
             Spacer(minLength: 0)
 
-            HStack(spacing: 6) {
-                answerButton(card, remembered: true, label: "Ingat", symbol: "checkmark")
-                answerButton(card, remembered: false, label: "Lupa", symbol: "arrow.uturn.left")
+            // Ingat and Lupa only once the answer is on screen. Before that
+            // they are asking about something the widget refuses to show, and
+            // that is the whole of what was wrong here.
+            if entry.revealed {
+                HStack(spacing: 6) {
+                    answerButton(card, remembered: true, label: "Ingat", symbol: "checkmark")
+                    answerButton(card, remembered: false, label: "Lupa", symbol: "arrow.uturn.left")
+                }
+            } else {
+                revealButton(card)
             }
         }
     }
 
-    /// The answer is never shown beside its question, and that rule is what
-    /// the whole widget is built around: it sits in the open on a home screen,
-    /// so an answer visible before you try to recall it turns a review into
-    /// reading (2). It appears only after one of these has been tapped, which
-    /// is a commitment already made — see `WidgetReveal`.
+    /// Reached only once the answer is on screen, so what these record is a
+    /// recall the user has already checked.
+    ///
+    /// They used to be the first thing on the card, which made the widget ask
+    /// whether you remembered something it would never tell you: a card
+    /// misremembered was filed as remembered and moved up a box, and nothing
+    /// ever corrected it.
+    ///
+    /// The rule that shape came from still holds — an answer is never on the
+    /// widget until it is asked for, because a widget sits in the open and an
+    /// answer already sitting there turns a review into reading (2). What was
+    /// missing was the asking, not the hiding.
     private func answerButton(
         _ card: WidgetCard, remembered: Bool, label: String, symbol: String
     ) -> some View {
@@ -190,12 +191,6 @@ struct DueCardView: View {
                 .font(.caption)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
-            // The last card of a sitting still gets its answer. Without this
-            // the one card you finish on is the one you never hear back about.
-            if let checked = entry.checked {
-                lastAnswer(checked)
-                    .multilineTextAlignment(.center)
-            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

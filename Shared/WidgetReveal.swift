@@ -4,85 +4,54 @@
 //
 
 import Foundation
+import OSLog
 
-/// The answer to the card just tapped here, to be shown above the next one.
+/// Which card, if any, has had its answer asked for on the widget.
 ///
-/// The widget never shows an answer beside *its own* question, and that rule
-/// is not negotiable: a widget sits in the open on a home screen, so an answer
-/// visible before you try to recall it turns a review into reading (2).
+/// The widget shows a flashcard the way the notification does (3E): the
+/// question with a "Lihat jawaban" button, then the answer with "Lupa" and
+/// "Ingat". Without that middle step the widget was asking whether you
+/// remembered something it would never tell you, so a card you had
+/// misremembered was filed as remembered and moved up a box.
 ///
-/// It left a hole, though, and this closes it. You told the app you remembered
-/// and were never told whether you had — so a misremembered card was filed as
-/// remembered and moved up a box. A review that never corrects you is
-/// self-assessment, which is the thing spaced repetition exists to replace.
+/// **The rule the widget is built around still holds.** An answer is never
+/// visible until it is asked for, because a widget sits in the open on a home
+/// screen and an answer already sitting there turns a review into reading (2).
+/// What changed is that asking is now possible; the default is unchanged.
 ///
-/// Two things make it safe, and they are different things. The answer belongs
-/// to a card already answered, so nothing about the question on screen is
-/// given away. And it appears only after the tap that committed to a recall,
-/// so it cannot be read instead of remembering.
+/// One card id, not a list. Only one card is on the widget at a time, and the
+/// state is meant to last from one tap to the next — a set of them would
+/// outlive the reason it exists.
 ///
-/// It never costs a wait. The next question arrives on the same tap that
-/// reveals this one — a widget is tapped through in a spare minute, and a
-/// countdown between cards turns that into a queue.
-///
-/// In `Shared` rather than inside the widget so it can be tested. The widget
-/// target has no tests of its own, and this is the half worth testing — the
-/// view around it only draws what this decides.
+/// Cleared when the card is answered, so the next one starts hidden. That is
+/// the half a test can catch and a person cannot: a marker left behind would
+/// hand out the following card's answer for free.
 nonisolated enum WidgetReveal {
-    /// How long the last answer keeps its line on the widget.
-    ///
-    /// This gates nothing. The first version of this made the answer *replace*
-    /// the next card for fifteen seconds, and that was wrong for the way the
-    /// widget is actually used: someone with a spare minute taps through
-    /// several cards in a row, and a countdown between them turns a habit into
-    /// a wait. The next question now arrives on the same tap, and the answer
-    /// just given sits above it — so this is only the point at which a line
-    /// stops being worth showing.
-    ///
-    /// Ten minutes: long enough that a sitting of taps keeps its last answer
-    /// in view, short enough that yesterday's is not still there. The queue
-    /// usually empties before that anyway, since opening the app drains it.
-    ///
-    /// Deliberately *not* multiplied by `TimeScale.current.unit` like every
-    /// other interval in the app: that scale exists so a Leitner day can be
-    /// tested in a minute, and this is how long a line stays interesting,
-    /// which does not move with it.
-    static let window: TimeInterval = 600
+    private static let key = "widgetRevealedCard"
 
-    /// A card whose answer is being shown, and what its owner claimed.
-    struct Checked: Equatable, Sendable {
-        let card: WidgetCard
-        let remembered: Bool
-        /// When this stops being shown. The provider puts a second timeline
-        /// entry at this date, so the reveal retires itself rather than
-        /// waiting for something to reload the widget.
-        let until: Date
+    /// The card whose answer is currently on show, or nothing.
+    static var revealedCardID: UUID? {
+        guard let raw = AppGroup.defaults?.string(forKey: key) else { return nil }
+        return UUID(uuidString: raw)
     }
 
-    /// The answer worth showing right now, or nothing.
+    static func reveal(_ cardID: UUID) {
+        AppGroup.defaults?.set(cardID.uuidString, forKey: key)
+        AppLog.queue.notice("Widget revealed an answer")
+    }
+
+    static func clear() {
+        AppGroup.defaults?.removeObject(forKey: key)
+    }
+
+    /// Whether this card's answer should be on screen.
     ///
-    /// Only answers given *here* count. One tapped in a notification is a
-    /// different surface with its own reveal, and hijacking the home screen to
-    /// report it would be answering a question nobody asked there.
-    static func current(
-        answers: [PendingAnswer], cards: [WidgetCard], now: Date = Date()
-    ) -> Checked? {
-        let latest = answers
-            .filter { $0.surface == .widget }
-            // Both ends bounded. A future timestamp is a clock that moved
-            // between the tap and the read, and showing an answer for the next
-            // quarter minute of every refresh is worse than showing none.
-            .filter { (0..<window).contains(now.timeIntervalSince($0.answeredAt)) }
-            .max { $0.answeredAt < $1.answeredAt }
-
-        guard let latest,
-              let card = cards.first(where: { $0.id == latest.cardID })
-        else { return nil }
-
-        return Checked(
-            card: card,
-            remembered: latest.result == .remembered,
-            until: latest.answeredAt.addingTimeInterval(window)
-        )
+    /// Matched against the card actually being shown rather than trusted on
+    /// its own: the snapshot is rewritten whenever the app runs, so the marker
+    /// can name a card the widget has already moved past, and showing an
+    /// answer for one card beside another's question is worse than showing
+    /// none at all.
+    static func isRevealed(_ cardID: UUID) -> Bool {
+        revealedCardID == cardID
     }
 }

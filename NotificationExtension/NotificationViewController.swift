@@ -177,19 +177,17 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
             configuration.imagePadding = 8
         }
         if let tint {
-            // The fill takes the colour; the label must not. Setting both to
-            // the same colour was the first attempt, on the assumption that
-            // `.bordered()` would use the background faintly the way SwiftUI's
-            // does. It does not — it fills solid, so the word came out green
-            // on green and orange on orange, and both buttons reached a phone
-            // as blank bars.
+            // The widget's look, reproduced rather than approximated: the
+            // label takes the colour fully and the fill takes it faintly.
             //
-            // Black rather than `.label`, which turns white in dark mode:
-            // white on systemGreen is about 2.3:1, under every contrast floor
-            // there is. Black on either fill is over 9:1, and these two fills
-            // stay bright in both appearances.
-            configuration.baseForegroundColor = .black
-            configuration.baseBackgroundColor = tint
+            // `baseBackgroundColor` is not the way to get there. UIKit's
+            // `.bordered()` fills it solid, unlike SwiftUI's, and setting it
+            // alongside a matching `baseForegroundColor` put green on green
+            // and orange on orange — two blank bars, which is how they
+            // reached a phone. The fill has to be set on the background
+            // directly, at the opacity SwiftUI uses.
+            configuration.baseForegroundColor = tint
+            configuration.background.backgroundColor = tint.withAlphaComponent(0.2)
         }
 
         let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in action() })

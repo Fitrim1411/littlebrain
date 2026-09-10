@@ -88,7 +88,9 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
 
         switch card.format {
         case .flashcard:
-            addButton("Lihat jawaban") { [weak self] in self?.revealAnswer(of: card) }
+            addButton("Lihat jawaban", symbol: "eye") { [weak self] in
+                self?.revealAnswer(of: card)
+            }
         case .multipleChoice:
             for option in card.options {
                 addButton(option) { [weak self] in self?.choose(option, on: card) }
@@ -100,8 +102,12 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
     private func revealAnswer(of card: NotificationCard) {
         clearButtons()
         showFeedback(card.answer, extra: card.explanation)
-        addButton("Lupa") { [weak self] in self?.answer(card, .forgot) }
-        addButton("Ingat") { [weak self] in self?.answer(card, .remembered) }
+        addButton("Lupa", tint: .systemOrange, symbol: "arrow.uturn.left") { [weak self] in
+            self?.answer(card, .forgot)
+        }
+        addButton("Ingat", tint: .systemGreen, symbol: "checkmark") { [weak self] in
+            self?.answer(card, .remembered)
+        }
         resize()
     }
 
@@ -144,11 +150,33 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
     }
 
     /// 44 points minimum, so an answer can be tapped without aiming.
-    private func addButton(_ title: String, action: @escaping () -> Void) {
+    /// One button. `tint` and `symbol` are for the pair that says how the
+    /// recall went, which the widget has always coloured and this had not —
+    /// the same two words in the same two colours on both surfaces, so a
+    /// glance means the same thing wherever the card turned up.
+    ///
+    /// Colour is never the only signal (15J.3): the word carries it on its
+    /// own, and the symbol carries it again for anyone the colour fails.
+    private func addButton(
+        _ title: String,
+        tint: UIColor? = nil,
+        symbol: String? = nil,
+        action: @escaping () -> Void
+    ) {
         var configuration = UIButton.Configuration.bordered()
         configuration.title = title
         configuration.titleLineBreakMode = .byWordWrapping
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12)
+        if let symbol {
+            configuration.image = UIImage(systemName: symbol)
+            configuration.imagePadding = 8
+        }
+        if let tint {
+            // Both, the way SwiftUI's `.bordered` with a `.tint` does it: the
+            // fill takes the colour faintly and the label takes it fully.
+            configuration.baseForegroundColor = tint
+            configuration.baseBackgroundColor = tint
+        }
 
         let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in action() })
         button.contentHorizontalAlignment = .leading

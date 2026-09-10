@@ -337,18 +337,24 @@ struct HomeView: View {
     /// Seeding the samples stays in `.task`: it belongs to a first run, not to
     /// every return from the background.
     private func comeForward() async {
+        // First, and the position is the whole point. A multiple choice card
+        // whose answer is not literally one of its options marks the right tap
+        // wrong, and in DEBUG the invariant takes the app down the moment such
+        // a card is answered. That happens in `AnswerImporter.drain` below,
+        // which applies what the widget and the notification queued — so a
+        // repair placed after it never runs. Measured the hard way: it was
+        // one line lower, and the same card crashed the same way again.
+        //
+        // Cards written by the version that allowed this are still in the
+        // store, and a rule added to `Verifier` today does not reach them.
+        CardRepair.alignOptions(context: context)
+
         CaptureImporter.drain(context: context)
         // Read after the drain, never before: reading the queue is what finds
         // a queue that cannot be read.
         droppedQueue = CaptureQueue.didDropQueue
         AnswerImporter.drain(context: context)
         ReviewService.wakeSnoozedCards(context: context)
-        // Before anything can be answered. A multiple choice card whose answer
-        // is not literally one of its options marks the right tap wrong, and
-        // in DEBUG it takes the app down the moment it is answered — which is
-        // how it was found. Cards written by the version that allowed it are
-        // still in the store, and a rule added today does not reach them.
-        CardRepair.alignOptions(context: context)
         // Notes that arrived while the app was closed or backgrounded, and
         // notes whose generation was interrupted, are picked up here (15E.1).
         CaptureCoordinator.shared.processPending(context: context)

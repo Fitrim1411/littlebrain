@@ -150,4 +150,46 @@ struct CardRepairTests {
         #expect(card.options.count >= Verifier.minimumOptions)
         #expect(card.options.filter { $0 == card.answer }.count == 1)
     }
+
+    /// The crash itself, reproduced as far as a test can take it.
+    ///
+    /// It came through `ReviewService.recordAnswer`, which asserts the
+    /// invariants on the card it just moved. In DEBUG that assertion is a
+    /// trap, so if the repair did not do its job this test does not fail —
+    /// it takes the whole run down, which is the loudest possible way of
+    /// saying the card is still broken.
+    @Test func answeringTheRepairedCardNoLongerTrapsOnTheInvariant() throws {
+        let context = try makeContext()
+        let card = insert(context, answer: "Empat", options: ["Empat.", "Tiga", "Lima"])
+        try context.save()
+
+        CardRepair.alignOptions(context: context)
+
+        let outcome = ReviewService.recordAnswer(
+            cardID: card.id, result: .remembered, surface: .widget,
+            isScheduled: false, context: context
+        )
+
+        #expect(outcome != nil)
+        #expect(card.options.filter { $0 == card.answer }.count == 1)
+    }
+
+    /// And the one a person cannot see: a card whose options cannot be saved
+    /// must not stay a multiple choice, because answering it would trap on the
+    /// same invariant for the opposite reason.
+    @Test func answeringADemotedCardIsSafeToo() throws {
+        let context = try makeContext()
+        let card = insert(context, answer: "Empat", options: ["Tiga", "Lima", "Enam"])
+        try context.save()
+
+        CardRepair.alignOptions(context: context)
+
+        let outcome = ReviewService.recordAnswer(
+            cardID: card.id, result: .forgot, surface: .notification,
+            isScheduled: false, context: context
+        )
+
+        #expect(outcome != nil)
+        #expect(card.format == .flashcard)
+    }
 }

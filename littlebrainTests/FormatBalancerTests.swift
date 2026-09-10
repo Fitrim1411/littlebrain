@@ -1,0 +1,289 @@
+//
+//  FormatBalancerTests.swift
+//  littlebrainTests
+//
+
+import Testing
+import Foundation
+@testable import littlebrain
+
+@MainActor
+@Suite("Menyeimbangkan format kartu satu catatan")
+struct FormatBalancerTests {
+
+    private func flashcard(_ question: String, _ answer: String) -> Card {
+        Card(format: .flashcard, question: question, answer: answer)
+    }
+
+    private func choice(_ question: String, _ answer: String, _ options: [String]) -> Card {
+        Card(format: .multipleChoice, question: question, answer: answer, options: options)
+    }
+
+    private func formats(_ cards: [Card]) -> (choice: Int, flashcard: Int) {
+        (
+            cards.filter { $0.format == .multipleChoice }.count,
+            cards.filter { $0.format == .flashcard }.count
+        )
+    }
+
+    // MARK: - Naik: flashcard jadi pilihan ganda
+
+    @Test("Tiga flashcard berjawaban pendek memberi satu pilihan ganda")
+    func threeShortFlashcardsGiveOneChoice() {
+        let cards = [
+            flashcard("Apa yang dipancarkan router?", "gelombang radio"),
+            flashcard("Lewat apa router menerima data?", "kabel"),
+            flashcard("Apa satuan kecepatan internet?", "megabit per detik")
+        ]
+
+        let changed = FormatBalancer.balance(cards)
+
+        #expect(changed.toChoice == 1)
+        #expect(changed.toFlashcard == 0)
+        #expect(formats(cards) == (choice: 1, flashcard: 2))
+    }
+
+    @Test("Opsinya berisi jawabannya sendiri dan cukup banyak")
+    func theOptionsHoldTheAnswerAndEnoughOthers() {
+        let cards = [
+            flashcard("Apa yang dipancarkan router?", "gelombang radio"),
+            flashcard("Lewat apa router menerima data?", "kabel"),
+            flashcard("Apa satuan kecepatan internet?", "megabit per detik")
+        ]
+
+        FormatBalancer.balance(cards)
+
+        let converted = try! #require(cards.first { $0.format == .multipleChoice })
+        #expect(converted.options.count >= Verifier.minimumOptions)
+        #expect(converted.options.contains(converted.answer))
+        // Every wrong option is another card's answer — nothing invented.
+        let answers = Set(cards.map(\.answer))
+        #expect(converted.options.allSatisfy { answers.contains($0) })
+    }
+
+    @Test("Lima kartu memberi dua pilihan ganda")
+    func fiveCardsGiveTwoChoices() {
+        let cards = [
+            flashcard("Satu?", "alfa"),
+            flashcard("Dua?", "beta"),
+            flashcard("Tiga?", "gama"),
+            flashcard("Empat?", "delta"),
+            flashcard("Lima?", "epsilon")
+        ]
+
+        let changed = FormatBalancer.balance(cards)
+
+        #expect(changed.toChoice == 2)
+        #expect(formats(cards) == (choice: 2, flashcard: 3))
+    }
+
+    @Test("Kartu yang sudah pilihan ganda tidak disentuh")
+    func aCardThatIsAlreadyAChoiceIsLeftAlone() {
+        let existing = choice("Istilah mana yang berarti: X?", "Bandwidth",
+                              ["Bandwidth", "Latency", "Throughput"])
+        let cards = [
+            existing,
+            flashcard("Lewat apa router menerima data?", "kabel"),
+            flashcard("Apa satuan kecepatan?", "megabit per detik")
+        ]
+
+        let changed = FormatBalancer.balance(cards)
+
+        // Target for three cards is one, and there is already one.
+        #expect(changed == .nothing)
+        #expect(existing.options == ["Bandwidth", "Latency", "Throughput"])
+        #expect(formats(cards) == (choice: 1, flashcard: 2))
+    }
+
+    // MARK: - Turun: menjamin satu flashcard tersisa
+
+    @Test("Catatan yang semuanya pilihan ganda menyisakan satu flashcard")
+    func aNoteOfNothingButChoicesKeepsOneFlashcard() {
+        let cards = [
+            choice("Satu?", "alfa", ["alfa", "beta", "gama", "delta"]),
+            choice("Dua?", "beta", ["beta", "alfa", "gama"])
+        ]
+
+        let changed = FormatBalancer.balance(cards)
+
+        #expect(changed.toFlashcard == 1)
+        #expect(formats(cards) == (choice: 1, flashcard: 1))
+        // The one with the fewest options is the one that gives way, and it
+        // gives its options up with it.
+        #expect(cards[1].format == .flashcard)
+        #expect(cards[1].options.isEmpty)
+    }
+
+    @Test("Yang turun cuma satu, sisanya tetap pilihan ganda")
+    func onlyOneIsBroughtDownEvenWhenManyAreChoices() {
+        let cards = [
+            choice("Satu?", "alfa", ["alfa", "beta", "gama"]),
+            choice("Dua?", "beta", ["beta", "alfa", "gama"]),
+            choice("Tiga?", "gama", ["gama", "alfa", "beta"]),
+            choice("Empat?", "delta", ["delta", "alfa", "beta"])
+        ]
+
+        let changed = FormatBalancer.balance(cards)
+
+        // Target is two, but options the model wrote are not thrown away to
+        // reach it — only the user's "at least one flashcard" is enforced.
+        #expect(changed == FormatBalancer.Changed(toChoice: 0, toFlashcard: 1))
+        #expect(formats(cards) == (choice: 3, flashcard: 1))
+    }
+
+    // MARK: - Batas yang harus disebut
+
+    @Test("Dua kartu belum cukup untuk pilihan ganda")
+    func twoCardsCannotYetMakeAChoice() {
+        // The user asked for one of each on a two-card note. It cannot be
+        // built from the note's own cards: three options need the answer plus
+        // two others, and a two-card note has exactly one other. Inventing the
+        // third is the one thing this path refuses to do, and dropping to two
+        // options makes the card a coin toss — which is what the Verifier's
+        // `guessableAnswer` rule exists to throw away.
+        let cards = [
+            flashcard("Apa yang dipancarkan router?", "gelombang radio"),
+            flashcard("Lewat apa router menerima data?", "kabel")
+        ]
+
+        let changed = FormatBalancer.balance(cards)
+
+        #expect(changed == .nothing)
+        #expect(formats(cards) == (choice: 0, flashcard: 2))
+    }
+
+    @Test("Satu kartu tidak diapa-apakan")
+    func aSingleCardIsLeftAlone() {
+        let cards = [flashcard("Apa yang dipancarkan router?", "gelombang radio")]
+        #expect(FormatBalancer.balance(cards) == .nothing)
+        #expect(cards[0].format == .flashcard)
+    }
+
+    @Test("Satu flashcard selalu tersisa")
+    func oneFlashcardAlwaysSurvives() {
+        for count in 2...5 {
+            let cards = (1...count).map { flashcard("Soal \($0)?", "jawab\($0)") }
+            FormatBalancer.balance(cards)
+            #expect(
+                cards.contains { $0.format == .flashcard },
+                "\(count) kartu: tidak ada flashcard tersisa"
+            )
+        }
+    }
+
+    // MARK: - Kualitas opsi
+
+    @Test("Jawaban sepanjang kalimat tidak dijadikan opsi")
+    func asentenceLongAnswerIsNotMadeIntoAnOption() {
+        // Exactly the failure `DefinitionCards` refused to build: a meaning is
+        // a sentence, and three of them stacked in a picker is a wall of text.
+        let long = "WiFi menggunakan gelombang radio untuk mengirim dan menerima data"
+        let cards = [
+            flashcard("Bagaimana WiFi bekerja?", long),
+            flashcard("Lewat apa router menerima data?", "kabel"),
+            flashcard("Apa satuan kecepatan?", "megabit per detik")
+        ]
+
+        FormatBalancer.balance(cards)
+
+        // The long one cannot become a choice, and cannot be an option either.
+        #expect(cards[0].format == .flashcard)
+        for card in cards where card.format == .multipleChoice {
+            #expect(!card.options.contains(long))
+        }
+    }
+
+    @Test("Jawaban yang cuma potongan jawaban lain tidak jadi pengecoh")
+    func anAnswerThatIsAnotherAnswerCutShortIsNotADistractor() {
+        // "gelombang" is not a wrong answer to "apa yang dipancarkan router?"
+        // — it is the right one, shortened. Marking it wrong teaches the
+        // wrong thing.
+        let cards = [
+            flashcard("Apa yang dipancarkan router?", "gelombang radio"),
+            flashcard("Apa bentuk sinyalnya?", "gelombang"),
+            flashcard("Lewat apa router menerima data?", "kabel"),
+            flashcard("Apa satuan kecepatan?", "megabit per detik")
+        ]
+
+        FormatBalancer.balance(cards)
+
+        let converted = try! #require(cards.first {
+            $0.format == .multipleChoice && $0.answer == "gelombang radio"
+        })
+        #expect(!converted.options.contains("gelombang"))
+    }
+
+    @Test("Opsi kembar tidak pernah terbentuk")
+    func repeatedOptionsAreNeverBuilt() {
+        // Two cards can answer the same thing in different words. The Verifier
+        // would reject the card for `repeatedOption`; this never builds it.
+        let cards = [
+            flashcard("Apa yang dipancarkan router?", "gelombang radio"),
+            flashcard("Sinyal apa yang dipakai?", "Gelombang Radio."),
+            flashcard("Lewat apa router menerima data?", "kabel"),
+            flashcard("Apa satuan kecepatan?", "megabit per detik")
+        ]
+
+        FormatBalancer.balance(cards)
+
+        for card in cards where card.format == .multipleChoice {
+            let keys = card.options.map { Verifier.normalise($0) }
+            #expect(Set(keys).count == keys.count)
+        }
+    }
+
+    @Test("Jawaban kosong tidak jadi opsi")
+    func anEmptyAnswerIsNotAnOption() {
+        let cards = [
+            flashcard("Satu?", "alfa"),
+            flashcard("Dua?", "   "),
+            flashcard("Tiga?", "gama"),
+            flashcard("Empat?", "delta")
+        ]
+
+        FormatBalancer.balance(cards)
+
+        for card in cards where card.format == .multipleChoice {
+            #expect(card.options.allSatisfy { !$0.trimmingCharacters(in: .whitespaces).isEmpty })
+        }
+    }
+
+    // MARK: - Yang dibangun harus lolos penjaganya sendiri
+
+    @Test("Kartu hasil bentukan lolos Verifier")
+    func aBuiltCardPassesTheVerifier() {
+        // The balancer runs after the Verifier, so nothing re-checks its work
+        // on the real path. This asserts what that skipped check would have
+        // said, by sending the built card back through the whole rule set.
+        let source = """
+            Router memancarkan gelombang radio ke sekitarnya. Router menerima \
+            data dari internet lewat kabel. Kecepatan internet diukur dalam \
+            megabit per detik.
+            """
+        let cards = [
+            flashcard("Apa yang dipancarkan router?", "gelombang radio"),
+            flashcard("Lewat apa router menerima data?", "kabel"),
+            flashcard("Apa satuan kecepatan internet?", "megabit per detik")
+        ]
+
+        FormatBalancer.balance(cards)
+        let converted = try! #require(cards.first { $0.format == .multipleChoice })
+
+        let kept = Verifier.accept(
+            [
+                GeneratedCard(
+                    format: .multipleChoice,
+                    question: converted.question,
+                    answer: converted.answer,
+                    explanation: converted.explanation,
+                    options: converted.options
+                )
+            ],
+            sourceText: source,
+            language: Locale.Language(identifier: "id"),
+            existing: []
+        )
+
+        #expect(kept.count == 1, "kartu bentukan FormatBalancer ditolak Verifier")
+    }
+}

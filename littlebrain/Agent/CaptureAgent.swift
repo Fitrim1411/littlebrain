@@ -702,6 +702,20 @@ struct CaptureAgent {
             cards, sourceText: grounding, language: language, existing: note.cards
         )
         let accepted = verdict.cards
+
+        // Both formats on one note, built from the note's own accepted cards.
+        // See `FormatBalancer` for why this is not asked of the model, and for
+        // the one thing it cannot check.
+        let rebalanced = FormatBalancer.balance(accepted)
+        if rebalanced.any {
+            AppLog.agent.notice(
+                """
+                Rebalanced note=\(noteID): \(rebalanced.toChoice) to choice, \
+                \(rebalanced.toFlashcard) to flashcard
+                """
+            )
+        }
+
         for card in accepted {
             // Setting one side is enough: SwiftData maintains the inverse, so
             // appending to `note.cards` and inserting separately were both

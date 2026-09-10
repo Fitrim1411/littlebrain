@@ -104,6 +104,12 @@ struct EvalRunnerTests {
 
         var produced: [Card] = []
         var emptyCases = 0
+        // The user asked for both formats on a note. This is the number that
+        // says whether they got them, and it is the only way to find out —
+        // `FormatBalancer` builds choices out of a note's own cards, so how
+        // often it can is a property of the cards the model happened to write.
+        var mixedCases = 0
+        var choiceCases = 0
         var thrownAway: [Verifier.Discarded] = []
 
         print("\n=== EVALUASI \(dataset.cases.count) KASUS ===")
@@ -147,11 +153,18 @@ struct EvalRunnerTests {
                 print("      DIBUANG [\(card.reason.rawValue)] \(card.question)")
                 print("        -> \(card.answer)")
             }
+            let hasChoice = cards.contains { $0.format == .multipleChoice }
+            let hasFlashcard = cards.contains { $0.format == .flashcard }
+            if hasChoice { choiceCases += 1 }
+            if hasChoice && hasFlashcard { mixedCases += 1 }
             produced.append(contentsOf: cards)
             if cards.isEmpty { emptyCases += 1 }
         }
 
-        report(produced, emptyCases: emptyCases, total: dataset.cases.count)
+        report(
+            produced, emptyCases: emptyCases, total: dataset.cases.count,
+            mixedCases: mixedCases, choiceCases: choiceCases
+        )
         reportDiscarded(thrownAway)
         #endif
     }
@@ -167,7 +180,9 @@ struct EvalRunnerTests {
     /// properties of the cards that survived, so a regression shows up as a
     /// number that stopped being zero rather than as an average that drifted.
     @MainActor
-    private func report(_ cards: [Card], emptyCases: Int, total: Int) {
+    private func report(
+        _ cards: [Card], emptyCases: Int, total: Int, mixedCases: Int, choiceCases: Int
+    ) {
         let guessable = cards.filter { Verifier.isGuessable($0.answer) }
         let repeatedOptions = cards.filter { card in
             !card.options.isEmpty
@@ -185,6 +200,9 @@ struct EvalRunnerTests {
             === RINGKASAN (15C.4) ===
             kasus berkartu       : \(total - emptyCases) dari \(total)
             kartu total          : \(cards.count)
+            pilihan ganda        : \(cards.filter { $0.format == .multipleChoice }.count) dari \(cards.count)
+            kasus ada MC         : \(choiceCases) dari \(total - emptyCases) yang berkartu
+            kasus dua format     : \(mixedCases) dari \(total - emptyCases) yang berkartu
             kartu ya/tidak       : \(guessable.count)   (harus 0)
             opsi kembar          : \(repeatedOptions.count)   (harus 0)
             jawaban mengulang    : \(restating.count)   (harus 0)

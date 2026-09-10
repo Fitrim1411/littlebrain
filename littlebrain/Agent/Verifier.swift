@@ -808,7 +808,12 @@ enum Verifier {
 
     /// Lowercased, punctuation stripped, whitespace collapsed — so "RAM."
     /// and "ram" are the same word to every rule above.
-    private static func normalise(_ text: String) -> String {
+    ///
+    /// Internal rather than private so `FormatBalancer` compares options the
+    /// way the `repeatedOption` rule below will compare them. A second copy of
+    /// this could drift, and the drift would show up as the Verifier rejecting
+    /// options the app had just finished building.
+    static func normalise(_ text: String) -> String {
         let stripped = text.lowercased().map { character -> Character in
             character.isLetter || character.isNumber || character.isWhitespace ? character : " "
         }

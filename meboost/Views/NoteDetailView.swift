@@ -12,6 +12,9 @@ struct NoteDetailView: View {
     @Bindable var note: Note
     @Environment(\.modelContext) private var context
     @State private var editor: CardEdit?
+    /// Shared by both text fields on purpose. Which one is being typed in
+    /// does not matter here — the only thing the toolbar does is let go.
+    @FocusState private var isTyping: Bool
     private var coordinator: CaptureCoordinator { .shared }
 
     var body: some View {
@@ -38,6 +41,7 @@ struct NoteDetailView: View {
                     axis: .vertical
                 )
                 .lineLimit(1...6)
+                .focused($isTyping)
             }
 
             Section("Kartu") {
@@ -72,7 +76,29 @@ struct NoteDetailView: View {
                 // note whose material is wrong is the case that needs this
                 // most while failing that test: it produced cards, they are
                 // simply about the wrong thing.
-                if !coordinator.isProcessing(note.id) {
+                if coordinator.isProcessing(note.id) {
+                    // The button used to simply vanish while the run was in
+                    // flight, and nothing took its place — so a tap read as
+                    // "nothing happened" for the half minute the model takes,
+                    // and the obvious next move was to tap again. Same
+                    // determinate bar the notes list already shows, named
+                    // steps and all, rather than a spinner that says only
+                    // that something is going on.
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 6) {
+                            ProgressView().controlSize(.mini)
+                            Text(coordinator.progress(for: note.id)?.label
+                                 ?? "Sedang membuat kartu")
+                        }
+                        if let progress = coordinator.progress(for: note.id) {
+                            ProgressView(value: progress.fraction)
+                                .progressViewStyle(.linear)
+                                .tint(.accentColor)
+                        }
+                    }
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                } else {
                     Button {
                         coordinator.retry(noteID: note.id, container: context.container)
                     } label: {
@@ -88,6 +114,7 @@ struct NoteDetailView: View {
                 TextField("Teksnya kosong", text: $note.rawText, axis: .vertical)
                     .font(.callout)
                     .lineLimit(3...20)
+                    .focused($isTyping)
             } header: {
                 Text("Teks asli")
             } footer: {
@@ -114,6 +141,28 @@ struct NoteDetailView: View {
         }
         .navigationTitle(note.displayTitle)
         .navigationBarTitleDisplayMode(.inline)
+        // A way to put the keyboard down, and nothing more.
+        //
+        // Both fields write straight through their bindings, so the text is
+        // already saved by the time this is tapped — leaving the screen saves
+        // it just the same. What was missing is that a keyboard covering two
+        // thirds of the screen hid "Buat kartu lagi", which is the button the
+        // edit exists to reach.
+        //
+        // Placed on the keyboard rather than in the navigation bar so it sits
+        // where the thumb already is, and so it cannot scroll away.
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button {
+                    isTyping = false
+                } label: {
+                    Label("Selesai mengetik", systemImage: "checkmark")
+                        .labelStyle(.iconOnly)
+                }
+                .tint(.green)
+            }
+        }
         .sheet(item: $editor) { edit in
             CardEditorView(note: note, card: edit.card)
         }

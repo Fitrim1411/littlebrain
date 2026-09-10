@@ -78,8 +78,11 @@ enum FormatBalancer {
     /// flashcard asks you to produce one. A note of nothing but pickers never
     /// tests recall at all.
     ///
-    /// This was half, which two cards still resolve the same way — one each.
-    /// What changed is five, which used to give two and now gives four.
+    /// This was half, and what changed is five: two before, four now. Two
+    /// cards resolve to one either way, and never reach it — three options
+    /// need the answer plus two others, and a two-card note has one other.
+    /// **Three cards is the real floor for a picker**, which is why
+    /// `CaptureAgent.minimumCards` asks for three rather than two.
     static func multipleChoiceTarget(for count: Int) -> Int {
         max(1, count - 1)
     }
@@ -95,6 +98,19 @@ enum FormatBalancer {
 
     /// Rebalances a note's accepted cards in place and says how many changed.
     ///
+    /// `existing` is the rest of the note: cards kept by an earlier pass, or by
+    /// an earlier tap on "buat kartu lagi". They are counted and their answers
+    /// join the pool, but they are never rewritten — an older card is one the
+    /// user may already have been reviewing, and changing its format under them
+    /// is not a rebalance, it is a different card.
+    ///
+    /// **Leaving them out was a hole, not a simplification.** Capture retries
+    /// when the first pass keeps fewer cards than `CaptureAgent.minimumCards`,
+    /// and the retry called this with only the cards it had just made. A note
+    /// that ended with one card from the first pass and two from the second had
+    /// three answers to draw on and was handed no picker at all, because this
+    /// only ever saw the second pass's two.
+    ///
     /// The two directions are deliberately not symmetric. Converting *up* adds
     /// options to a card that had none, costs nothing, and so runs all the way
     /// to the target. Converting *down* throws away options the model wrote on
@@ -102,14 +118,22 @@ enum FormatBalancer {
     /// flashcard has to survive, because a picker asks you to recognise an
     /// answer and only a flashcard asks you to produce one.
     @discardableResult
-    static func balance(_ cards: [Card]) -> Changed {
-        guard cards.count >= 2 else { return .nothing }
+    static func balance(_ cards: [Card], existing: [Card] = []) -> Changed {
+        let all = existing + cards
+        guard all.count >= 2, !cards.isEmpty else { return .nothing }
 
-        var choices = cards.filter { $0.format == .multipleChoice }
-        let flashcards = cards.filter { $0.format == .flashcard }
+        var choices = all.filter { $0.format == .multipleChoice }
+        // Counted across the whole note, so the flashcard that survives may be
+        // one the note already had.
+        let flashcards = all.filter { $0.format == .flashcard }
+        // Only this batch may be rewritten. When `flashcards` is empty this is
+        // empty too, so the demotion below can never be undone by the loop
+        // after it.
+        let convertible = cards.filter { $0.format == .flashcard }
 
         var toFlashcard = 0
-        if flashcards.isEmpty, let weakest = weakestChoice(among: choices) {
+        if flashcards.isEmpty,
+           let weakest = weakestChoice(among: cards.filter { $0.format == .multipleChoice }) {
             weakest.format = .flashcard
             weakest.options = []
             toFlashcard = 1
@@ -117,10 +141,10 @@ enum FormatBalancer {
         }
 
         var toChoice = 0
-        let wanted = multipleChoiceTarget(for: cards.count) - choices.count
+        let wanted = multipleChoiceTarget(for: all.count) - choices.count
         if wanted > 0 {
-            let answers = cards.map(\.answer)
-            for card in flashcards {
+            let answers = all.map(\.answer)
+            for card in convertible {
                 guard toChoice < wanted else { break }
                 // Never the last one, whatever the target says.
                 guard flashcards.count - toChoice > 1 else { break }

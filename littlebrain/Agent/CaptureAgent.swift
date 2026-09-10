@@ -291,8 +291,18 @@ struct CaptureAgent {
         return dropped > 0 ? .createdPartially(cards: saved, sectionsDropped: dropped) : .created(cards: saved)
     }
 
-    /// A review of one card is barely a review. The floor the retry aims for.
-    static let minimumCards = 2
+    /// The floor the retry aims for.
+    ///
+    /// Was two, on the reasoning that a review of one card is barely a review.
+    /// True, and not the whole rule: the user asks for both formats on a note,
+    /// and **two cards cannot produce a picker.** Three options need the answer
+    /// plus two others, and a two-card note has exactly one other, so a note
+    /// that stopped at the old floor was guaranteed to be flashcards only.
+    ///
+    /// Three is where the floor and the format rule agree. It costs the notes
+    /// that land on two an extra pass — ten to twenty seconds — and buys the
+    /// multiple choice that could not otherwise exist.
+    static let minimumCards = 3
 
     /// What the trace row says happened.
     ///
@@ -722,7 +732,14 @@ struct CaptureAgent {
         // Both formats on one note, built from the note's own accepted cards.
         // See `FormatBalancer` for why this is not asked of the model, and for
         // the one thing it cannot check.
-        let rebalanced = FormatBalancer.balance(accepted)
+        //
+        // The cards already on the note count as well. This runs once per pass,
+        // and a note reaches its third card on the retry more often than on the
+        // first pass — passing only the new ones asked for a picker to be built
+        // out of two answers when the note had three.
+        let rebalanced = FormatBalancer.balance(
+            accepted, existing: note.cards.filter { $0.state == .active }
+        )
         if rebalanced.any {
             AppLog.agent.notice(
                 """

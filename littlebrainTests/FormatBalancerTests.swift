@@ -326,4 +326,88 @@ struct FormatBalancerTests {
 
         #expect(kept.count == 1, "kartu bentukan FormatBalancer ditolak Verifier")
     }
+
+    // MARK: - Kartu yang sudah ada di catatan
+
+    /// The hole this was built to close. Capture retries when the first pass
+    /// keeps too few cards, and the retry used to call `balance` with only the
+    /// cards it had just made. A note holding one card from the first pass and
+    /// two from the second had three answers to draw on and got no picker at
+    /// all, which is exactly the "cuma dapat flashcard" the user reported.
+    @Test("Jawaban dari pass sebelumnya ikut jadi pengecoh")
+    func answersFromAnEarlierPassCanSupplyTheOptions() {
+        let earlier = [flashcard("Apa yang dipancarkan router?", "gelombang radio")]
+        let fresh = [
+            flashcard("Lewat apa router menerima data?", "kabel"),
+            flashcard("Apa satuan kecepatan internet?", "megabit")
+        ]
+
+        let changed = FormatBalancer.balance(fresh, existing: earlier)
+
+        #expect(changed.toChoice > 0, "tiga jawaban tersedia tapi tidak ada pilihan ganda dibuat")
+        let converted = fresh.first { $0.format == .multipleChoice }
+        #expect(converted?.options.count == Verifier.minimumOptions)
+        // The older card's answer is one of the wrong ones.
+        #expect(converted?.options.contains("gelombang radio") == true)
+    }
+
+    /// Without `existing` the same two cards can build nothing. This is the
+    /// before-and-after of the fix, in one test.
+    @Test("Dua kartu baru saja tetap tidak cukup tanpa yang lama")
+    func theSameTwoCardsAloneStillBuildNothing() {
+        let fresh = [
+            flashcard("Lewat apa router menerima data?", "kabel"),
+            flashcard("Apa satuan kecepatan internet?", "megabit")
+        ]
+
+        #expect(FormatBalancer.balance(fresh) == .nothing)
+    }
+
+    /// An older card is one the user may already have been reviewing. Counting
+    /// it is fair; rewriting it is not.
+    @Test("Kartu lama tidak pernah ditulis ulang")
+    func anOlderCardIsNeverRewritten() {
+        let earlier = [
+            flashcard("Apa yang dipancarkan router?", "gelombang radio"),
+            flashcard("Apa satuan kecepatan internet?", "megabit")
+        ]
+        let fresh = [flashcard("Lewat apa router menerima data?", "kabel")]
+
+        FormatBalancer.balance(fresh, existing: earlier)
+
+        #expect(formats(earlier) == (choice: 0, flashcard: 2))
+    }
+
+    /// The flashcard that survives is counted across the whole note, so a note
+    /// whose only flashcard is an old one may turn every new card into a
+    /// picker — and must still leave that old one alone.
+    @Test("Flashcard yang tersisa boleh yang lama")
+    func theSurvivingFlashcardMayBeTheOlderOne() {
+        let earlier = [flashcard("Apa yang dipancarkan router?", "gelombang radio")]
+        let fresh = [
+            flashcard("Lewat apa router menerima data?", "kabel"),
+            flashcard("Apa satuan kecepatan internet?", "megabit")
+        ]
+
+        FormatBalancer.balance(fresh, existing: earlier)
+
+        #expect(formats(fresh + earlier) == (choice: 2, flashcard: 1))
+        #expect(earlier[0].format == .flashcard)
+    }
+
+    /// A note already full of pickers, plus one more: the demotion still has to
+    /// happen, and it has to fall on the new card rather than an old one.
+    @Test("Yang diturunkan adalah kartu baru, bukan yang lama")
+    func theDemotedCardIsTheNewOne() {
+        let earlier = [choice("Apa yang dipancarkan router?", "gelombang radio",
+                              ["gelombang radio", "kabel", "megabit"])]
+        let fresh = [choice("Lewat apa router menerima data?", "kabel",
+                            ["kabel", "gelombang radio", "megabit"])]
+
+        let changed = FormatBalancer.balance(fresh, existing: earlier)
+
+        #expect(changed.toFlashcard == 1)
+        #expect(fresh[0].format == .flashcard)
+        #expect(earlier[0].format == .multipleChoice)
+    }
 }

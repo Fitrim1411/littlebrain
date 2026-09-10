@@ -1,0 +1,125 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="littlebrain" version="24.0.0"><diagram id="loop1" name="Loop 1 — Reaktif">
+    <mxGraphModel dx="900" dy="1400" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1400" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="l1grp" value="Di dalam CaptureAgent" style="rounded=1;dashed=1;fillColor=#FAFAF8;strokeColor=#C9C9C4;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=11;fontColor=#7A7A72;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="110" y="570" width="580" height="250" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a1" value="Kamu blok teks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333B47;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="140" y="40" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" value="Kamu share screenshot" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333B47;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="460" y="40" width="200" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b1" value="Share Extension" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333B47;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="140" y="120" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="b2" value="OCR (Vision)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333B47;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="460" y="120" width="200" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c1" value="&lt;b&gt;CaptureQueue&lt;/b&gt;&#10;berkas di App Group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F0EE;strokeColor=#7A7A72;dashed=1;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="280" y="215" width="240" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="n1" value="Extension tidak pernah membuka ModelContainer. Hanya app utama yang menulis SwiftData." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFF8E1;strokeColor=#D6C48A;align=left;spacingLeft=6;fontSize=10;fontColor=#6B5F3A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="570" y="205" width="210" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dgrp" value="App maju ke depan" style="rounded=1;dashed=1;fillColor=#FAFAF8;strokeColor=#C9C9C4;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=11;fontColor=#7A7A72;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="240" y="315" width="320" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" value="1. CardRepair — betulkan data lama" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333B47;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="262" y="350" width="276" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" value="2. CaptureImporter.drain — Note tersimpan" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333B47;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="262" y="396" width="276" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" value="Urutannya penting. CardRepair harus paling awal — antrean jawaban di bawahnya bisa menyentuh kartu rusak." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFF8E1;strokeColor=#D6C48A;align=left;spacingLeft=6;fontSize=10;fontColor=#6B5F3A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="590" y="345" width="210" height="76" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" value="&lt;b&gt;CaptureAgent.run&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#1E5AA8;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="280" y="495" width="240" height="44" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f1" value="Deteksi bahasa" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333B47;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="140" y="612" width="190" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="f2" value="Terjemahkan ke Inggris&#10;(model tidak membaca Indonesia)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333B47;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="140" y="662" width="190" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" value="Potong maksimal 3 bagian" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333B47;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="140" y="720" width="190" height="34" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f4" value="&lt;b&gt;DefinitionCards&lt;/b&gt;&#10;potong &quot;X adalah Y&quot; — tanpa model" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8F7;strokeColor=#7B4A94;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="440" y="612" width="220" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="f5" value="&lt;b&gt;Model membaca&lt;/b&gt;&#10;Foundation Models 3B, on-device" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#1E5AA8;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="440" y="710" width="220" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" value="Dipotong DULUAN. Kalau model sibuk, kartu yang tidak butuh model justru yang ikut hilang." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFF8E1;strokeColor=#D6C48A;align=left;spacingLeft=6;fontSize=10;fontColor=#6B5F3A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="700" y="600" width="130" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="g1" value="&lt;b&gt;Verifier&lt;/b&gt;&#10;15 aturan" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDF0E3;strokeColor=#A65A12;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="280" y="865" width="240" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" value="Menolak, tidak pernah memperbaiki. Aturan lebih ketat = kartu lebih sedikit, bukan kartu lebih baik." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFF8E1;strokeColor=#D6C48A;align=left;spacingLeft=6;fontSize=10;fontColor=#6B5F3A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="570" y="860" width="210" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="h1" value="&lt;b&gt;FormatBalancer&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333B47;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="280" y="950" width="240" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" value="Flashcard jadi pilihan ganda. Pengecohnya jawaban kartu lain di catatan yang sama — tidak ada yang dikarang." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFF8E1;strokeColor=#D6C48A;align=left;spacingLeft=6;fontSize=10;fontColor=#6B5F3A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="570" y="940" width="210" height="76" as="geometry" />
+        </mxCell>
+
+        <mxCell id="i1" value="Kurang dari&#10;3 kartu?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333B47;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="325" y="1030" width="150" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="j1" value="Ulang SEKALI.&#10;Keluhan Verifier disampaikan dalam kalimat — bukan aturan baru yang ditempel di instructions." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#1E5AA8;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="560" y="1030" width="240" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="k1" value="&lt;b&gt;Kartu tersimpan&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F1EA;strokeColor=#2F7D57;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="280" y="1160" width="240" height="44" as="geometry" />
+        </mxCell>
+
+        <mxCell id="l1" value="&lt;b&gt;AgentTrace&lt;/b&gt;&#10;diusulkan vs lolos · alasan saringan · durasi · versi instructions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333B47;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="280" y="1245" width="240" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ea1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="a1" target="b1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="a2" target="b2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="eb1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="b1" target="c1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="eb2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="b2" target="c1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ec1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="c1" target="d1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ed1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="d1" target="d2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ed2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="d2" target="e1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ee1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;exitX=0.25;exitY=1;exitDx=0;exitDy=0;" edge="1" parent="1" source="e1" target="f1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ee2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#7B4A94;exitX=0.75;exitY=1;exitDx=0;exitDy=0;" edge="1" parent="1" source="e1" target="f4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ef1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="f1" target="f2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ef2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="f2" target="f3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ef3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="f3" target="f5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ef4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#7B4A94;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="f4" target="g1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="400" y="638" /><mxPoint x="400" y="840" /><mxPoint x="460" y="840" /></Array></mxGeometry></mxCell>
+        <mxCell id="ef5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#1E5AA8;" edge="1" parent="1" source="f5" target="g1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="eg1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="g1" target="h1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="eh1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="h1" target="i1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ei1" value="ya" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#1E5AA8;fontSize=11;fontFamily=Helvetica;" edge="1" parent="1" source="i1" target="j1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ei2" value="tidak" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2F7D57;fontSize=11;fontFamily=Helvetica;" edge="1" parent="1" source="i1" target="k1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ej1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#1E5AA8;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="j1" target="f5"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="820" y="1070" /><mxPoint x="820" y="736" /></Array></mxGeometry></mxCell>
+        <mxCell id="ek1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="k1" target="l1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  </mxfile>

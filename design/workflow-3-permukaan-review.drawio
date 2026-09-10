@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="littlebrain" version="24.0.0"><diagram id="surfaces" name="Permukaan review">
+    <mxGraphModel dx="1000" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="s0a" value="NOTIFIKASI" style="text;html=1;align=center;fontSize=11;fontStyle=1;fontColor=#7A7A72;fontFamily=Helvetica;letterSpacing=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="30" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="s0b" value="WIDGET" style="text;html=1;align=center;fontSize=11;fontStyle=1;fontColor=#7A7A72;fontFamily=Helvetica;letterSpacing=1;" vertex="1" parent="1">
+          <mxGeometry x="330" y="30" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="s0c" value="DI DALAM APP" style="text;html=1;align=center;fontSize=11;fontStyle=1;fontColor=#7A7A72;fontFamily=Helvetica;letterSpacing=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="30" width="200" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s1a" value="Pertanyaan&#10;[ Lihat jawaban ]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333B47;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="60" y="60" width="200" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="s1b" value="Pertanyaan&#10;[ Lihat jawaban ]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333B47;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="330" y="60" width="200" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="s1c" value="Pertanyaan&#10;[ Lihat jawaban ]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333B47;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="600" y="60" width="200" height="54" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s2a" value="Jawaban&#10;[ Ingat ] hijau   [ Lupa ] oren" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7F7F5;strokeColor=#333B47;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="60" y="150" width="200" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="s2b" value="Jawaban&#10;[ Ingat ] hijau   [ Lupa ] oren" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7F7F5;strokeColor=#333B47;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="330" y="150" width="200" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="s2c" value="Jawaban + penjelasan&#10;[ Ingat ]   [ Lupa ]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7F7F5;strokeColor=#333B47;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="600" y="150" width="200" height="54" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sn1" value="Jawaban tidak pernah terlihat sebelum diminta. Widget duduk terbuka di layar utama — jawaban yang sudah nongol mengubah review jadi membaca." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFF8E1;strokeColor=#D6C48A;align=left;spacingLeft=6;fontSize=10;fontColor=#6B5F3A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="330" y="230" width="200" height="86" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s3" value="&lt;b&gt;AnswerQueue&lt;/b&gt;&#10;berkas di App Group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F0EE;strokeColor=#7A7A72;dashed=1;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="80" y="350" width="240" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s4" value="&lt;b&gt;App maju ke depan&lt;/b&gt;&#10;AnswerImporter.drain" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333B47;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="80" y="450" width="240" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s5" value="&lt;b&gt;ReviewService.recordAnswer&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#1E5AA8;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="330" y="550" width="280" height="44" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s6" value="&lt;b&gt;LeitnerScheduler&lt;/b&gt;&#10;&#10;Ingat  →  naik satu kotak&#10;Lupa   →  balik ke kotak 1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAF8;strokeColor=#C9C9C4;align=left;spacingLeft=16;verticalAlign=top;spacingTop=8;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="330" y="640" width="280" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s7" value="nextReviewAt = interval kotak × TimeScale.current.unit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F1EA;strokeColor=#2F7D57;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="330" y="770" width="280" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="sn2" value="Seluruh matematika tanggal lewat satu tempat ini. Debug: 60 detik = 1 &quot;hari&quot;, jadi kotak ke-5 bisa diuji tanpa menunggu 30 hari." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFF8E1;strokeColor=#D6C48A;align=left;spacingLeft=6;fontSize=10;fontColor=#6B5F3A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="640" y="760" width="210" height="76" as="geometry" />
+        </mxCell>
+
+        <mxCell id="es1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="s1a" target="s2a"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="es2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="s1b" target="s2b"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="es3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="s1c" target="s2c"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="es4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="s2a" target="s3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="es5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;exitX=0;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="s2b" target="s3"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="330" y="330" /><mxPoint x="320" y="330" /></Array></mxGeometry></mxCell>
+        <mxCell id="es6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="s3" target="s4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="es7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="s4" target="s5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="es8" value="langsung, tanpa antrean" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;dashed=1;fontSize=10;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s2c" target="s5"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="700" y="572" /></Array></mxGeometry></mxCell>
+        <mxCell id="es9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="s5" target="s6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="es10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="s6" target="s7"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

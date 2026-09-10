@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="littlebrain" version="24.0.0"><diagram id="loop2" name="Loop 2 — Proaktif">
+    <mxGraphModel dx="900" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="p1" value="&lt;b&gt;BGTaskScheduler&lt;/b&gt;&#10;iOS yang memutuskan — bisa tidak pernah menyala" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F0EE;strokeColor=#7A7A72;dashed=1;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="120" y="40" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" value="&lt;b&gt;App dibuka&lt;/b&gt;&#10;setengah yang andal — maksimal 1x per &quot;hari&quot;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333B47;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="450" y="40" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="pn1" value="Dua pemicu untuk satu pekerjaan, karena BGAppRefreshTask boleh saja tidak pernah dijalankan iOS." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFF8E1;strokeColor=#D6C48A;align=left;spacingLeft=6;fontSize=10;fontColor=#6B5F3A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="700" y="35" width="130" height="76" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p3" value="&lt;b&gt;ScheduleAgent&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#1E5AA8;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="285" y="160" width="240" height="44" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p4" value="&lt;b&gt;Bukan sekadar &quot;yang jatuh tempo&quot;&lt;/b&gt;&#10;&#10;• Topik yang gagal berulang diprioritaskan&#10;• Topik yang sudah dikuasai tidak mendominasi&#10;• SELURUH kartu satu topik turun kalau topiknya bermasalah — termasuk yang belum jatuh tempo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAF8;strokeColor=#C9C9C4;align=left;spacingLeft=12;verticalAlign=top;spacingTop=8;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="160" y="250" width="490" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="pn2" value="Ini pembedanya dari Leitner biasa, yang hanya menurunkan kartu yang barusan salah." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFF8E1;strokeColor=#D6C48A;align=left;spacingLeft=6;fontSize=10;fontColor=#6B5F3A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="670" y="270" width="160" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p5" value="&lt;b&gt;Rencana + ALASAN per kartu&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F1EA;strokeColor=#2F7D57;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="285" y="410" width="240" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="pn3" value="Alasan per kartu adalah seluruh klaim loop 2, dan yang ditunjukkan saat demo langkah 6." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFF8E1;strokeColor=#D6C48A;align=left;spacingLeft=6;fontSize=10;fontColor=#6B5F3A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="570" y="405" width="180" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p6" value="NotificationService" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333B47;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="285" y="490" width="240" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="p7" value="&lt;b&gt;Notifikasi terkirim&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#1E5AA8;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="285" y="570" width="240" height="42" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ep1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#7A7A72;dashed=1;" edge="1" parent="1" source="p1" target="p3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ep2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="p2" target="p3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ep3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="p3" target="p4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ep4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="p4" target="p5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ep5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="p5" target="p6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ep6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333B47;" edge="1" parent="1" source="p6" target="p7"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  </mxfile>

@@ -615,3 +615,59 @@ dilaporkan `capture-1756`, di ringkasan eval maupun di jejak tiap kartu.
 Tidak ditambal dengan menaikkan versi palsu: yang menghasilkan kartu memang
 dua hal, dan cuma satu yang punya nomor. Yang membedakan kedua jalan adalah
 tanggal dan commit-nya, dan itu dicatat di sini.
+
+---
+
+## Percobaan 10 — materi perbandingan. **Belum terukur.**
+
+Pengguna menyimpan satu materi Instagram yang membandingkan Wi-Fi 2.4 GHz
+dengan 5 GHz. Hasilnya **satu kartu dari enam yang diusulkan**, dan
+kejengkelannya beralasan.
+
+Sebabnya bukan model dan bukan materinya. Materi itu **seluruhnya
+perbandingan berhadapan**, jadi kartu yang paling wajar ditulis darinya adalah
+"mana yang lebih cepat" — dan `Verifier.isReversibleComparison` membuang persis
+bentuk itu. Diperiksa langsung ke aturannya:
+
+```
+Frekuensi Wi-Fi mana yang lebih cepat, 2.4 GHz atau 5 GHz?   ditolak  yang lebih
+Manakah frekuensi dengan jangkauan terluas?                  ditolak  superlatif
+Apakah frekuensi 2.4 GHz lebih cepat atau lebih lambat?      ditolak  lebih...atau
+Apa yang menyebabkan kecepatan 2.4 GHz lebih rendah?         lolos
+Mengapa sinyal 2.4 GHz menjangkau area yang jauh?            lolos
+```
+
+Polanya bersih: **menyuruh memilih pemenang mati, menyebut satu sisi lalu
+menanyakan sebabnya hidup.** Satu kartu yang selamat di layarnya adalah yang
+kedua. Aturannya benar dan tidak diubah — arah perbandingan yang terbalik
+adalah satu-satunya kesalahan yang tidak bisa ditangkap pencocokan kata, dan
+17 melarang bertanya balik ke model yang barusan menulisnya.
+
+Yang ditambahkan ke `@Guide` field `question`: *"When the material compares two
+things, ask about one of them by name, never which of them wins."* Perbandingan
+tetap dipertahankan, arah yang bisa dibalik yang hilang.
+
+### Ditumpuk dengan percobaan 9, dan itu boleh di sini
+
+Dua perubahan sekaligus biasanya membuat jalan berikutnya tidak terbaca. Kali
+ini tidak, karena **alat ukurnya berbeda**:
+
+| percobaan | terbaca di |
+|---|---|
+| 9 — kedalaman | `menanya sebab/cara` naik |
+| 10 — perbandingan | buangan `reversibleComparison` turun |
+
+Kalau cuma satu yang bergerak, cuma satu yang bekerja.
+
+### Alat ukurnya sendiri ternyata salah, dan ke arah yang menyenangkan
+
+`asksForReasoning` versi pertama cuma menghitung *mengapa, kenapa, bagaimana,
+why, how*. Bahasa Indonesia jauh lebih sering meminta sebab lewat kata benda:
+**"Apa yang menyebabkan…"** — persis kartu yang ada di layar penggunanya saat
+ia mengeluh pertanyaannya tidak berbobot.
+
+Kartu itu menanyakan sebab dan dihitung sebagai pertanyaan permukaan. Kalau
+tidak ketahuan, jalan berikutnya akan terbaca seolah percobaan 9 gagal padahal
+tidak. Frasa sebab sekarang ikut dihitung, dan alat ukurnya dapat tesnya
+sendiri (`theReasoningCounterKnowsACauseFromALabel`) yang jalan di simulator —
+jadi ia dijaga bahkan pada jalan yang evaluasinya dilewati.

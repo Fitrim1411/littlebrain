@@ -60,7 +60,24 @@ struct GeneratedCard {
     /// Asking for reasons from material that states none is asking it to
     /// invent them, which is `answerNotInSource` and the commonest way a card
     /// dies. Depth and grounding pull against each other here.
-    @Guide(description: "The question. Ask why something happens or how it works whenever the material explains that; ask what something is when it does not. Under 120 characters so it fits a notification banner.")
+    ///
+    /// **The comparison clause is aimed at one measured failure.** Material
+    /// that sets two things side by side — the shape the user shares most, an
+    /// Instagram post comparing 2.4 GHz with 5 GHz — makes the model ask which
+    /// of them wins, and `Verifier.isReversibleComparison` throws every one of
+    /// those away. Checked against that rule directly:
+    ///
+    /// ```
+    /// Frekuensi mana yang lebih cepat, 2.4 atau 5 GHz?   ditolak
+    /// Manakah frekuensi dengan jangkauan terluas?        ditolak
+    /// Apa yang menyebabkan 2.4 GHz lebih rendah?         lolos
+    /// Mengapa sinyal 2.4 GHz menjangkau lebih jauh?      lolos
+    /// ```
+    ///
+    /// The material is fine and the rule is right — a picked winner is the one
+    /// mistake no word matching can catch, because the defect is a reversed
+    /// direction. Naming one side keeps the comparison and loses the reversal.
+    @Guide(description: "The question. Ask why something happens or how it works whenever the material explains that; ask what something is when it does not. When the material compares two things, ask about one of them by name, never which of them wins. Under 120 characters so it fits a notification banner.")
     var question: String
 
     @Guide(description: "The correct answer, short.")

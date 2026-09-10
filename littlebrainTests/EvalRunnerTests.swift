@@ -196,16 +196,63 @@ struct EvalRunnerTests {
         let words = question.lowercased()
             .split(whereSeparator: { !$0.isLetter })
             .map(String.init)
+        let phrase = words.joined(separator: " ")
 
         if words.contains(where: ["mengapa", "kenapa", "bagaimana", "why"].contains) {
             return true
         }
+        // Indonesian asks for a cause with a noun far more often than with
+        // "mengapa", and the first version of this counter missed all of it.
+        // Found on the card the user was looking at while complaining that
+        // her questions had no weight: "Apa yang menyebabkan kecepatan
+        // internet Wi-Fi 2.4 GHz lebih rendah?" asks for a cause and was
+        // being counted as a surface question, which would have read as the
+        // schema guide having failed when it had not.
+        if causalPhrases.contains(where: phrase.contains) { return true }
         // "How" alone is a mechanism; "how many" and "how long" are surface
         // facts wearing a reasoning stem.
         guard let how = words.firstIndex(of: "how") else { return false }
         let next = words.count > how + 1 ? words[how + 1] : ""
         return !["many", "much", "long", "often"].contains(next)
     }
+
+    /// The instrument gets a test because it was wrong once, silently, in the
+    /// direction that flatters the change it measures.
+    ///
+    /// It runs in the simulator — no model needed — so it guards the counter
+    /// even on the runs where the evaluation itself is skipped.
+    @Test func theReasoningCounterKnowsACauseFromALabel() {
+        let reasoning = [
+            "Mengapa sinyal 2.4 GHz menjangkau area yang jauh dari router?",
+            "Bagaimana cache mempercepat pembacaan data?",
+            "Apa yang menyebabkan kecepatan internet Wi-Fi 2.4 GHz lebih rendah?",
+            "Apa dampak garbage collection pada waktu jalan program?",
+            "Why is RAM faster than storage?",
+            "How does a context switch work?"
+        ]
+        for question in reasoning {
+            #expect(asksForReasoning(question), "tidak terhitung menanya sebab: \(question)")
+        }
+
+        let surface = [
+            "Apa itu UUID?",
+            "Berapa frekuensi Wi-Fi yang tersedia?",
+            "Siapa yang mengelola memory?",
+            "How many bits does a UUID hold?",
+            "How long does a context switch take?"
+        ]
+        for question in surface {
+            #expect(!asksForReasoning(question), "terhitung menanya sebab padahal bukan: \(question)")
+        }
+    }
+
+    /// Whole phrases rather than words: "penyebab" alone would also catch
+    /// "Sebutkan penyebab yang tercatat", which asks for a list.
+    private let causalPhrases = [
+        "yang menyebabkan", "penyebab", "apa sebab", "akibat dari",
+        "apa akibat", "apa dampak", "berdampak", "apa pengaruh",
+        "what causes", "what happens"
+    ]
 
     private func report(
         _ cards: [Card], emptyCases: Int, total: Int, mixedCases: Int, choiceCases: Int

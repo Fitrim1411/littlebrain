@@ -41,23 +41,47 @@ import Foundation
 enum FormatBalancer {
     /// The longest an option may be, in words.
     ///
-    /// An option is a button label — in the review screen, and more tightly in
-    /// the notification, where the options *are* the notification's buttons.
-    /// Three sentences stacked there is the wall of text `DefinitionCards`
-    /// refused to build out of meanings.
+    /// This was four, borrowed from the bound `DefinitionCards.split` puts on
+    /// a *term*, on the reasoning that an option is a button label and the
+    /// tightest place it appears is the notification. Both halves of that were
+    /// checked again and both were wrong:
     ///
-    /// Four rather than a number picked for feel: it is the bound
-    /// `DefinitionCards.split` already puts on a term, and that card is the
-    /// only multiple choice this app has measured on a device — "Bandwidth",
-    /// "Latency", "Throughput" (EVAL.md, percobaan 6).
-    static let maximumOptionWords = 4
+    /// - The widget never renders options at all. `WidgetCard` has no such
+    ///   field, so the tightest surface does not show them.
+    /// - The two that do show them both wrap. The notification's buttons are
+    ///   `byWordWrapping`, and `ReviewView` lays each one out as a `Text` at
+    ///   full width. Neither truncates, so a longer option is longer, not
+    ///   lost.
+    ///
+    /// So the bound belongs to what an option *is* — an answer, which
+    /// `capture.txt` asks to keep short — rather than to a button that turns
+    /// out not to exist. Eight, which is the length of the model answers this
+    /// project has actually recorded (EVAL.md), and paired with
+    /// `optionLengthRatio` so raising it cannot make the answer the obvious
+    /// odd one out.
+    static let maximumOptionWords = 8
+
+    /// How far apart the options may be in length.
+    ///
+    /// The cost of allowing longer options, and it has to be paid alongside
+    /// them: a nine word answer beside two two-word distractors is guessable
+    /// without reading any of them, and a card guessable by shape is the same
+    /// waste as a card answerable by yes or no. Two, so options can differ but
+    /// never by the length of another option.
+    static let optionLengthRatio = 2
 
     /// How many of a note's cards should be multiple choice.
     ///
-    /// Half: two cards give one of each, which is what the user asked for, and
-    /// five give two rather than a screen of pickers.
+    /// All but one. The user asked for as many as the note can carry — "aku
+    /// suka multiple choice" — and the one that stays back is not a
+    /// concession: a picker asks you to recognise an answer, and only a
+    /// flashcard asks you to produce one. A note of nothing but pickers never
+    /// tests recall at all.
+    ///
+    /// This was half, which two cards still resolve the same way — one each.
+    /// What changed is five, which used to give two and now gives four.
     static func multipleChoiceTarget(for count: Int) -> Int {
-        max(1, count / 2)
+        max(1, count - 1)
     }
 
     /// What `balance` changed, in counts. Never the text — that is rule 16.
@@ -140,6 +164,10 @@ enum FormatBalancer {
             guard options.count < Verifier.minimumOptions else { break }
             guard isUsableOption(candidate) else { continue }
 
+            // Close enough in length that the answer cannot be picked out by
+            // its shape. See `optionLengthRatio`.
+            guard isComparableInLength(candidate, to: answer) else { continue }
+
             let candidateWords = words(of: candidate)
             // The near miss: the same answer shortened or lengthened, which
             // marking wrong would teach the wrong thing.
@@ -154,7 +182,16 @@ enum FormatBalancer {
         return options.count >= Verifier.minimumOptions ? options : nil
     }
 
-    /// True when a phrase reads as a button rather than as a sentence.
+    /// True when two options are near enough in length to be told apart by
+    /// their meaning rather than by their size.
+    private static func isComparableInLength(_ candidate: String, to answer: String) -> Bool {
+        let a = candidate.split(separator: " ").count
+        let b = answer.split(separator: " ").count
+        guard a > 0, b > 0 else { return false }
+        return max(a, b) <= min(a, b) * optionLengthRatio
+    }
+
+    /// True when a phrase reads as an answer rather than as a sentence.
     private static func isUsableOption(_ text: String) -> Bool {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return false }

@@ -61,8 +61,8 @@ struct FormatBalancerTests {
         #expect(converted.options.allSatisfy { answers.contains($0) })
     }
 
-    @Test("Lima kartu memberi dua pilihan ganda")
-    func fiveCardsGiveTwoChoices() {
+    @Test("Lima kartu memberi empat pilihan ganda, satu flashcard tersisa")
+    func fiveCardsGiveFourChoices() {
         let cards = [
             flashcard("Satu?", "alfa"),
             flashcard("Dua?", "beta"),
@@ -73,8 +73,8 @@ struct FormatBalancerTests {
 
         let changed = FormatBalancer.balance(cards)
 
-        #expect(changed.toChoice == 2)
-        #expect(formats(cards) == (choice: 2, flashcard: 3))
+        #expect(changed.toChoice == 4)
+        #expect(formats(cards) == (choice: 4, flashcard: 1))
     }
 
     @Test("Kartu yang sudah pilihan ganda tidak disentuh")
@@ -177,7 +177,7 @@ struct FormatBalancerTests {
     func asentenceLongAnswerIsNotMadeIntoAnOption() {
         // Exactly the failure `DefinitionCards` refused to build: a meaning is
         // a sentence, and three of them stacked in a picker is a wall of text.
-        let long = "WiFi menggunakan gelombang radio untuk mengirim dan menerima data"
+        let long = "WiFi menggunakan gelombang radio untuk mengirim dan menerima data ke perangkat di sekitarnya"
         let cards = [
             flashcard("Bagaimana WiFi bekerja?", long),
             flashcard("Lewat apa router menerima data?", "kabel"),
@@ -211,6 +211,46 @@ struct FormatBalancerTests {
             $0.format == .multipleChoice && $0.answer == "gelombang radio"
         })
         #expect(!converted.options.contains("gelombang"))
+    }
+
+    @Test("Jawaban delapan kata masih boleh jadi opsi")
+    func aneightWordAnswerIsStillAnOption() {
+        // The old bound was four, and it came from a button that turns out not
+        // to exist — the widget never renders options at all.
+        let cards = [
+            flashcard("Apa itu cache?", "penyimpanan sementara untuk data yang sering dipakai ulang"),
+            flashcard("Apa itu RAM?", "memori kerja yang isinya hilang saat daya dimatikan"),
+            flashcard("Apa itu disk?", "penyimpanan tetap yang bertahan setelah perangkat dimatikan")
+        ]
+
+        let changed = FormatBalancer.balance(cards)
+
+        #expect(changed.toChoice == 2, "jawaban sepanjang ini seharusnya sudah muat")
+    }
+
+    @Test("Opsi yang panjangnya jauh berbeda tidak dipakai")
+    func anOptionOfAVeryDifferentLengthIsNotUsed() {
+        // A long answer beside two short ones is guessable without reading any
+        // of them, which wastes the card as surely as a yes/no question does.
+        let long = "penyimpanan sementara untuk data yang sering dipakai"
+        let cards = [
+            flashcard("Apa itu cache?", long),
+            flashcard("Lewat apa router menerima data?", "kabel"),
+            flashcard("Apa bentuk sinyalnya?", "radio"),
+            flashcard("Apa satuan kecepatannya?", "megabit")
+        ]
+
+        FormatBalancer.balance(cards)
+
+        for card in cards where card.format == .multipleChoice {
+            let lengths = card.options.map { $0.split(separator: " ").count }
+            let longest = lengths.max() ?? 0
+            let shortest = lengths.min() ?? 1
+            #expect(
+                longest <= shortest * FormatBalancer.optionLengthRatio,
+                "opsinya bisa ditebak dari panjangnya saja"
+            )
+        }
     }
 
     @Test("Opsi kembar tidak pernah terbentuk")

@@ -88,9 +88,7 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
 
         switch card.format {
         case .flashcard:
-            addButton("Lihat jawaban", symbol: "eye") { [weak self] in
-                self?.revealAnswer(of: card)
-            }
+            addButton("Lihat jawaban") { [weak self] in self?.revealAnswer(of: card) }
         case .multipleChoice:
             for option in card.options {
                 addButton(option) { [weak self] in self?.choose(option, on: card) }
@@ -102,11 +100,14 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
     private func revealAnswer(of card: NotificationCard) {
         clearButtons()
         showFeedback(card.answer, extra: card.explanation)
-        addButton("Lupa", tint: .systemOrange, symbol: "arrow.uturn.left") { [weak self] in
-            self?.answer(card, .forgot)
-        }
+        // Same order as the widget, not just the same colours. A card turns up
+        // on either surface, and a pair that swaps sides between them trains
+        // the thumb to hit the wrong one.
         addButton("Ingat", tint: .systemGreen, symbol: "checkmark") { [weak self] in
             self?.answer(card, .remembered)
+        }
+        addButton("Lupa", tint: .systemOrange, symbol: "arrow.uturn.left") { [weak self] in
+            self?.answer(card, .forgot)
         }
         resize()
     }
@@ -152,8 +153,12 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
     /// 44 points minimum, so an answer can be tapped without aiming.
     /// One button. `tint` and `symbol` are for the pair that says how the
     /// recall went, which the widget has always coloured and this had not —
-    /// the same two words in the same two colours on both surfaces, so a
-    /// glance means the same thing wherever the card turned up.
+    /// the same two words, in the same two colours, in the same order on both
+    /// surfaces, so a glance means the same thing wherever the card turned up.
+    ///
+    /// Nothing else takes either. "Lihat jawaban", the options of a multiple
+    /// choice, and "Lanjut" are all plain: colouring what carries no verdict
+    /// only spends the meaning these two have.
     ///
     /// Colour is never the only signal (15J.3): the word carries it on its
     /// own, and the symbol carries it again for anyone the colour fails.

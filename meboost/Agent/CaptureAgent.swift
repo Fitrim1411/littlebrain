@@ -141,11 +141,21 @@ struct CaptureAgent {
         // computed is computed in code and handed over as context instead.
         toolsUsed = []
 
-        let chunks = TextChunker.chunks(of: modelText)
+        // Table rows out, headings kept. A pasted comparison table is twenty
+        // lines of fragments, and they crowd real prose out of a 3,000
+        // character chunk — the note that produced them came back with no
+        // cards at all. `MaterialFilter` hands the text back untouched when
+        // there would be nothing left, so this can only ever help.
+        //
+        // Filtered here rather than at `modelText` itself, which stays whole:
+        // it is also the grounding the Verifier checks answers against, and
+        // narrowing that would start rejecting correct cards.
+        let prose = MaterialFilter.withoutTableRows(modelText)
+        let chunks = TextChunker.chunks(of: prose)
         guard !chunks.isEmpty else { return .failed(.emptyInput) }
 
         // Say so rather than quietly losing the tail (20).
-        let dropped = TextChunker.allChunkCount(of: modelText) - chunks.count
+        let dropped = TextChunker.allChunkCount(of: prose) - chunks.count
         if dropped > 0 {
             AppLog.agent.notice("Capture truncated note=\(noteID), \(dropped) section(s) dropped")
         }

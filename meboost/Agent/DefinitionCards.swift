@@ -225,11 +225,18 @@ enum DefinitionCards {
         "dampak", "perbedaan", "persamaan"
     ]
 
-    /// Sentences, split on the punctuation that ends one. Newlines count:
+    /// Sentences, split on the punctuation that ends one. Line by line, since
     /// shared material is full of headings and list items that never reach a
-    /// full stop.
+    /// full stop — and since a line is what tells a table row apart from
+    /// prose.
+    ///
+    /// Table rows are dropped before anything is cut out of them. A row is a
+    /// cell beside a cell, and a cell that happens to say "adalah" would give
+    /// a term made of table furniture.
     private static func sentences(in text: String) -> [String] {
-        text.split(whereSeparator: { $0 == "." || $0 == "!" || $0 == "?" || $0.isNewline })
+        text.components(separatedBy: .newlines)
+            .filter { !MaterialFilter.isTableRow($0) }
+            .flatMap { $0.split(whereSeparator: { $0 == "." || $0 == "!" || $0 == "?" }) }
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
     }

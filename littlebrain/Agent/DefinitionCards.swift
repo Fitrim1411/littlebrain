@@ -138,23 +138,7 @@ enum DefinitionCards {
     }
 
     private static let choiceOpener = "Istilah mana yang berarti: "
-    static let explanation = "Diambil dari kalimat di materinya sendiri."
-
-    /// True when this card was cut from the material rather than written by
-    /// the model.
-    ///
-    /// Matched on the explanation because that is the only thing this path
-    /// stamps identically on every card it makes, and the model writes its own
-    /// sentence for every card it writes. It is a string rather than a field
-    /// on `GeneratedCard` deliberately: that type is `@Generable`, so every
-    /// stored property is part of the schema the model fills in, and a marker
-    /// the model could write is not a marker.
-    ///
-    /// The cost if it were ever wrong is one card waiting for a tap, which is
-    /// the state this path puts its cards in anyway.
-    static func made(_ card: Card) -> Bool {
-        card.explanation == explanation
-    }
+    private static let explanation = "Diambil dari kalimat di materinya sendiri."
 
     /// The first term that can carry a choice card, or nothing when none can.
     ///

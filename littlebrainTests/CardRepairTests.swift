@@ -48,6 +48,47 @@ struct CardRepairTests {
         return card
     }
 
+    // MARK: - Kartu yang tertinggal menunggu
+
+    /// The approval gate existed for a few hours and then came out. Every
+    /// screen filters on `.active`, so a card left `pending` exists, is
+    /// counted nowhere, and can never be reviewed — and taking the gate out
+    /// took the only button that could have freed it.
+    @Test func acardLeftWaitingByTheRemovedGateIsLetIn() throws {
+        let context = try makeContext()
+        let card = insert(context, answer: "Empat", options: ["Empat", "Tiga", "Lima"])
+        card.state = .pending
+        card.nextReviewAt = nil
+
+        #expect(CardRepair.activateWaitingCards(context: context) == 1)
+        #expect(card.state == .active)
+        // An active card without a date breaks its own invariant.
+        #expect(card.nextReviewAt != nil)
+    }
+
+    @Test func cardsAlreadyInTheDeckAreNotDisturbed() throws {
+        let context = try makeContext()
+        let card = insert(context, answer: "Empat", options: ["Empat", "Tiga", "Lima"])
+        let due = card.nextReviewAt
+
+        #expect(CardRepair.activateWaitingCards(context: context) == 0)
+        #expect(card.nextReviewAt == due)
+    }
+
+    /// Both repairs in one pass, which is how the app calls them: a card that
+    /// was waiting *and* has options that only look right must come out of it
+    /// answerable.
+    @Test func runFixesACardThatIsBothWaitingAndBroken() throws {
+        let context = try makeContext()
+        let card = insert(context, answer: "Empat", options: ["Empat.", "Tiga", "Lima"])
+        card.state = .pending
+
+        CardRepair.run(context: context)
+
+        #expect(card.state == .active)
+        #expect(card.options.filter { $0 == card.answer }.count == 1)
+    }
+
     /// The exact shape that crashed: same word, different punctuation.
     @Test func anOptionThatOnlyLooksLikeTheAnswerIsMadeIntoIt() throws {
         let context = try makeContext()

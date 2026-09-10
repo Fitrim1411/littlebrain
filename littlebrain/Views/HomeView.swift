@@ -346,8 +346,10 @@ struct HomeView: View {
         // one line lower, and the same card crashed the same way again.
         //
         // Cards written by the version that allowed this are still in the
-        // store, and a rule added to `Verifier` today does not reach them.
-        CardRepair.alignOptions(context: context)
+        // store, and a rule added to `Verifier` today does not reach them. The
+        // same is true of cards left waiting by the approval gate that was
+        // tried and taken out again — see `CardRepair`.
+        CardRepair.run(context: context)
 
         CaptureImporter.drain(context: context)
         // Read after the drain, never before: reading the queue is what finds
@@ -399,18 +401,6 @@ private struct NoteRow: View {
                         .padding(.vertical, 2)
                         .background(.quaternary, in: Capsule())
                 }
-                // Without this a card cut from the material would sit
-                // unapproved forever on a note nobody reopened — made, never
-                // reviewed, and never mentioned again. That is the dead end
-                // rule 20 forbids, and the badge is the whole way out of it.
-                if waiting > 0 {
-                    Text("\(waiting) menunggu")
-                        .font(.caption2.weight(.medium))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .foregroundStyle(.orange)
-                        .background(.orange.opacity(0.15), in: Capsule())
-                }
             }
             Text(subtitle)
                 .font(.caption)
@@ -441,22 +431,11 @@ private struct NoteRow: View {
             // is on the note screen where there is room for it.
             return "\(outcome.shortMessage) · \(age)"
         }
-        // Counted without the ones still waiting: they are not in the deck
-        // yet, and the badge above already says how many there are. "3 kartu ·
-        // box 1" for a note holding one usable card is a number that reads as
-        // progress the user has not been given.
-        let ready = note.cards.filter { $0.state != .pending }
-        guard !ready.isEmpty else {
-            return waiting > 0 ? "Menunggu persetujuanmu · \(age)" : "Belum ada kartu · \(age)"
-        }
-        let boxes = ready.map(\.leitnerBox)
+        guard !note.cards.isEmpty else { return "Belum ada kartu · \(age)" }
+        let boxes = note.cards.map(\.leitnerBox)
         guard let low = boxes.min(), let high = boxes.max() else { return age }
         let box = low == high ? "box \(low)" : "box \(low)-\(high)"
-        return "\(ready.count) kartu · \(box) · \(age)"
-    }
-
-    private var waiting: Int {
-        note.cards.count { $0.state == .pending }
+        return "\(note.cards.count) kartu · \(box) · \(age)"
     }
 }
 

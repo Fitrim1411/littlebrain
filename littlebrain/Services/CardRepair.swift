@@ -26,6 +26,51 @@ import OSLog
 /// invariants already do, and writes only when something is actually wrong.
 @MainActor
 enum CardRepair {
+    /// Everything the store needs done before a card can be shown or answered.
+    static func run(context: ModelContext) {
+        activateWaitingCards(context: context)
+        alignOptions(context: context)
+    }
+
+    /// Lets in cards left waiting by the approval gate that no longer exists.
+    ///
+    /// For a few hours the app held cards cut from the material in
+    /// `CardState.pending` until the user tapped to approve them. It was built,
+    /// used on a device, and taken out again — an inbox of not-quite-cards
+    /// moved work back to the user on the screen that was supposed to be
+    /// finished.
+    ///
+    /// Taking the gate out took the only way past it with it. Every screen,
+    /// the notification, the Leitner boxes and the schedule agent all filter on
+    /// `.active`, so a card left `pending` is a card that exists, is counted
+    /// nowhere, and can never be reviewed — made and then buried. Rule 20
+    /// forbids exactly that, and these rows are the app's own doing.
+    ///
+    /// The review clock starts now rather than when the card was cut, for the
+    /// same reason the approve button used to set it: a card let in today
+    /// should not arrive already overdue.
+    @discardableResult
+    static func activateWaitingCards(context: ModelContext) -> Int {
+        guard let cards = try? context.fetch(FetchDescriptor<Card>()) else { return 0 }
+
+        var activated = 0
+        for card in cards where card.state == .pending {
+            card.state = .active
+            card.nextReviewAt = LeitnerScheduler.nextReviewDate(forBox: card.leitnerBox)
+            activated += 1
+        }
+        guard activated > 0 else { return 0 }
+
+        do {
+            try context.save()
+        } catch {
+            AppLog.queue.error("Activating waiting cards failed: \(error.localizedDescription)")
+            return 0
+        }
+        AppLog.queue.notice("Let in \(activated) card(s) left waiting by the removed gate")
+        return activated
+    }
+
     /// Aligns options with answers, and says how many cards it touched.
     ///
     /// Two outcomes per broken card, and the second is the honest one. If an

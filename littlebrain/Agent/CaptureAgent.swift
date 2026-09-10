@@ -732,33 +732,6 @@ struct CaptureAgent {
             )
         }
 
-        // The one path with no judgement in it waits for the user's.
-        //
-        // Every nonsense card observed on a device came from `DefinitionCards`
-        // — "Apa itu Jika diibaratkan komputer?", "Apa itu Dokter spesialis
-        // anak?" out of an analogy in material about LLMs. Both were valid
-        // definitions by every structural rule and neither was worth
-        // remembering, because deciding that needs the material understood.
-        //
-        // Measured before choosing this over deleting the path: it makes 5
-        // cards out of 13 test materials, so this asks for a tap on fewer than
-        // one card per two notes. The model's own cards are untouched — they
-        // have the Verifier, and they are not what comes out wrong.
-        //
-        // A frequency rule was tried first, on the theory that a term worth a
-        // card is one the material keeps using while an analogy is mentioned
-        // once. Measured on the same 13: Latency, Throughput and Garbage
-        // collection each appear exactly once, and all three are good cards.
-        // The bands overlap, as they did in 17.3.
-        var waiting = 0
-        for card in accepted where DefinitionCards.made(card) {
-            card.state = .pending
-            waiting += 1
-        }
-        if waiting > 0 {
-            AppLog.agent.notice("\(waiting) card(s) waiting for approval, note=\(noteID)")
-        }
-
         for card in accepted {
             // Setting one side is enough: SwiftData maintains the inverse, so
             // appending to `note.cards` and inserting separately were both

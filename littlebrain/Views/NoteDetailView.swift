@@ -44,38 +44,8 @@ struct NoteDetailView: View {
                 .focused($isTyping)
             }
 
-            // The one path with no judgement in it, asking for the user's.
-            //
-            // `DefinitionCards` cuts "X adalah Y" straight out of the material
-            // with no model involved, which is why its answers can never be
-            // invented — and also why it cannot tell a definition worth
-            // keeping from an analogy. "Apa itu Dokter spesialis anak?" came
-            // out of material about LLMs and passed every structural rule
-            // there is. Deciding that needs the material understood, and the
-            // only thing on the device that understands it is the model that
-            // must not be asked to grade its own output (17).
-            //
-            // So it asks. Cheaply: measured at 5 cards across 13 materials,
-            // this is under one tap per two notes, and the model's own cards
-            // never appear here.
-            if !waitingCards.isEmpty {
-                Section {
-                    ForEach(waitingCards) { card in
-                        WaitingCardRow(
-                            card: card,
-                            approve: { approve(card) },
-                            discard: { delete(card) }
-                        )
-                    }
-                } header: {
-                    Text("Menunggu persetujuan")
-                } footer: {
-                    Text("Kartu ini dipotong langsung dari materimu tanpa model, jadi kadang yang terambil bukan intinya. Yang kamu simpan masuk ke review; yang kamu buang hilang.")
-                }
-            }
-
             Section("Kartu") {
-                ForEach(readyCards) { card in
+                ForEach(sortedCards) { card in
                     Button {
                         editor = CardEdit(card: card)
                     } label: {
@@ -204,43 +174,6 @@ struct NoteDetailView: View {
         note.cards.sorted { ($0.leitnerBox, $0.question) < ($1.leitnerBox, $1.question) }
     }
 
-    /// Cards that have not been let into the deck yet.
-    private var waitingCards: [Card] {
-        sortedCards.filter { $0.state == .pending }
-    }
-
-    /// Everything else, which is what the section has always shown. Filtered
-    /// rather than assumed: a card can also be `snoozed` or `superseded`, and
-    /// those belong in the list the way they always did.
-    private var readyCards: [Card] {
-        sortedCards.filter { $0.state != .pending }
-    }
-
-    /// Lets a card into the deck.
-    ///
-    /// Nothing else has to be told: every screen that shows a card filters on
-    /// `.active`, and `HomeView` watches the set of active ids, so the
-    /// reminders reschedule themselves the moment this saves.
-    private func approve(_ card: Card) {
-        let wasDue = card.nextReviewAt
-        card.state = .active
-        // The clock starts when the card is let in, not when it was cut. A
-        // note approved three days later would otherwise arrive already
-        // overdue, which is a review the user never postponed.
-        card.nextReviewAt = LeitnerScheduler.nextReviewDate(forBox: card.leitnerBox)
-        do {
-            try context.save()
-        } catch {
-            // Put back exactly as it was rather than half let in: the row
-            // stays where it was and the tap can be made again.
-            card.state = .pending
-            card.nextReviewAt = wasDue
-            AppLog.queue.error("Card approve failed: \(error.localizedDescription)")
-            return
-        }
-        AppLog.queue.notice("Card approved id=\(card.id)")
-    }
-
     private var sourceLabel: String {
         switch note.sourceType {
         case .screenshot: return "Screenshot"
@@ -266,46 +199,6 @@ struct NoteDetailView: View {
 struct CardEdit: Identifiable {
     let id = UUID()
     let card: Card?
-}
-
-/// A card asking to be let in, with what it would ask and what it would
-/// answer.
-///
-/// The answer is shown, and that is the point of the row. "Apa itu Dokter
-/// spesialis anak?" is not obviously wrong until you see it answered out of
-/// material about language models — the judgement this asks for takes a glance
-/// only when there is something to glance at.
-private struct WaitingCardRow: View {
-    let card: Card
-    let approve: () -> Void
-    let discard: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(card.question)
-                .fontWeight(.medium)
-            Text(card.answer)
-                .font(.callout)
-                .foregroundStyle(.secondary)
-
-            HStack(spacing: 10) {
-                Button(action: approve) {
-                    Label("Simpan", systemImage: "checkmark")
-                        .frame(maxWidth: .infinity)
-                }
-                .tint(.green)
-                Button(role: .destructive, action: discard) {
-                    Label("Buang", systemImage: "trash")
-                        .frame(maxWidth: .infinity)
-                }
-            }
-            // Borderless, because a row in a List turns into one big button
-            // otherwise and either tap fires whichever the row decided on.
-            .buttonStyle(.borderless)
-            .controlSize(.small)
-        }
-        .padding(.vertical, 4)
-    }
 }
 
 private struct CardRow: View {

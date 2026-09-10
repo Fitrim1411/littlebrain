@@ -483,7 +483,7 @@ keluaran model yang dibuang.
 
 ---
 
-## Percobaan 8 — menilai kartu definisi dengan menghitung. **Gugur, lalu diganti gerbang persetujuan.**
+## Percobaan 8 — menyaring kartu definisi. **Dua cara dicoba, dua-duanya dikembalikan.**
 
 Diamati di perangkat, materi tentang LLM versus AI:
 
@@ -518,20 +518,35 @@ UUID                 4x
 Definisi yang benar di materi ini juga cuma disebut sekali. Bandnya tumpang
 tindih, persis seperti 17.3 dan seperti kalibrasi echo. Tidak dipasang.
 
-### Yang dipasang: `CardState.pending` untuk jalur ini saja
+### Cara kedua: gerbang persetujuan. **Dibangun, dipakai, dikembalikan.**
 
-Kartu `DefinitionCards` masuk sebagai `pending` dan menunggu satu tap di layar
-catatan. Kartu model tidak berubah — Verifier sudah memeriksanya, dan bukan itu
-yang keluar salah.
+Kartu `DefinitionCards` masuk sebagai `CardState.pending` dan menunggu satu tap
+di layar catatan; kartu model tidak berubah. Di atas kertas ini murah, dan
+angkanya mendukung: **`DefinitionCards` menghasilkan 5 kartu dari 13 materi**,
+jadi kurang dari satu tap per dua catatan. Pipanya bahkan sudah ada — setiap
+layar, notifikasi, kotak Leitner, dan ScheduleAgent sudah menyaring
+`state == .active`.
 
-Alasan ini murah, dan itu terukur: **`DefinitionCards` menghasilkan 5 kartu dari
-13 materi.** Kurang dari satu tap per dua catatan. Pengukuran yang sama juga
-menjawab kenapa jalur ini tidak dibuang saja meski satu-satunya sumber kartu
-ngawur yang pernah teramati — ia tetap satu-satunya yang memberi kartu "Apa itu
-X?", bentuk yang diminta pengguna dan yang tiga percobaan sisi model gagal
-menghasilkan (percobaan 1-3).
+**Dicoba di perangkat, dan rasanya salah.** Kata penggunanya sendiri: *"ternyata
+kalau nunggu persetujuan tuh aneh."* Alasannya tidak muncul di angka mana pun.
+Yang dijanjikan app ini adalah materi masuk dan kartu keluar; sebuah kotak
+masuk berisi kartu yang belum jadi kartu memindahkan pekerjaan kembali ke
+pengguna, di layar yang seharusnya sudah selesai. Lima kartu per tiga belas
+materi ternyata bukan ukuran yang menentukan — yang menentukan adalah setiap
+catatan jadi punya dua keadaan, dan salah satunya menuntut sesuatu.
 
-**Batas jujurnya.** Ini bukan pengukuran kualitas, dan tidak menaikkan angka
-rubrik apa pun. Yang berubah: kartu yang tidak bisa dinilai kode sekarang
-dinilai orang yang sudah membaca materinya, sebelum masuk dek — bukan sesudah
-muncul di review.
+Dikembalikan seluruhnya. Kartu definisi kembali langsung aktif.
+
+### Yang tersisa sesudah dua-duanya gugur
+
+Kartu ngawur sesekali **tetap mungkin**, dan itu diterima dengan sadar. Yang
+sudah terpasang dan tetap bekerja adalah aturan struktural di
+`DefinitionCards.split` — satu "adalah" per kalimat, batas panjang istilah,
+penyaringan baris tabel, kata pembuka klausa. Aturan itu menangkap bentuk yang
+salah; yang lolos adalah kalimat yang bentuknya benar tapi isinya bukan inti
+catatan, dan memisahkan itu butuh memahami materinya.
+
+**Batas jujurnya, dan ini yang harus disebut kalau ditanya:** tidak ada angka
+di dokumen ini yang mengukur seberapa sering itu terjadi. Yang ada cuma
+pengamatan — dua kartu ngawur dalam seluruh pemakaian yang tercatat, keduanya
+dari jalur ini, dan keduanya bisa dijelaskan sesudahnya.

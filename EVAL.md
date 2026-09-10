@@ -550,3 +550,68 @@ catatan, dan memisahkan itu butuh memahami materinya.
 di dokumen ini yang mengukur seberapa sering itu terjadi. Yang ada cuma
 pengamatan — dua kartu ngawur dalam seluruh pemakaian yang tercatat, keduanya
 dari jalur ini, dan keduanya bisa dijelaskan sesudahnya.
+
+---
+
+## Percobaan 9 — kedalaman pertanyaan dipindah ke `@Guide`. **Belum terukur.**
+
+Keluhan penggunanya: *"bisa gak kalimat pertanyaannya yang berbobot gitu loh,
+3B kan gak sebodoh itu."* Angkanya membenarkan keluhan itu — kedalaman ≥ 2
+bertahan di **33%** sejak baseline, ambangnya 60%.
+
+Sesudah dibaca ulang, ternyata **tidak ada satu pun instruksi soal kedalaman di
+mana pun**. `capture.txt` cuma bilang "satu ide per kartu"; `@Guide` pada field
+`question` cuma menyebut batas 120 karakter. Model tidak pernah disuruh
+menanyakan sebab atau cara, jadi ia menanyakan nama — dan itu yang termurah.
+
+**Ditaruh di `@Guide`, bukan di `capture.txt`, dan itu seluruh isi percobaan
+ini.** Dua bukti di berkas ini menunjuk ke tempat yang sama:
+
+- Percobaan 1: larangan di prosa **menaikkan** perilaku yang dilarang, 5 → 6
+- Ringkasan pernah keluar Inggris sampai aturan bahasanya pindah ke `@Guide`;
+  guide adalah yang dibaca model sambil mengisi field itu
+
+Kalimatnya juga positif, bukan larangan: *"ask why something happens or how it
+works whenever the material explains that; ask what something is when it does
+not."* Larangan memberi model kata yang menonjol tanpa bentuk yang bisa
+dihasilkan; perintah memberi bentuk.
+
+**Anak kalimat "whenever the material explains that" menanggung beban.**
+Menyuruh model mencari sebab dari materi yang tidak menyebut sebab sama dengan
+menyuruhnya mengarang, dan itu `answerNotInSource` — aturan pembunuh kartu
+nomor dua di audit. Kedalaman dan keterikatan pada materi memang tarik-menarik
+di sini. Risikonya nyata: kartu bisa jadi **lebih sedikit**, bukan lebih dalam.
+
+### Alat ukurnya, karena rubrik tidak bisa menjawab ini
+
+Skor kedalaman dinilai tangan, dan derau antar-jalan 2,08 poin sementara efek
+yang dicari sekitar satu poin. Jadi ditambah satu hitungan mesin di ringkasan
+`EvalRunnerTests`, sejalan dengan pembelahan di 15C.4:
+
+```
+menanya sebab/cara   : n dari m   (bandingkan antar-jalan)
+```
+
+Dihitung dari kata tanyanya — *mengapa, kenapa, bagaimana, why, how* — bukan
+dari penilaian. `how many`, `how much`, `how long`, `how often` tidak dihitung:
+itu fakta permukaan yang memakai kata tanya sebab.
+
+**Bukan aturan, dan sengaja tidak ditaruh di `Verifier`.** Pertanyaan permukaan
+bisa jadi kartu yang bagus — "Berapa lama satu context switch?" layak diingat —
+jadi tidak ada yang ditolak karena ini. Ia alat ukur, bukan penjaga.
+
+**Yang harus dilakukan sebelum percobaan ini boleh disebut berhasil:** jalankan
+`EvalRunnerTests` di perangkat, catat `menanya sebab/cara` dan `kartu total`
+berdampingan. Naiknya kedalaman yang dibayar dengan turunnya jumlah kartu bukan
+kemenangan.
+
+### Lubang di penelusurannya, disebut supaya tidak menipu nanti
+
+`AgentInstructions.version` dihitung dari panjang `capture.txt`, dan percobaan
+ini **tidak menyentuh berkas itu** — perubahannya di `@Guide` pada
+`CardSchema.swift`. Jadi jalan sebelum dan sesudah percobaan ini sama-sama
+dilaporkan `capture-1756`, di ringkasan eval maupun di jejak tiap kartu.
+
+Tidak ditambal dengan menaikkan versi palsu: yang menghasilkan kartu memang
+dua hal, dan cuma satu yang punya nomor. Yang membedakan kedua jalan adalah
+tanggal dan commit-nya, dan itu dicatat di sini.

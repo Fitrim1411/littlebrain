@@ -180,6 +180,33 @@ struct EvalRunnerTests {
     /// properties of the cards that survived, so a regression shows up as a
     /// number that stopped being zero rather than as an average that drifted.
     @MainActor
+    /// Whether a question asks for a reason or a mechanism rather than a label.
+    ///
+    /// The rubric scores depth by hand (15C.2), and a hand-scored average
+    /// drowns in the 2.08 point run-to-run noise that 15C.4 was written
+    /// about. The question's own stem does not drown: it is counted, not
+    /// judged, so a change to the schema guide can be compared between runs
+    /// the way the ya/tidak count already is.
+    ///
+    /// **Not a rule, and deliberately not in `Verifier`.** A surface question
+    /// can be an excellent card — "Berapa lama satu context switch?" is worth
+    /// remembering — so nothing rejects on this. It is an instrument, and it
+    /// lives with the other instruments.
+    private func asksForReasoning(_ question: String) -> Bool {
+        let words = question.lowercased()
+            .split(whereSeparator: { !$0.isLetter })
+            .map(String.init)
+
+        if words.contains(where: ["mengapa", "kenapa", "bagaimana", "why"].contains) {
+            return true
+        }
+        // "How" alone is a mechanism; "how many" and "how long" are surface
+        // facts wearing a reasoning stem.
+        guard let how = words.firstIndex(of: "how") else { return false }
+        let next = words.count > how + 1 ? words[how + 1] : ""
+        return !["many", "much", "long", "often"].contains(next)
+    }
+
     private func report(
         _ cards: [Card], emptyCases: Int, total: Int, mixedCases: Int, choiceCases: Int
     ) {
@@ -194,6 +221,7 @@ struct EvalRunnerTests {
                 && measured.added <= Verifier.echoNewWords
         }
         let overlong = cards.filter { $0.question.count > Verifier.maximumQuestionLength }
+        let reasoning = cards.filter { asksForReasoning($0.question) }
 
         print("""
 
@@ -203,6 +231,7 @@ struct EvalRunnerTests {
             pilihan ganda        : \(cards.filter { $0.format == .multipleChoice }.count) dari \(cards.count)
             kasus ada MC         : \(choiceCases) dari \(total - emptyCases) yang berkartu
             kasus dua format     : \(mixedCases) dari \(total - emptyCases) yang berkartu
+            menanya sebab/cara   : \(reasoning.count) dari \(cards.count)   (bandingkan antar-jalan)
             kartu ya/tidak       : \(guessable.count)   (harus 0)
             opsi kembar          : \(repeatedOptions.count)   (harus 0)
             jawaban mengulang    : \(restating.count)   (harus 0)

@@ -41,7 +41,26 @@ struct GeneratedCard {
     @Guide(description: "flashcard or multipleChoice")
     var format: GeneratedCardFormat
 
-    @Guide(description: "The question. Under 120 characters so it fits a notification banner.")
+    /// The depth instruction lives here rather than in `capture.txt`, and the
+    /// placement is the whole point.
+    ///
+    /// A prohibition in the instructions was measured and it backfired:
+    /// forbidding yes/no questions in prose took them from five to six, and
+    /// brought back word for word the question the ban was written against
+    /// (EVAL.md, percobaan 1). A field-level guide is the one thing that has
+    /// worked — the summary came back English until the language rule moved
+    /// into the guide above, because a guide is what the model reads while
+    /// filling this field.
+    ///
+    /// Positive rather than prohibitive for the same reason. "Never ask what
+    /// something is called" gives a small model the salient words and no
+    /// shape to produce; "ask why or how" gives it one.
+    ///
+    /// **The clause about the material is load-bearing, not politeness.**
+    /// Asking for reasons from material that states none is asking it to
+    /// invent them, which is `answerNotInSource` and the commonest way a card
+    /// dies. Depth and grounding pull against each other here.
+    @Guide(description: "The question. Ask why something happens or how it works whenever the material explains that; ask what something is when it does not. Under 120 characters so it fits a notification banner.")
     var question: String
 
     @Guide(description: "The correct answer, short.")

@@ -177,14 +177,26 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
             configuration.imagePadding = 8
         }
         if let tint {
-            // Both, the way SwiftUI's `.bordered` with a `.tint` does it: the
-            // fill takes the colour faintly and the label takes it fully.
-            configuration.baseForegroundColor = tint
+            // The fill takes the colour; the label must not. Setting both to
+            // the same colour was the first attempt, on the assumption that
+            // `.bordered()` would use the background faintly the way SwiftUI's
+            // does. It does not — it fills solid, so the word came out green
+            // on green and orange on orange, and both buttons reached a phone
+            // as blank bars.
+            //
+            // Black rather than `.label`, which turns white in dark mode:
+            // white on systemGreen is about 2.3:1, under every contrast floor
+            // there is. Black on either fill is over 9:1, and these two fills
+            // stay bright in both appearances.
+            configuration.baseForegroundColor = .black
             configuration.baseBackgroundColor = tint
         }
 
         let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in action() })
-        button.contentHorizontalAlignment = .leading
+        // Centred for the coloured pair, which is one word on a full-width
+        // bar, and leading for everything else — a multiple choice option is
+        // a sentence, and centred sentences are harder to scan down.
+        button.contentHorizontalAlignment = tint == nil ? .leading : .center
         button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
         buttons.addArrangedSubview(button)
     }

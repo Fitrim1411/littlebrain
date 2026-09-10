@@ -28,8 +28,44 @@ import OSLog
 enum CardRepair {
     /// Everything the store needs done before a card can be shown or answered.
     static func run(context: ModelContext) {
+        removeOrphans(context: context)
         activateWaitingCards(context: context)
         alignOptions(context: context)
+    }
+
+    /// Removes cards whose note is gone.
+    ///
+    /// Every screen reaches a card through `note.cards`, so one without a note
+    /// is invisible: it cannot be reviewed, edited, or deleted by hand, and it
+    /// fails the invariant that every card belongs to a note — which in DEBUG
+    /// takes the app down the moment anything touches it. Two arrived inside a
+    /// queued answer and did exactly that.
+    ///
+    /// Its history is not lost with it. `ReviewLog` keeps its own `cardID` and
+    /// outlives the card on purpose (15D.6), which is the same reason deleting
+    /// a note keeps its logs.
+    ///
+    /// Safe to run even while a capture is in flight, and that is worth
+    /// stating because it looks unsafe. `CaptureAgent.save` builds its cards
+    /// and sets `card.note` with no `await` in between, and both it and this
+    /// are on the main actor — so a card halfway through being made can never
+    /// be what this fetch returns.
+    @discardableResult
+    static func removeOrphans(context: ModelContext) -> Int {
+        guard let cards = try? context.fetch(FetchDescriptor<Card>()) else { return 0 }
+
+        let orphans = cards.filter { $0.note == nil }
+        guard !orphans.isEmpty else { return 0 }
+
+        for card in orphans { context.delete(card) }
+        do {
+            try context.save()
+        } catch {
+            AppLog.queue.error("Removing orphan cards failed: \(error.localizedDescription)")
+            return 0
+        }
+        AppLog.queue.notice("Removed \(orphans.count) card(s) with no parent note")
+        return orphans.count
     }
 
     /// Lets in cards left waiting by the approval gate that no longer exists.

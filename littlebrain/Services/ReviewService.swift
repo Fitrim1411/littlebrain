@@ -36,6 +36,20 @@ enum ReviewService {
             AppLog.scheduler.error("Answer for unknown card \(cardID)")
             return .unknownCard
         }
+        // A card whose note is gone has outlived the thing it belonged to, and
+        // that is the same situation as the card being gone: it appears on no
+        // screen, since every one of them reaches cards through `note.cards`.
+        // Recording against it would move a box nobody can see and then trip
+        // the invariant that every card has a note, which in DEBUG is a trap.
+        //
+        // Observed: two answers queued from a notification arrived for cards
+        // left behind this way and took the app down inside `drain`.
+        // `CardRepair.removeOrphans` clears them out; this is what happens in
+        // the moment before it has.
+        guard card.note != nil else {
+            AppLog.scheduler.error("Answer for card with no note \(cardID)")
+            return .unknownCard
+        }
 
         let log = ReviewLog(
             cardID: card.id,

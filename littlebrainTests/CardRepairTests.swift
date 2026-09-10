@@ -48,6 +48,81 @@ struct CardRepairTests {
         return card
     }
 
+    // MARK: - Kartu tanpa induk catatan
+
+    /// Found on a device: two queued answers arrived for cards whose note was
+    /// gone, and the invariant "card has no parent note" took the app down
+    /// inside `AnswerImporter.drain`.
+    @Test func acardWithNoNoteIsRemoved() throws {
+        let context = try makeContext()
+        let orphan = Card(
+            format: .flashcard, state: .active,
+            question: "Apa fungsi utama kernel?",
+            answer: "Mengelola CPU dan RAM",
+            nextReviewAt: Date()
+        )
+        context.insert(orphan)
+        try context.save()
+
+        #expect(CardRepair.removeOrphans(context: context) == 1)
+        #expect(try context.fetch(FetchDescriptor<Card>()).isEmpty)
+    }
+
+    @Test func acardWithANoteIsKept() throws {
+        let context = try makeContext()
+        insert(context, answer: "Empat", options: ["Empat", "Tiga", "Lima"])
+        try context.save()
+
+        #expect(CardRepair.removeOrphans(context: context) == 0)
+        #expect(try context.fetch(FetchDescriptor<Card>()).count == 1)
+    }
+
+    /// Its history outlives it, the same way a deleted note keeps its logs
+    /// (15D.6). Losing the card must not lose what the agent knows about it.
+    @Test func theHistoryOfARemovedOrphanSurvivesIt() throws {
+        let context = try makeContext()
+        let orphan = Card(
+            format: .flashcard, state: .active,
+            question: "Apa fungsi utama kernel?",
+            answer: "Mengelola CPU dan RAM",
+            nextReviewAt: Date()
+        )
+        context.insert(orphan)
+        let log = ReviewLog(
+            cardID: orphan.id, reviewedAt: Date(), result: .forgot,
+            surface: .notification, isScheduled: true, topic: "perangkat", card: orphan
+        )
+        context.insert(log)
+        try context.save()
+
+        CardRepair.removeOrphans(context: context)
+
+        #expect(try context.fetch(FetchDescriptor<ReviewLog>()).count == 1)
+    }
+
+    /// The moment before the sweep has run: an answer queued for an orphan
+    /// must be dropped, not recorded. In DEBUG, recording it traps.
+    @Test func answeringAnOrphanIsRefusedRatherThanRecorded() throws {
+        let context = try makeContext()
+        let orphan = Card(
+            format: .flashcard, state: .active,
+            question: "Apa fungsi utama kernel?",
+            answer: "Mengelola CPU dan RAM",
+            nextReviewAt: Date()
+        )
+        context.insert(orphan)
+        try context.save()
+
+        let outcome = ReviewService.recordAnswer(
+            cardID: orphan.id, result: .remembered, surface: .notification,
+            isScheduled: true, context: context
+        )
+
+        #expect(outcome == .unknownCard)
+        // And nothing was logged against a card no screen can show.
+        #expect(try context.fetch(FetchDescriptor<ReviewLog>()).isEmpty)
+    }
+
     // MARK: - Kartu yang tertinggal menunggu
 
     /// The approval gate existed for a few hours and then came out. Every

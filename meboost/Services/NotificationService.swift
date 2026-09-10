@@ -103,7 +103,7 @@ enum NotificationService {
             guard !dueByThen.isEmpty else { continue }
 
             let content = UNMutableNotificationContent()
-            content.title = "me.boost"
+            content.title = "littlebrain"
             content.body = body(forDueCount: dueByThen.count)
             content.sound = .default
             content.categoryIdentifier = NotificationPayload.categoryIdentifier
@@ -169,7 +169,7 @@ enum NotificationService {
         }
 
         let content = UNMutableNotificationContent()
-        content.title = "me.boost"
+        content.title = "littlebrain"
         content.body = "Notifikasi uji. Tekan lama untuk menjawab di sini."
         content.sound = .default
         content.categoryIdentifier = NotificationPayload.categoryIdentifier
@@ -211,7 +211,7 @@ enum NotificationService {
         case .notDetermined:
             return .canAsk("Pengingat belum dinyalakan, jadi kartunya menunggu tanpa ada yang memberitahumu.")
         case .denied:
-            return .mustOpenSettings("Notifikasi untuk me.boost dimatikan, jadi pengaturan di bawah ini belum berpengaruh. Nyalakan lewat Pengaturan iOS.")
+            return .mustOpenSettings("Notifikasi untuk littlebrain dimatikan, jadi pengaturan di bawah ini belum berpengaruh. Nyalakan lewat Pengaturan iOS.")
         @unknown default:
             return .granted
         }

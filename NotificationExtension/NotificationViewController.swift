@@ -77,7 +77,7 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
         guard let card = cards[safe: index] else {
             progressLabel.text = nil
             questionLabel.text = cards.isEmpty
-                ? "Tidak ada kartu di notifikasi ini. Buka me.boost untuk review."
+                ? "Tidak ada kartu di notifikasi ini. Buka littlebrain untuk review."
                 : "Selesai. Jawabanmu tersimpan."
             resize()
             return

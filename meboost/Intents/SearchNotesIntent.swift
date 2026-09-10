@@ -7,7 +7,7 @@ import AppIntents
 import Foundation
 import OSLog
 
-/// "Cari catatan di me.boost" (16).
+/// "Cari catatan di littlebrain" (16).
 ///
 /// Read-only, and the one intent that answers without opening the app: a
 /// question deserves an answer where it was asked. Returns entities as well as

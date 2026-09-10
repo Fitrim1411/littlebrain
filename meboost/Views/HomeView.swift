@@ -31,7 +31,7 @@ struct HomeView: View {
                     noteList
                 }
             }
-            .navigationTitle("me.boost")
+            .navigationTitle("littlebrain")
             .searchable(text: $search, prompt: "Cari catatan")
             // An alert rather than a section, because the case this exists for
             // is a user who shared several things and now has *no* notes —
@@ -125,7 +125,7 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Label("Menambah materi sendiri", systemImage: "square.and.arrow.up")
                             .font(.subheadline.weight(.semibold))
-                        Text("Blok teks di app mana pun — Safari, Notes, chat — lalu Bagikan → me.boost. Screenshot juga bisa; tulisannya dibaca otomatis.")
+                        Text("Blok teks di app mana pun — Safari, Notes, chat — lalu Bagikan → littlebrain. Screenshot juga bisa; tulisannya dibaca otomatis.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
@@ -245,7 +245,7 @@ struct HomeView: View {
             ContentUnavailableView(
                 "Belum ada catatan",
                 systemImage: "tray",
-                description: Text("Blok teks di app lain, lalu bagikan ke me.boost.")
+                description: Text("Blok teks di app lain, lalu bagikan ke littlebrain.")
             )
         } else if filteredNotes.isEmpty {
             // Not ContentUnavailableView.search: its wording follows the device

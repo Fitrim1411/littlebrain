@@ -8,7 +8,7 @@ import SwiftData
 import Foundation
 import OSLog
 
-/// "Mulai review di me.boost" (16).
+/// "Mulai review di littlebrain" (16).
 ///
 /// Opens the app straight into a session rather than onto the note list, using
 /// the same router the notification tap uses — so there is one way in, and it
@@ -16,7 +16,7 @@ import OSLog
 struct StartReviewIntent: AppIntent {
     static let title: LocalizedStringResource = "Mulai review"
     static let description = IntentDescription(
-        "Buka me.boost langsung ke sesi review kartu yang jatuh tempo.",
+        "Buka littlebrain langsung ke sesi review kartu yang jatuh tempo.",
         categoryName: "Review"
     )
 

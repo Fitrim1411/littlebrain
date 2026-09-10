@@ -59,7 +59,7 @@ struct CaptureQueueTests {
     // MARK: - The failure the share sheet used to lie about
 
     /// `enqueue` reports whether the entry is really there, and this is what
-    /// `ShareViewController` now checks before saying "Tersimpan di me.boost".
+    /// `ShareViewController` now checks before saying "Tersimpan di littlebrain".
     @Test func enqueueReportsSuccessWhenTheEntryIsReallyThere() {
         let capture = PendingCapture(rawText: "Materi yang tersimpan.", sourceType: .text)
         #expect(CaptureQueue.enqueue(capture))

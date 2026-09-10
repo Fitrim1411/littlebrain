@@ -50,10 +50,10 @@ final class ShareViewController: UIViewController {
         // thing this sheet must never do is say it saved something it did
         // not (20).
         guard CaptureQueue.enqueue(capture) else {
-            show("Gagal menyimpan ke me.boost.\nBuka apnya sekali, lalu bagikan lagi.", showClose: true)
+            show("Gagal menyimpan ke littlebrain.\nBuka apnya sekali, lalu bagikan lagi.", showClose: true)
             return
         }
-        show("Tersimpan di me.boost", showClose: false)
+        show("Tersimpan di littlebrain", showClose: false)
 
         // Count the confirmation from when the sheet is actually on screen,
         // otherwise it is spent on the presentation animation.

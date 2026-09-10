@@ -7,7 +7,7 @@ import AppIntents
 import Foundation
 import OSLog
 
-/// "Simpan catatan di me.boost" (16).
+/// "Simpan catatan di littlebrain" (16).
 ///
 /// Writes to the App Group queue rather than to SwiftData, and that is not
 /// caution for its own sake. An intent may be performed while the app is not
@@ -21,7 +21,7 @@ import OSLog
 struct SaveNoteIntent: AppIntent {
     static let title: LocalizedStringResource = "Simpan catatan"
     static let description = IntentDescription(
-        "Simpan teks sebagai catatan baru. Kartunya dibuat saat me.boost dibuka.",
+        "Simpan teks sebagai catatan baru. Kartunya dibuat saat littlebrain dibuka.",
         categoryName: "Catatan"
     )
 
@@ -49,6 +49,6 @@ struct SaveNoteIntent: AppIntent {
         // Length, never content (16).
         AppLog.queue.notice("Intent queued a capture, chars=\(trimmed.count)")
 
-        return .result(dialog: "Tersimpan. Kartunya dibuat begitu me.boost terbuka.")
+        return .result(dialog: "Tersimpan. Kartunya dibuat begitu littlebrain terbuka.")
     }
 }

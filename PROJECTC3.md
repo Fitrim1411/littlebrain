@@ -642,12 +642,20 @@ yang menulis ke antrian yang sama.
 menempel di layar utama dan terlihat terus, jadi jawaban yang kelihatan sebelum
 kamu berusaha mengingat mengubah review jadi membaca.
 
-Tapi jawabannya tampil **sesudah** tombol Ingat/Lupa ditekan, selama 15 detik,
-lalu widget lanjut sendiri ke kartu berikutnya. Tanpa itu ada lubang: kamu
+Tapi jawaban kartu yang **barusan** dijawab tampil sebagai satu baris **di
+atas pertanyaan berikutnya**, bukan menggantikannya. Tanpa itu ada lubang: kamu
 bilang ingat dan tidak pernah diberi tahu apakah benar, jadi kartu yang salah
 diingat naik satu kotak. Review yang tidak pernah mengoreksi adalah penilaian
-diri sendiri — hal yang justru mau digantikan spaced repetition. Urutannya yang
-membuat ini aman: jawabannya baru muncul setelah kamu terlanjur memilih.
+diri sendiri — hal yang justru mau digantikan spaced repetition.
+
+Dua hal berbeda yang membuatnya aman: baris itu milik kartu yang **sudah**
+dijawab, jadi tidak membocorkan apa pun tentang pertanyaan di bawahnya; dan ia
+baru muncul sesudah tap, jadi tidak bisa dibaca menggantikan mengingat.
+
+**Tidak ada jeda.** Pertanyaan berikutnya datang di tap yang sama. Versi
+pertama menahan kartu berikutnya 15 detik, dan itu salah untuk cara widget
+dipakai — orang menap beberapa kartu berturut-turut di waktu senggang, dan
+hitungan mundur di antaranya mengubah kebiasaan jadi antrean.
 
 ---
 

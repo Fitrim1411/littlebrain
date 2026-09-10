@@ -12,6 +12,11 @@ import Foundation
 /// You recalled a card in your head, tapped "Ingat", and the box moved. A card
 /// you had misremembered was filed as remembered, and nothing ever corrected
 /// it — which is self-assessment, the thing spaced repetition replaces.
+///
+/// The answer now sits above the *next* question rather than in place of it.
+/// The first attempt held the next card back for fifteen seconds, which was
+/// wrong for how the widget is used: someone with a spare minute taps through
+/// several in a row, and a countdown between them makes that a wait.
 @Suite("Jawaban yang muncul sesudah tap di widget")
 struct WidgetRevealTests {
 
@@ -129,14 +134,35 @@ struct WidgetRevealTests {
     }
 
     /// A clock that moved between the tap and the read. Without the lower
-    /// bound this would pin the answer up on every refresh for the next
-    /// fifteen seconds of a timestamp that never arrives.
+    /// bound this would pin the answer up on every refresh for the whole
+    /// window of a timestamp that never arrives.
     @Test("Cap waktu dari masa depan diabaikan")
     func aTimestampFromTheFutureIsIgnored() {
         let now = Date()
         let ahead = answer(card, secondsAgo: -30, now: now)
 
         #expect(WidgetReveal.current(answers: [ahead], cards: [card], now: now) == nil)
+    }
+
+    /// What makes showing it safe at all: it is always a card already
+    /// answered, so it can never be the card being asked underneath it. The
+    /// view relies on this and cannot check it.
+    @Test("Yang ditampilkan selalu kartu yang sudah dijawab")
+    func whatIsShownIsAlwaysACardAlreadyAnswered() {
+        let now = Date()
+        let next = WidgetCard(
+            id: UUID(), question: "Lewat apa router menerima data?",
+            answer: "kabel", leitnerBox: 1
+        )
+        // Only the first has been answered; `next` is what the widget asks.
+        let answers = [answer(card, secondsAgo: 2, now: now)]
+
+        let checked = try! #require(
+            WidgetReveal.current(answers: answers, cards: [card, next], now: now)
+        )
+
+        #expect(answers.contains { $0.cardID == checked.card.id })
+        #expect(checked.card.id != next.id)
     }
 
     @Test("Antrean kosong berarti tidak ada yang ditampilkan")

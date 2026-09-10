@@ -57,10 +57,11 @@ struct DueCardProvider: TimelineProvider {
         // `WidgetRefresh.reload`. A timed refresh would only redraw the same
         // card at a cost in battery.
         //
-        // The one thing that does end on a clock is the answer shown after a
-        // tap, so it is carried as a second entry dated when it stops rather
-        // than as a refresh policy. WidgetKit renders that one when its date
-        // arrives, and nothing has to wake up to make it happen.
+        // The one thing that does end on a clock is the line showing the last
+        // answer, so it is carried as a second entry dated when it stops
+        // rather than as a refresh policy. WidgetKit renders that one when its
+        // date arrives, and nothing has to wake up to make it happen. It holds
+        // up no card: the question underneath it is already the next one.
         let now = Date()
         let current = entry(now: now)
         var entries = [current]
@@ -99,49 +100,35 @@ struct DueCardView: View {
     let entry: DueCardEntry
 
     var body: some View {
-        // Checked first: the tap that produced it was the most recent thing
-        // the user did here, and the next card can wait fifteen seconds.
-        if let checked = entry.checked {
-            reveal(checked)
-        } else if let card = entry.card {
+        if let card = entry.card {
             question(card)
         } else {
             empty
         }
     }
 
-    /// The answer, after the tap that committed to a recall.
-    private func reveal(_ checked: WidgetReveal.Checked) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            // Words and an icon, never colour alone (15J.3).
-            Label(
-                checked.remembered ? "Kamu bilang ingat" : "Kamu bilang lupa",
-                systemImage: checked.remembered
+    /// The answer to the card that was just tapped, above the next question.
+    ///
+    /// It belongs to a card already answered, so it gives nothing away about
+    /// the one underneath it — and it costs no wait, which is the whole reason
+    /// it lives here instead of on a screen of its own.
+    @ViewBuilder
+    private func lastAnswer(_ checked: WidgetReveal.Checked) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            // Icon and colour, and the words carry it on their own (15J.3):
+            // this line is the answer, not a verdict that needs decoding.
+            Image(
+                systemName: checked.remembered
                     ? "checkmark.circle.fill" : "arrow.uturn.left.circle.fill"
             )
-            .font(.caption2.weight(.medium))
             .foregroundStyle(checked.remembered ? .green : .orange)
 
-            Text(checked.card.question)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .lineLimit(family == .systemSmall ? 1 : 2)
-
             Text(checked.card.answer)
-                .font(family == .systemSmall ? .caption : .subheadline)
-                .fontWeight(.medium)
-                .minimumScaleFactor(0.7)
-                .lineLimit(family == .systemSmall ? 4 : 3)
-
-            Spacer(minLength: 0)
-
-            if entry.remaining > 0 {
-                Text("\(entry.remaining) menunggu")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .font(.caption2)
     }
 
     private func question(_ card: WidgetCard) -> some View {
@@ -153,6 +140,11 @@ struct DueCardView: View {
             }
             .font(.caption2)
             .foregroundStyle(.secondary)
+
+            if let checked = entry.checked {
+                lastAnswer(checked)
+                Divider()
+            }
 
             Text(card.question)
                 .font(family == .systemSmall ? .caption : .subheadline)
@@ -198,6 +190,12 @@ struct DueCardView: View {
                 .font(.caption)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
+            // The last card of a sitting still gets its answer. Without this
+            // the one card you finish on is the one you never hear back about.
+            if let checked = entry.checked {
+                lastAnswer(checked)
+                    .multilineTextAlignment(.center)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

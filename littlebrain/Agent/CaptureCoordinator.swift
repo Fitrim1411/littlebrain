@@ -218,7 +218,13 @@ extension CaptureAgent.Outcome {
             "Pertanyaannya menanyakan berapa, tapi jawabannya nama sebuah istilah, bukan angka"
         case .perishableAnswer:
             "Jawabannya berupa harga atau jam, dan itu bukan sesuatu yang perlu dihafal"
-        case .overCardLimit, .none:
+        // Not a fault, and it only ever reaches the trace: a note cannot lose
+        // every card this way, so `allRejected` can never name it. Saying
+        // "tidak lolos pemeriksaan" for a cap the app itself set read as the
+        // guard having objected to cards it never looked at.
+        case .overCardLimit:
+            "Sisanya melebihi batas \(Verifier.maximumCardsPerNote) kartu per catatan"
+        case .none:
             "Kartunya tidak lolos pemeriksaan"
         }
     }

@@ -162,14 +162,36 @@ struct CaptureCoordinatorTests {
         #expect(outcome.hasSuffix(CaptureAgent.Outcome.cause(nil)))
     }
 
-    /// The successful half is untouched: it counts, it does not explain.
-    @Test func aTraceThatKeptCardsCountsThem() {
+    /// Nothing was thrown away, so there is nothing to explain.
+    @Test func aTraceThatKeptEveryCardJustCountsThem() {
         #expect(CaptureAgent.traceOutcome(saved: 2, rejection: nil) == "2 kartu dibuat")
-        // A reason can survive a partial run — the first pass may have been
-        // rejected and the retry saved something. It is not news here.
-        #expect(
-            CaptureAgent.traceOutcome(saved: 1, rejection: .answerNotInSource) == "1 kartu dibuat"
-        )
+    }
+
+    /// The half that used to say nothing, and the commonest one by far.
+    ///
+    /// This test asserted the opposite until a user opened the trace on a note
+    /// that kept one card of six and had to ask why. "It is not news here" was
+    /// the comment standing where this one is, and it was wrong: the row is
+    /// the only place the reason could have been, and the alternative was
+    /// reading OSLog in the log viewer.
+    @Test func aPartialTraceNamesWhatKilledTheRest() {
+        let outcome = CaptureAgent.traceOutcome(saved: 1, rejection: .answerNotInSource)
+
+        #expect(outcome.hasPrefix("1 kartu dibuat"))
+        #expect(outcome.contains(CaptureAgent.Outcome.cause(.answerNotInSource)))
+    }
+
+    /// The card cap is not an objection to a card.
+    ///
+    /// A note can never lose all of its cards this way — the cap only fires
+    /// once `maximumCardsPerNote` have already been kept — so it appears on
+    /// partial rows only, where the shared "tidak lolos pemeriksaan" wording
+    /// blamed the guard for cards it had never looked at.
+    @Test func hittingTheCardCapIsNotReportedAsAFailedCheck() {
+        let outcome = CaptureAgent.traceOutcome(saved: 5, rejection: .overCardLimit)
+
+        #expect(outcome.contains("batas"))
+        #expect(!outcome.contains("tidak lolos"))
     }
 
     // MARK: - Getting out of an empty note (20)

@@ -306,18 +306,26 @@ struct CaptureAgent {
 
     /// What the trace row says happened.
     ///
-    /// The row beneath it already reads "0 lolos dari 6", so the count is not
+    /// The row beneath it already reads "1 lolos dari 6", so the count is not
     /// the missing half — the reason is. This used to say only "Semua kartu
     /// tersaring Verifier" while the reason sat in a variable one line away,
     /// and on the screen the demo actually opens (15I.3 step 2) that reads as
     /// the app having failed rather than as the guard having worked. The two
     /// are the same event and the opposite impression.
     ///
+    /// **The reason is named whenever anything was thrown away, not only when
+    /// everything was.** Naming it only at zero was the more common half left
+    /// silent: a note that keeps one card of six is the ordinary outcome, and
+    /// it is the one where the user asks why. They had to open the log viewer
+    /// and read OSLog to find an answer the app already held — a dead end on
+    /// the screen built to explain the agent (20).
+    ///
     /// Worded through `Outcome.cause` rather than beside it, so the note
     /// screen and the trace can never come to disagree about why.
     static func traceOutcome(saved: Int, rejection: Verifier.Rejection?) -> String {
-        guard saved == 0 else { return "\(saved) kartu dibuat" }
-        return "Semua tersaring Verifier: \(Outcome.cause(rejection))"
+        guard saved > 0 else { return "Semua tersaring Verifier: \(Outcome.cause(rejection))" }
+        guard let rejection else { return "\(saved) kartu dibuat" }
+        return "\(saved) kartu dibuat. Sisanya tersaring: \(Outcome.cause(rejection))"
     }
 
     /// What to say when the Verifier objected to nothing and the model just

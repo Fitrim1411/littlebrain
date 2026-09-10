@@ -1,9 +1,9 @@
-# me.boost
+# littlebrain
 
 Agentic iOS app yang menangkap hasil bacaan dan mengubahnya menjadi materi
 active recall dengan spaced repetition.
 
-Memory Boost — agent yang menjaga apa yang kamu baca tetap menempel.
+Otak kecil di saku — agent yang menjaga apa yang kamu baca tetap menempel.
 
 ---
 
@@ -85,7 +85,7 @@ seleksi user adalah sinyal yang tidak bisa dihasilkan parsing otomatis.
 
 ### 3.1 Share Sheet teks terpilih — jalur utama
 
-User memblok teks di app mana pun, tap Share, pilih me.boost. Teks masuk apa
+User memblok teks di app mana pun, tap Share, pilih littlebrain. Teks masuk apa
 adanya.
 
 **Kenapa ini jalur utama:**
@@ -547,7 +547,7 @@ dengan review yang jatuh tempo di bagian atas.
 
 ```
 +------------------------------+
-|  me.boost                    |
+|  littlebrain                 |
 |                              |
 |  3 kartu siap direview       |
 |    [ Mulai ]                 |
@@ -1607,7 +1607,7 @@ Field `surface` berguna untuk mengetahui permukaan mana yang paling efektif.
 ## 14. Struktur file
 
 ```
-me.boost/
+littlebrain/
 +-- App/
 +-- Models/
 |   +-- Note.swift
@@ -2434,12 +2434,12 @@ langsung tidak dapat didemokan.
 
 Siapkan skenario cadangan yang seluruhnya offline: teks materi sudah tersimpan
 di clipboard atau di app Notes, lalu diblok dan di-share seperti biasa. Ini justru menjadi poin
-kuat: seluruh pemrosesan me.boost memang berjalan on-device, sehingga demo
+kuat: seluruh pemrosesan littlebrain memang berjalan on-device, sehingga demo
 tanpa internet bukan keterbatasan melainkan bukti.
 
 ### 15I.3 Urutan demo yang disarankan
 
-1. Blok teks materi, Share ke me.boost — tunjukkan kecepatannya
+1. Blok teks materi, Share ke littlebrain — tunjukkan kecepatannya
 2. Buka TraceView — tunjukkan **berapa kartu diusulkan versus berapa yang
    lolos Verifier**, lama jalannya, dan versi instructions-nya
 3. Simpan materi kedua yang setopik — tunjukkan kartu penghubung muncul
@@ -2941,7 +2941,7 @@ Menulis antrean itu milidetik; menyimpan catatan lalu menjalankan
 CaptureAgent puluhan detik, dan yang kedua tidak dijamin selesai.
 
 Konsekuensinya harus jujur di kalimat yang diucapkan Siri: *"Tersimpan.
-Kartunya dibuat begitu me.boost terbuka."* — bukan "kartunya sudah jadi".
+Kartunya dibuat begitu littlebrain terbuka."* — bukan "kartunya sudah jadi".
 
 **Satu container, bukan satu per intent.** `AppContainer.shared` dipakai
 bersama aplikasi dan seluruh intent. Membuka container baru tiap intent

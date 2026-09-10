@@ -1,4 +1,4 @@
-# Checklist me.boost
+# Checklist littlebrain
 
 Centang tiap baris setelah selesai. Jangan lompat tahap.
 Build (Cmd+R) setelah setiap tahap.
@@ -16,7 +16,7 @@ Build (Cmd+R) setelah setiap tahap.
 
 ### Konfigurasi
 - [x] General > Minimum Deployments > iOS 26.0
-- [x] General > Display Name: `me.boost`
+- [x] General > Display Name: `littlebrain`
 - [x] Signing & Capabilities > Team terisi
 - [x] + Capability: **App Groups** → buat `group.com.fitrimaharani.meboost`
 - [x] + Capability: **Siri**
@@ -91,7 +91,7 @@ Prompt: *"Kerjakan tahap 3: Share Extension yang menerima teks terpilih, tulis k
 - [x] Extension TIDAK membuka ModelContainer
 
 ### Uji
-- [x] Buka Safari, blok teks, Share, pilih me.boost
+- [x] Buka Safari, blok teks, Share, pilih littlebrain
 - [x] Buka app, teks muncul sebagai Note
 
 **Selesai kalau:** teks dari Safari masuk ke app.
@@ -586,7 +586,7 @@ Hanya kalau waktu tersisa:
   `UserDefaults(suiteName:)` mengembalikan nil kalau App Group tidak
   terjangkau, jadi `defaults?.set` tidak melakukan apa pun **dan tidak
   melempar apa pun** — panggilannya bertipe `Void` dan harfiah tidak bisa
-  gagal. Share sheet dulu bilang "Tersimpan di me.boost" atas dasar itu.
+  gagal. Share sheet dulu bilang "Tersimpan di littlebrain" atas dasar itu.
   Ditutup: `CaptureQueue.enqueue` sekarang membaca ulang entrinya dan
   mengembalikan `Bool`, dan share sheet memeriksanya sebelum bilang tersimpan
 - **Dikte Siri bisa salah dengar istilah, dan app tidak bisa mencegahnya.**

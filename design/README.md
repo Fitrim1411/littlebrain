@@ -31,7 +31,7 @@ Butuh **Figma desktop**, di dalam file design (bukan halaman home, bukan FigJam)
 
 1. Ikon Figma → Plugins → Development → **Import plugin from manifest…**
 2. Pilih `figma-plugin/manifest.json`
-3. Plugins → Development → **me.boost hi-fi**
+3. Plugins → Development → **littlebrain hi-fi**
 4. `Shift + 1` untuk zoom ke hasilnya
 
 Dijalankan berulang kali aman — tiap kali menggambar set baru di sebelah kanan

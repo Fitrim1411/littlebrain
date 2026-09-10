@@ -1,11 +1,11 @@
 <mxfile host="app.diagrams.net" version="24.0.0">
-  <diagram name="me.boost App Flow" id="littlebrainFlow">
+  <diagram name="littlebrain App Flow" id="littlebrainFlow">
     <mxGraphModel dx="900" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
-        <mxCell id="title" value="me.boost — App Flow" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontStyle=1;fontColor=#1A1C21;" vertex="1" parent="1">
+        <mxCell id="title" value="littlebrain — App Flow" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontStyle=1;fontColor=#1A1C21;" vertex="1" parent="1">
           <mxGeometry x="40" y="20" width="400" height="30" as="geometry" />
         </mxCell>
         <mxCell id="subtitle" value="Model: Foundation Models, jalan langsung di iPhone" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=#6B6F78;" vertex="1" parent="1">

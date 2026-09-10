@@ -1,4 +1,4 @@
-// me.boost hi-fi builder
+// littlebrain hi-fi builder
 //
 // Draws the ten screens as native, editable Figma layers and wires the
 // click-through prototype between them. Run once; everything it makes is
@@ -361,13 +361,13 @@ function screenKosong() {
   const hits = {};
   place(f, statusBar("9:41"), 0, 0, TOP);
   const gear = icon("gear", 22, C.blue);
-  place(f, navLarge("me.boost", gear), 0, 54, TOP);
+  place(f, navLarge("littlebrain", gear), 0, 54, TOP);
   place(f, searchField(), 16, 158, TOP);
 
   const empty = stack("Belum ada catatan", { gap: 8, align: "CENTER", w: 300 }, [
     icon("tray", 56, "#B9B9BE", 1.2),
     txt("Belum ada catatan", { size: 20, style: "Semi Bold" }),
-    txt("Blok teks di app lain, lalu bagikan ke me.boost.", {
+    txt("Blok teks di app lain, lalu bagikan ke littlebrain.", {
       size: 15, color: C.sec, lh: 20, wrap: true, center: true
     })
   ]);
@@ -406,7 +406,7 @@ function screenShare() {
     ]);
   };
 
-  const littlebrain = appIcon("me.boost", C.brand, null, true);
+  const littlebrain = appIcon("littlebrain", C.brand, null, true);
   hits.littlebrain = littlebrain;
 
   const sheet = stack("Share sheet", { w: W, radius: 14, bg: C.ground, pt: 10, pb: 34, gap: 0 }, [
@@ -441,7 +441,7 @@ function screenBeranda() {
   place(f, statusBar("9:41"), 0, 0, TOP);
   const gear = icon("gear", 22, C.blue);
   hits.gear = gear;
-  place(f, navLarge("me.boost", gear), 0, 54, TOP);
+  place(f, navLarge("littlebrain", gear), 0, 54, TOP);
   place(f, searchField(), 16, 158, TOP);
 
   const mulai = smallButton("Mulai");
@@ -476,7 +476,7 @@ function screenBeranda() {
       listRow("Petunjuk", [
         stack("Isi", { gap: 6, grow: 1 }, [
           row("Judul", { gap: 7 }, [icon("share", 16, C.blue, 1.9), txt("Menambah materi sendiri", { size: 15, style: "Semi Bold" })]),
-          txt("Blok teks di app mana pun — Safari, Notes, chat — lalu Bagikan → me.boost. Screenshot juga bisa; tulisannya dibaca otomatis.",
+          txt("Blok teks di app mana pun — Safari, Notes, chat — lalu Bagikan → littlebrain. Screenshot juga bisa; tulisannya dibaca otomatis.",
             { size: 13, color: C.sec, lh: 17.5, wrap: true })
         ])
       ])
@@ -507,7 +507,7 @@ function screenDetail() {
   const hits = {};
   const out = {};
   place(f, statusBar("9:41"), 0, 0, TOP);
-  place(f, navInline("Cara kerja WiFi", "me.boost", null, out), 0, 54, TOP);
+  place(f, navInline("Cara kerja WiFi", "littlebrain", null, out), 0, 54, TOP);
   hits.back = out.back;
 
   const cardRow = function (question, format, formatIcon, boxNumber) {
@@ -771,7 +771,7 @@ function screenPengaturan() {
   const hits = {};
   const out = {};
   place(f, statusBar("9:41"), 0, 0, TOP);
-  place(f, navInline("Pengaturan", "me.boost", null, out), 0, 54, TOP);
+  place(f, navInline("Pengaturan", "littlebrain", null, out), 0, 54, TOP);
   hits.back = out.back;
 
   const hourRow = function (label, hour) {

@@ -43,6 +43,63 @@ struct DefinitionCardsTests {
         #expect(cards.map(\.question).contains("Apa itu Throughput?"))
     }
 
+    // MARK: - Menandai kartu yang butuh persetujuan
+
+    /// The gate depends on every card from here being recognisable. A new
+    /// card shape added to `DefinitionCards` without the explanation would
+    /// walk straight into the deck unapproved, and nothing else would notice.
+    @Test @MainActor func everyCardCutFromTheMaterialIsRecognisable() {
+        for generated in DefinitionCards.extract(from: threeTerms) {
+            let card = Card(
+                format: generated.format.cardFormat,
+                question: generated.question,
+                answer: generated.answer,
+                explanation: generated.explanation,
+                options: generated.options
+            )
+            #expect(DefinitionCards.made(card), "kartu \(generated.question) tidak dikenali")
+        }
+    }
+
+    /// And the other direction, which is the one that would cost something:
+    /// a model card mistaken for a cut one waits for a tap it never needed.
+    @Test @MainActor func aCardTheModelWroteIsNotOneOfThese() {
+        let card = Card(
+            format: .flashcard,
+            question: "Mengapa LLM berbeda dari AI?",
+            answer: "LLM adalah satu jenis AI yang khusus memproses teks.",
+            explanation: "Materinya menyebut LLM sebagai bagian dari AI, bukan penggantinya."
+        )
+        #expect(!DefinitionCards.made(card))
+    }
+
+    /// What being pending actually buys: the card exists, and nothing that
+    /// shows cards to the user will pick it up until it is approved.
+    @Test @MainActor func aCardWaitingForApprovalIsNotDue() {
+        let waiting = Card(
+            format: .flashcard, state: .pending,
+            question: "Apa itu Dokter spesialis anak?",
+            answer: "dokter yang menangani pasien anak",
+            explanation: DefinitionCards.explanation,
+            nextReviewAt: .distantPast
+        )
+        let approved = Card(
+            format: .flashcard, state: .active,
+            question: "Apa itu Bandwidth?",
+            answer: "jumlah data yang bisa dikirim per satuan waktu",
+            explanation: DefinitionCards.explanation,
+            nextReviewAt: .distantPast
+        )
+
+        // The same filter every screen and the schedule agent apply.
+        let due = [waiting, approved].filter {
+            $0.state == .active && LeitnerScheduler.isDue($0.nextReviewAt)
+        }
+
+        #expect(due.count == 1)
+        #expect(due.first?.question == "Apa itu Bandwidth?")
+    }
+
     // MARK: - The choice card, built from the material's own terms
 
     private let threeTerms = """

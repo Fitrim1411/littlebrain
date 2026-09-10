@@ -480,3 +480,58 @@ taruh di `Verifier`, dan **yang butuh penilaian tidak tertolong oleh pindah
 tempat** — tidak ke instructions, tidak ke `@Guide`. Aturan `guessableAnswer`
 di Verifier tetap satu-satunya yang memegang, dan biayanya memang sepertiga
 keluaran model yang dibuang.
+
+---
+
+## Percobaan 8 — menilai kartu definisi dengan menghitung. **Gugur, lalu diganti gerbang persetujuan.**
+
+Diamati di perangkat, materi tentang LLM versus AI:
+
+```
+[flashcard] Apa itu Dokter spesialis anak?      ← DefinitionCards
+[flashcard] Mengapa LLM berbeda dari AI?        ← model
+```
+
+Kartu pertama datang dari analogi di materinya. Ia lolos **seluruh** aturan
+struktural: satu "adalah", istilah tiga kata, pengertian lebih dari tiga kata,
+kata pembuka bukan penyambung, bukan baris tabel. Jawabannya bahkan salinan
+harfiah dari materi, jadi aturan 1 meloloskannya dengan benar. Yang salah bukan
+bentuknya — kartunya melenceng dari topik catatannya, dan itu tidak berbentuk.
+
+### Hipotesis: istilah yang layak disebut berkali-kali
+
+Analogi disebut sekali lalu ditinggal; konsep inti dipakai terus. Itu aturan
+menghitung, bukan daftar kata — jenis yang selama ini berhasil di sini.
+
+Diukur ke 13 materi uji, berapa kali istilah yang didefinisikan muncul di
+materinya sendiri:
+
+```
+Latency              1x     definisi BAGUS
+Throughput           1x     definisi BAGUS
+Garbage collection   1x     definisi BAGUS
+Bandwidth            2x
+UUID                 4x
+```
+
+**Ambang "minimal 2x" membunuh tiga dari lima kartu definisi yang bagus.**
+Definisi yang benar di materi ini juga cuma disebut sekali. Bandnya tumpang
+tindih, persis seperti 17.3 dan seperti kalibrasi echo. Tidak dipasang.
+
+### Yang dipasang: `CardState.pending` untuk jalur ini saja
+
+Kartu `DefinitionCards` masuk sebagai `pending` dan menunggu satu tap di layar
+catatan. Kartu model tidak berubah — Verifier sudah memeriksanya, dan bukan itu
+yang keluar salah.
+
+Alasan ini murah, dan itu terukur: **`DefinitionCards` menghasilkan 5 kartu dari
+13 materi.** Kurang dari satu tap per dua catatan. Pengukuran yang sama juga
+menjawab kenapa jalur ini tidak dibuang saja meski satu-satunya sumber kartu
+ngawur yang pernah teramati — ia tetap satu-satunya yang memberi kartu "Apa itu
+X?", bentuk yang diminta pengguna dan yang tiga percobaan sisi model gagal
+menghasilkan (percobaan 1-3).
+
+**Batas jujurnya.** Ini bukan pengukuran kualitas, dan tidak menaikkan angka
+rubrik apa pun. Yang berubah: kartu yang tidak bisa dinilai kode sekarang
+dinilai orang yang sudah membaca materinya, sebelum masuk dek — bukan sesudah
+muncul di review.

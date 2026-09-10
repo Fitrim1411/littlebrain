@@ -190,7 +190,9 @@ extension CaptureAgent.Outcome {
     private static let wayForward =
         "Catatannya tetap tersimpan — buka dan tap Tambah kartu untuk membuatnya sendiri."
 
-    private static func cause(_ reason: Verifier.Rejection?) -> String {
+    /// Internal rather than private: the agent trace says the same thing, and
+    /// a second wording of it would be the version nobody remembers to update.
+    static func cause(_ reason: Verifier.Rejection?) -> String {
         switch reason {
         case .answerNotInSource:
             "Jawaban yang dibuat model tidak ada di materinya"

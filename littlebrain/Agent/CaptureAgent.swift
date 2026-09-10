@@ -284,7 +284,7 @@ struct CaptureAgent {
             trace(
             noteID: noteID, started: started, clock: clock, tools: toolsUsed,
             proposed: proposed, kept: saved,
-            outcome: saved == 0 ? "Semua kartu tersaring Verifier" : "\(saved) kartu dibuat"
+            outcome: Self.traceOutcome(saved: saved, rejection: rejection)
             )
         }
         if saved == 0 { return .allRejected(rejection) }
@@ -293,6 +293,22 @@ struct CaptureAgent {
 
     /// A review of one card is barely a review. The floor the retry aims for.
     static let minimumCards = 2
+
+    /// What the trace row says happened.
+    ///
+    /// The row beneath it already reads "0 lolos dari 6", so the count is not
+    /// the missing half — the reason is. This used to say only "Semua kartu
+    /// tersaring Verifier" while the reason sat in a variable one line away,
+    /// and on the screen the demo actually opens (15I.3 step 2) that reads as
+    /// the app having failed rather than as the guard having worked. The two
+    /// are the same event and the opposite impression.
+    ///
+    /// Worded through `Outcome.cause` rather than beside it, so the note
+    /// screen and the trace can never come to disagree about why.
+    static func traceOutcome(saved: Int, rejection: Verifier.Rejection?) -> String {
+        guard saved == 0 else { return "\(saved) kartu dibuat" }
+        return "Semua tersaring Verifier: \(Outcome.cause(rejection))"
+    }
 
     /// What to say when the Verifier objected to nothing and the model just
     /// wrote too few. Deliberately does not ask for "an idea the earlier cards

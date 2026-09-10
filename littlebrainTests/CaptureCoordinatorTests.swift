@@ -127,6 +127,51 @@ struct CaptureCoordinatorTests {
         #expect(message.contains("2"))
     }
 
+    // MARK: - Jejak agent (15I.3 langkah 2)
+
+    /// The trace is the screen the demo opens, and "0 lolos dari 6" with no
+    /// reason reads as the app having failed. It is the same event as the
+    /// guard having worked, and the wording decides which one a juror sees.
+    @Test func theTraceSaysWhyNothingSurvived() {
+        let outcome = CaptureAgent.traceOutcome(saved: 0, rejection: .duplicateOfExisting)
+
+        #expect(outcome.contains("Verifier"), "jejaknya tidak menyebut penjaganya")
+        #expect(
+            outcome.contains(CaptureAgent.Outcome.cause(.duplicateOfExisting)),
+            "jejaknya tidak menyebut sebabnya"
+        )
+    }
+
+    /// One wording, two screens. A second copy of these sentences would be the
+    /// one nobody remembers to update, and the note screen and the trace would
+    /// start giving different reasons for the same run.
+    @Test func theTraceAndTheNoteScreenGiveTheSameReason() {
+        for reason in Verifier.Rejection.allCases {
+            let trace = CaptureAgent.traceOutcome(saved: 0, rejection: reason)
+            #expect(
+                trace.contains(CaptureAgent.Outcome.cause(reason)),
+                "\(reason.rawValue): jejak dan layar catatan berbeda alasan"
+            )
+        }
+    }
+
+    /// An unknown reason is still a sentence, not an empty tail after a colon.
+    @Test func aTraceWithoutAKnownReasonStillReads() {
+        let outcome = CaptureAgent.traceOutcome(saved: 0, rejection: nil)
+        #expect(outcome.contains("Verifier"))
+        #expect(outcome.hasSuffix(CaptureAgent.Outcome.cause(nil)))
+    }
+
+    /// The successful half is untouched: it counts, it does not explain.
+    @Test func aTraceThatKeptCardsCountsThem() {
+        #expect(CaptureAgent.traceOutcome(saved: 2, rejection: nil) == "2 kartu dibuat")
+        // A reason can survive a partial run — the first pass may have been
+        // rejected and the retry saved something. It is not news here.
+        #expect(
+            CaptureAgent.traceOutcome(saved: 1, rejection: .answerNotInSource) == "1 kartu dibuat"
+        )
+    }
+
     // MARK: - Getting out of an empty note (20)
 
     /// The recovery path must not depend on anything held in memory.

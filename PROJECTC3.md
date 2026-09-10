@@ -638,6 +638,17 @@ dan 8B.3 (menyusun ulang pertanyaan) dievaluasi.
 **Widget mengikuti mekanisme yang sama.** Widget memanggil `AnswerCardIntent`,
 yang menulis ke antrian yang sama.
 
+**Jawaban tidak pernah tampil di sebelah pertanyaannya di widget.** Widget
+menempel di layar utama dan terlihat terus, jadi jawaban yang kelihatan sebelum
+kamu berusaha mengingat mengubah review jadi membaca.
+
+Tapi jawabannya tampil **sesudah** tombol Ingat/Lupa ditekan, selama 15 detik,
+lalu widget lanjut sendiri ke kartu berikutnya. Tanpa itu ada lubang: kamu
+bilang ingat dan tidak pernah diberi tahu apakah benar, jadi kartu yang salah
+diingat naik satu kotak. Review yang tidak pernah mengoreksi adalah penilaian
+diri sendiri — hal yang justru mau digantikan spaced repetition. Urutannya yang
+membuat ini aman: jawabannya baru muncul setelah kamu terlanjur memilih.
+
 ---
 
 ## 3F. Ritme review — berapa dan siapa yang menentukan

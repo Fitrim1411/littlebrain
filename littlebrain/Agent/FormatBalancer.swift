@@ -55,11 +55,33 @@ enum FormatBalancer {
     ///
     /// So the bound belongs to what an option *is* — an answer, which
     /// `capture.txt` asks to keep short — rather than to a button that turns
-    /// out not to exist. Eight, which is the length of the model answers this
-    /// project has actually recorded (EVAL.md), and paired with
-    /// `optionLengthRatio` so raising it cannot make the answer the obvious
-    /// odd one out.
-    static let maximumOptionWords = 8
+    /// out not to exist. Paired with `optionLengthRatio` so raising it cannot
+    /// make the answer the obvious odd one out.
+    ///
+    /// **Was eight, and eight was measured on the wrong statistic.** Eight is
+    /// the *median* of the answers this project has recorded, which is true
+    /// and useless: the 28 answers kept across the two device runs of 11
+    /// September fall in two clumps, 1-9 words and 12-16, with almost nothing
+    /// between. A median drawn across a gap describes neither side. Eight cut
+    /// the upper clump off entirely, and the upper clump is every definition
+    /// and every explanation the model writes in Indonesian.
+    ///
+    /// The cost was total rather than partial, because the bound is checked
+    /// against the answer being converted as well as against the candidates:
+    /// a card whose own answer ran long could not become a picker at all, no
+    /// matter what else the note held. Replayed over those 28 cards, with the
+    /// note's full pool available:
+    ///
+    /// ```
+    /// cap  8   built 0 pickers   25% of cards were multiple choice
+    /// cap 12   built 5           43%
+    /// cap 16   built 9           57%
+    /// ```
+    ///
+    /// Sixteen. `optionLengthRatio` still holds the three options to within a
+    /// factor of two of each other, so a longer bound buys longer *sets*, not
+    /// one long answer beside two short decoys.
+    static let maximumOptionWords = 16
 
     /// How far apart the options may be in length.
     ///

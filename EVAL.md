@@ -681,15 +681,20 @@ Dua jalan di iPhone 17, 11 September 2026, 136 dan 152 detik. Percobaan 9 dan
 terukur* selama itu, karena Foundation Models dilewati di simulator dan
 evaluasinya tidak pernah dijalankan di perangkat.
 
-| | baseline | jalan 1 | jalan 2 |
-|---|---|---|---|
-| Kartu total | 12 | 12 | 16 |
-| Kasus berkartu | — | 7 dari 13 | 8 dari 13 |
-| `menanya sebab/cara` | **4 (33%)** | **5 (42%)** | **7 (44%)** |
-| Kartu ya/tidak lolos | 5 | 0 | 0 |
-| Kartu dari jadwal kereta | 1 | **0** | **0** |
-| Dibuang `answerNotInSource` | — | 9 | 15 |
-| Dibuang `reversibleComparison` | — | 1 | 1 |
+| | baseline | jalan 1 | jalan 2 | jalan 3 |
+|---|---|---|---|---|
+| Kartu total | 12 | 12 | 16 | **7** |
+| Kasus berkartu | — | 7 dari 13 | 8 dari 13 | 4 dari 13 |
+| `menanya sebab/cara` | 4 (33%) | 5 (42%) | 7 (44%) | **1 (14%)** |
+| Kartu ya/tidak lolos | 5 | 0 | 0 | 0 |
+| Kartu dari jadwal kereta | 1 | **0** | **0** | **0** |
+| Dibuang `answerNotInSource` | — | 9 | 15 | 10 |
+| Dibuang `reversibleComparison` | — | 1 | 1 | 0 |
+
+Jalan 3 berjalan sesudah `FormatBalancer.maximumOptionWords` dinaikkan dan
+**tidak terpengaruh olehnya**: `balance` hanya menulis `format` dan `options`
+di tempat, tidak pernah membuang kartu, dan berjalan sesudah Verifier. Yang
+turun adalah keluaran modelnya sendiri.
 
 Angka baseline pada baris kedalaman **dihitung ulang dengan instrumen yang
 sama**, bukan diambil dari kolom rubrik tangan. Dua belas pertanyaan baseline
@@ -710,11 +715,24 @@ Pola 3 dari baseline ditutup **pada tingkat kartu**. Materinya sendiri masih
 tidak disaring, dan itu tetap benar — yang berubah adalah tidak ada satu pun
 kartu yang lolos darinya.
 
-### Yang terukur setengah: kedalaman naik, tapi yang naik banyak adalah karangan
+### Yang tidak terukur: kedalaman. Dua jalan menipu, jalan ketiga membongkarnya
 
-42% dan 44% terhadap 33%, dua jalan searah. Arahnya konsisten dan selisihnya
-kecil — satu sampai tiga kartu — jadi ini **bukan** klaim bahwa ambang 60%
-sudah terlihat.
+Dua jalan pertama membaca 42% dan 44% terhadap 33%, dan ditulis di sini
+sebagai "arahnya konsisten". **Jalan ketiga 14%.** Digabung, 13 dari 35 = 37%
+terhadap baseline 33%: di dalam derau, bukan kenaikan.
+
+Percobaan 9 tetap **belum terukur**, dan alasan kesimpulan sementara tadi
+salah persis sama dengan percobaan 3: dua jalan searah dibaca sebagai arah,
+padahal dua jalan tidak pernah cukup di berkas ini.
+
+Deraunya juga lebih besar daripada yang tercatat di 15C.4. Yang diukur di sana
+adalah skor rubrik, 2,08 poin. Yang terlihat sekarang adalah **jumlah
+kartunya**: 12, 16, 7 pada kode yang untuk ketiganya sama di jalur capture.
+Setiap rasio yang penyebutnya jumlah kartu mewarisi goyangan itu.
+
+**Aturan tambahan untuk banding berikutnya:** rasio dengan penyebut di bawah
+sepuluh kartu tidak dilaporkan sebagai persen. 1 dari 7 dan 5 dari 12 adalah
+selisih empat kartu, bukan selisih 28 poin persen.
 
 Yang menjelaskan kenapa kenaikannya sekecil itu ada di kolom terakhir.
 `answerNotInSource` membuang 9 lalu 15 kartu, dan **8 dari 15 di jalan kedua
@@ -816,3 +834,57 @@ aturannya langsung, dan jalan kedua hijau.
 
 Ini kesalahan instrumen kedua di berkas yang sama sesudah `asksForReasoning`.
 Keduanya melenceng ke arah yang membuat pembacaan berikutnya salah.
+
+### Pilihan ganda: dua penjaga yang saling mengunci, satu dibuka
+
+Keluhan penggunanya: notifikasi isinya flashcard terus, padahal ia ingin
+mayoritas pilihan ganda.
+
+`FormatBalancer.multipleChoiceTarget` sudah `max(1, count - 1)` — semua kecuali
+satu, lebih banyak daripada yang diminta. Yang menahan dua hal lain, dan
+keduanya harus dibuka bersamaan:
+
+**Kolam pengecoh.** Opsi dibangun dari jawaban kartu lain di catatan yang sama
+dan butuh tiga. Dari 15 catatan berkartu di jalan 1 dan 2, **11 punya kurang
+dari tiga kartu**, dan tidak satu pun punya lebih dari tiga.
+
+**Batas panjang opsi, yang juga berlaku pada jawaban yang sedang diubah.**
+Inilah setengah yang tidak terlihat: `isUsableOption` dipanggil pada jawaban
+kartu itu sendiri sebelum kandidat mana pun diperiksa, jadi kartu berjawaban
+panjang tidak bisa menjadi pilihan ganda sama sekali, seberapa pun besar
+kolamnya.
+
+Diputar ulang di atas 28 kartu yang tercatat, dengan kolam penuh satu catatan:
+
+| | picker dibangun | bagian kartu yang MC |
+|---|---|---|
+| cap 8 (lama) | 0 | 25% |
+| cap 12 | 5 | 43% |
+| cap 16 | 9 | **57%** |
+
+`optionLengthRatio` tidak berpengaruh sama sekali (2 dan 3 memberi angka yang
+sama), jadi yang mengunci memang hanya batas kata.
+
+**Delapan diukur dari statistik yang salah.** Delapan adalah *median* jawaban
+yang tercatat — benar, dan tidak berguna: ke-28 jawaban itu menumpuk di dua
+gerombolan, 1-9 kata dan 12-16, dengan hampir tidak ada di antaranya. Median
+yang jatuh di jurang tidak mewakili sisi mana pun. Gerombolan atas adalah
+setiap definisi dan setiap penjelasan yang ditulis model dalam Bahasa
+Indonesia.
+
+Dinaikkan ke 16. `optionLengthRatio` tetap menahan ketiga opsi dalam faktor
+dua satu sama lain, jadi yang bertambah adalah set opsi yang panjang, bukan
+satu jawaban panjang di samping dua umpan pendek.
+
+**Tidak terbaca di evaluasi ini, dan itu yang diharapkan.** Jalan 3 memberi 2
+dari 7 pilihan ganda, di dalam pita jalan 1 dan 2 (17% dan 31%), dan balancer
+tetap membangun nol. Evaluasi menangkap tiap materi sekali, jadi catatannya
+berhenti di 1-3 kartu dan kolamnya tetap terlalu kecil. Perubahan ini terbaca
+pada jalur yang tidak diukur di sini: **"Buat kartu lagi"**, yang memanggil
+capture lagi dengan `existing: note.cards` sehingga kolamnya tumbuh. Diputar
+ulang dengan jalan 1 sebagai kartu lama dan jalan 2 sebagai batch baru, bagian
+MC naik dari 25% ke 57%.
+
+Yang dikunci adalah perilakunya, bukan angkanya:
+`aDefinitionLengthAnswerIsStillAnOption` memakai tiga jawaban apa adanya dari
+jalan-jalan di atas, 12 sampai 15 kata, yang seluruhnya ditolak batas lama.

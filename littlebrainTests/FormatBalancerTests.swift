@@ -228,6 +228,35 @@ struct FormatBalancerTests {
         #expect(changed.toChoice == 2, "jawaban sepanjang ini seharusnya sudah muat")
     }
 
+    @Test("Jawaban sepanjang definisi masih boleh jadi opsi")
+    func aDefinitionLengthAnswerIsStillAnOption() {
+        // Verbatim from the two device runs of 11 September, twelve to fifteen
+        // words each. Every one of them was refused by the old eight-word
+        // bound, and the refusal fell on the answer being converted as much as
+        // on the candidates — so a note of answers like these produced no
+        // picker at all, whatever else it held. An Indonesian definition does
+        // not fit in eight words, and definitions are most of what the model
+        // writes.
+        let cards = [
+            flashcard(
+                "Apa itu UUID?",
+                "kode 128-bit berupa rangkaian 36 karakter alfanumerik yang dijamin unik secara global"
+            ),
+            flashcard(
+                "Apa itu Latency?",
+                "waktu yang dibutuhkan satu paket data untuk sampai dari pengirim ke penerima, diukur dalam milidetik"
+            ),
+            flashcard(
+                "Bagaimana RAM memengaruhi aplikasi yang berjalan bersamaan?",
+                "RAM menentukan berapa banyak aplikasi yang dapat berjalan secara bersamaan tanpa menggesek satu sama lain."
+            )
+        ]
+
+        let changed = FormatBalancer.balance(cards)
+
+        #expect(changed.toChoice == 2, "jawaban sepanjang definisi seharusnya muat sejak bound dinaikkan ke 16")
+    }
+
     @Test("Opsi yang panjangnya jauh berbeda tidak dipakai")
     func anOptionOfAVeryDifferentLengthIsNotUsed() {
         // A long answer beside two short ones is guessable without reading any

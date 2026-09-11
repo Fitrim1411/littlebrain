@@ -262,10 +262,16 @@ struct EvalRunnerTests {
             !card.options.isEmpty
                 && Set(card.options.map { $0.lowercased() }).count != card.options.count
         }
+        // Through the rule, not through a copy of it. The copy that used to
+        // stand here rebuilt the condition out of `echoRepeat` and
+        // `echoNewWords` and left out the `echoMinimumAsked` guard, so it was
+        // stricter than the rule it claimed to be checking. It failed the run
+        // of 11 September on "Bagaimana Wi-Fi mengirimkan data?" — a card the
+        // Verifier passes on purpose, because a three-word question cannot
+        // carry a ratio. An instrument that reports a leak the rule never
+        // allowed is the same defect `asksForReasoning` had, in the same file.
         let restating = cards.filter { card in
-            let measured = Verifier.echo(question: card.question, answer: card.answer)
-            return measured.repeated >= Verifier.echoRepeat
-                && measured.added <= Verifier.echoNewWords
+            Verifier.isRestatement(Verifier.echo(question: card.question, answer: card.answer))
         }
         let overlong = cards.filter { $0.question.count > Verifier.maximumQuestionLength }
         let reasoning = cards.filter { asksForReasoning($0.question) }

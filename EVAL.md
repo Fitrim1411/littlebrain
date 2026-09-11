@@ -671,3 +671,148 @@ tidak ketahuan, jalan berikutnya akan terbaca seolah percobaan 9 gagal padahal
 tidak. Frasa sebab sekarang ikut dihitung, dan alat ukurnya dapat tesnya
 sendiri (`theReasoningCounterKnowsACauseFromALabel`) yang jalan di simulator —
 jadi ia dijaga bahkan pada jalan yang evaluasinya dilewati.
+
+---
+
+## Percobaan 11 — percobaan 9 dan 10 akhirnya diukur di perangkat. **Sebagian terukur.**
+
+Dua jalan di iPhone 17, 11 September 2026, 136 dan 152 detik. Percobaan 9 dan
+10 sudah berada di `CardSchema.swift` sejak ditulis dan berstatus *belum
+terukur* selama itu, karena Foundation Models dilewati di simulator dan
+evaluasinya tidak pernah dijalankan di perangkat.
+
+| | baseline | jalan 1 | jalan 2 |
+|---|---|---|---|
+| Kartu total | 12 | 12 | 16 |
+| Kasus berkartu | — | 7 dari 13 | 8 dari 13 |
+| `menanya sebab/cara` | **4 (33%)** | **5 (42%)** | **7 (44%)** |
+| Kartu ya/tidak lolos | 5 | 0 | 0 |
+| Kartu dari jadwal kereta | 1 | **0** | **0** |
+| Dibuang `answerNotInSource` | — | 9 | 15 |
+| Dibuang `reversibleComparison` | — | 1 | 1 |
+
+Angka baseline pada baris kedalaman **dihitung ulang dengan instrumen yang
+sama**, bukan diambil dari kolom rubrik tangan. Dua belas pertanyaan baseline
+yang tercatat di tabel di atas dilewatkan `asksForReasoning`: empat lolos
+(*bagaimana* tiga kali, *mengapa* sekali). Membandingkan 33% rubrik dengan 42%
+hitungan mesin akan membandingkan dua alat berbeda.
+
+### Yang terukur: materi sekali pakai berhenti menghasilkan kartu
+
+Kasus `7-sekali-pakai` mengembalikan **nol kartu di kedua jalan**. Baseline
+satu, percobaan 2 naik menjadi tiga. Lima kartu harga dan jam diusulkan model
+dan lima-limanya dibuang `perishableAnswer`.
+
+Pesannya ke pengguna bukan jalan buntu (20): *"Jawabannya berupa harga atau
+jam, dan itu bukan sesuatu yang perlu dihafal. Catatannya tetap tersimpan."*
+
+Pola 3 dari baseline ditutup **pada tingkat kartu**. Materinya sendiri masih
+tidak disaring, dan itu tetap benar — yang berubah adalah tidak ada satu pun
+kartu yang lolos darinya.
+
+### Yang terukur setengah: kedalaman naik, tapi yang naik banyak adalah karangan
+
+42% dan 44% terhadap 33%, dua jalan searah. Arahnya konsisten dan selisihnya
+kecil — satu sampai tiga kartu — jadi ini **bukan** klaim bahwa ambang 60%
+sudah terlihat.
+
+Yang menjelaskan kenapa kenaikannya sekecil itu ada di kolom terakhir.
+`answerNotInSource` membuang 9 lalu 15 kartu, dan **8 dari 15 di jalan kedua
+adalah pertanyaan *bagaimana* atau *mengapa*.** Kalau delapan itu selamat,
+kedalaman jalan dua menjadi 15 dari 24 = 62%.
+
+Delapan itu **tidak** boleh dianggap selamat, dan auditnya yang menjelaskan
+kenapa.
+
+### Audit: `answerNotInSource` membunuh dua jenis kartu yang berbeda
+
+Kartu yang dibuang dicocokkan langsung ke materinya di `EvalDataset.json`.
+
+**Benar dibuang — materi tidak menjelaskan mekanisme yang ditanyakan.**
+Materi `6-konseptual` menerangkan *apa* yang dilakukan RAM, bukan *bagaimana*
+RAM bekerja. Empat kartu mati di sini dan empat-empatnya karangan:
+
+```
+Bagaimana RAM membantu aplikasi bekerja lebih cepat?
+  -> RAM menyediakan akses cepat ke data yang dibutuhkan aplikasi.
+Bagaimana RAM dibedakan dari memori permanen?
+  -> RAM adalah memori sementara, sedangkan memori permanen tidak dapat dihapus.
+```
+
+Materi tidak pernah menyebut akses data maupun memori permanen. Jawabannya
+datang dari pengetahuan umum model.
+
+**Keliru dibuang — materi menjelaskan sebabnya, jawabannya parafrase setia.**
+Materi `2-inggris-teknis` betul-betul menerangkan kenapa cache berguna:
+
+```
+Why is a cache important?      -> To speed up data retrieval.
+What is the purpose of a cache? -> To reduce data transfer time.
+```
+
+Materinya berbunyi *"does not have to travel the whole distance again"*.
+Jawabannya benar dan tidak mengarang apa pun; yang tidak sama hanya katanya.
+Ini persis cacat yang sudah tercatat di percobaan 5 — dua dari dua belas
+buangan keliru di sana, dengan sebab yang sama.
+
+Kasus `2-inggris-teknis` pulang dengan **satu kartu** di kedua jalan, dan ini
+sebabnya.
+
+### Kenapa aturannya tetap tidak diubah
+
+Melonggarkan `answerNotInSource` akan menyelamatkan parafrase cache **dan**
+karangan RAM sekaligus — tidak ada pencocokan kata yang bisa memisahkan
+keduanya, karena bedanya bukan pada kartu melainkan pada apa yang kebetulan
+ada di materi. Separuh dari yang lolos akan karangan, dan 17 ada supaya itu
+tidak terjadi.
+
+Aturannya dibiarkan. Yang tercatat adalah ongkosnya, terukur: sekitar separuh
+kartu bernalar yang dibuang sebenarnya layak hidup.
+
+### Yang sebenarnya bolong: anak kalimat di `@Guide`, bukan penjaganya
+
+Guide pada field `question` berbunyi *"ask why something happens or how it
+works **whenever the material explains that**"*. Bagian tebal itu yang tidak
+bekerja. Model memang bertanya sebab lebih sering — percobaan 9 berhasil pada
+bagian itu — tetapi ia bertanya sebab juga kepada materi yang tidak memuat
+sebabnya, lalu mengarang, lalu mati di rule 1.
+
+Kedalaman dan keterikatan pada materi memang tarik-menarik, dan komentar di
+`CardSchema.swift` sudah menyebut risikonya sebelum diukur. Sekarang ada
+angkanya.
+
+**Tidak diperbaiki sekarang, dan itu keputusan sadar.** Dua hari sebelum
+sidang, mengubah kalimat yang mengatur setiap kartu tanpa waktu untuk tiga
+jalan pembanding adalah taruhan, bukan perbaikan.
+
+### Percobaan 10 belum terbaca
+
+`reversibleComparison` membuang 1 kartu di kedua jalan. Tidak ada angka
+sebelum perubahan untuk dibandingkan, jadi 1 tidak berarti turun maupun tetap.
+Yang bisa dikatakan: bentuk yang dilarang masih diproduksi model, dan masih
+ditangkap.
+
+### Alat ukurnya salah lagi, dan lagi-lagi ke arah yang menipu
+
+Jalan pertama **merah**: `jawaban mengulang : 1`, sebuah `#expect` gagal yang
+berbunyi seolah kartu bermasalah lolos ke pengguna. Kartunya:
+
+```
+Bagaimana Wi-Fi mengirimkan data?
+  -> Wi-Fi menggunakan gelombang radio untuk mengirimkan data.
+```
+
+Verifier **sengaja** meloloskannya: `isRestatement` menuntut
+`echo.asked >= echoMinimumAsked`, dan pertanyaan tiga kata tidak bisa
+menanggung sebuah rasio. Penyaring di `EvalRunnerTests` tidak memanggil
+`isRestatement`; ia menyusun ulang syaratnya dari `echoRepeat` dan
+`echoNewWords` dan meninggalkan penjaga itu — jadi ia lebih galak daripada
+aturan yang diakunya diperiksa.
+
+Komentar pada `Verifier.echo` sudah memperingatkan persis ini: *"so the
+calibration can be measured through the rule itself rather than through a copy
+of it that can drift."* Salinannya memang melenceng. Sekarang memanggil
+aturannya langsung, dan jalan kedua hijau.
+
+Ini kesalahan instrumen kedua di berkas yang sama sesudah `asksForReasoning`.
+Keduanya melenceng ke arah yang membuat pembacaan berikutnya salah.

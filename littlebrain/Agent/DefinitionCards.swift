@@ -64,14 +64,32 @@ nonisolated enum DefinitionCards {
         var cards: [GeneratedCard] = []
         var remaining = defined
 
-        // The choice card first, so the note gets both formats when the
-        // material can supply one. It answers the flashcard's question from
+        // The choice cards first, so the note gets both formats when the
+        // material can supply them. They answer the flashcard's question from
         // the other end — the meaning is given and the term is recalled —
-        // which is why the term it uses is then dropped from the flashcards
+        // which is why a term used here is then dropped from the flashcards
         // rather than asked twice.
-        if let index = choosableTerm(among: defined) {
-            cards.append(multipleChoice(for: defined[index], among: defined))
-            remaining.remove(at: index)
+        //
+        // **As many as the material can carry, minus one.** This built exactly
+        // one for a long time, and one was a habit rather than a decision: the
+        // user has now asked four times for more multiple choice, most
+        // recently for "2 multiple choice dan 1 flashcard aja" on a
+        // three-card note, which is precisely what this produces from three
+        // defined terms.
+        //
+        // It is also the only picker in the app that never fails to build, and
+        // the measured reason is worth keeping in view (EVAL.md, percobaan
+        // 12): its options are *terms*, one or two words each, so they are
+        // automatically the same length as one another. `FormatBalancer` works
+        // from whole answers, which in one note ran from one word to twenty,
+        // and no pair of those can sit in the same picker.
+        //
+        // One flashcard still survives, the same rule `FormatBalancer` keeps:
+        // a picker asks you to recognise an answer, and only a flashcard asks
+        // you to produce one.
+        while cards.count < limit - 1,
+              let index = choosableTerm(among: remaining, drawnFrom: defined) {
+            cards.append(multipleChoice(for: remaining.remove(at: index), among: defined))
         }
         for definition in remaining.prefix(limit - cards.count) {
             cards.append(flashcard(for: definition))
@@ -209,9 +227,16 @@ nonisolated enum DefinitionCards {
     ///   past the length a notification banner can show.
     /// - A meaning that names its own term gives the answer away, which the
     ///   Verifier has no rule against because no model writes that mistake.
-    private static func choosableTerm(among defined: [Definition]) -> Int? {
-        guard defined.count >= Verifier.minimumOptions else { return nil }
-        return defined.firstIndex { definition in
+    ///
+    /// The pool is passed separately from the candidates because they stop
+    /// being the same list once a term has been used: the options are still
+    /// drawn from every term the material defines, while the term being asked
+    /// about must be one that has not been asked about yet.
+    private static func choosableTerm(
+        among candidates: [Definition], drawnFrom pool: [Definition]
+    ) -> Int? {
+        guard pool.count >= Verifier.minimumOptions else { return nil }
+        return candidates.firstIndex { definition in
             choiceQuestion(for: definition).count <= Verifier.maximumQuestionLength
                 && !definition.meaning.localizedCaseInsensitiveContains(definition.term)
         }

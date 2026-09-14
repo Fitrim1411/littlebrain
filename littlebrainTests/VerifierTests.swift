@@ -921,4 +921,29 @@ struct VerifierTests {
             )
         }
     }
+    // MARK: - Ringkasan
+
+    /// Found on a device, not in a test: Indonesian material came back with an
+    /// English summary, which is the note's title on every screen.
+    @Test("Ringkasan berbahasa lain ditolak")
+    func aSummaryInTheWrongLanguageIsRefused() {
+        let indonesian = Locale.Language(identifier: "id")
+        #expect(!Verifier.isUsableSummary(
+            "A cache keeps recently used data close by so the next request is faster.",
+            language: indonesian
+        ))
+        #expect(Verifier.isUsableSummary(
+            "Cache menyimpan data yang baru dipakai supaya permintaan berikutnya lebih cepat.",
+            language: indonesian
+        ))
+    }
+
+    /// Too short to judge is let through, the same call `isWrongLanguage`
+    /// makes: guessing here would refuse correct ones.
+    @Test("Ringkasan terlalu pendek dibiarkan lewat")
+    func aSummaryTooShortToJudgeIsLetThrough() {
+        #expect(Verifier.isUsableSummary("Cara kerja Wi-Fi", language: Locale.Language(identifier: "id")))
+        #expect(!Verifier.isUsableSummary("   ", language: Locale.Language(identifier: "id")))
+    }
+
 }

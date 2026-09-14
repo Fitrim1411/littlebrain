@@ -673,6 +673,38 @@ enum Verifier {
         return true
     }
 
+    /// Whether a summary may be shown, which is the same question asked of a
+    /// card and was never asked of this.
+    ///
+    /// The summary is model output that reaches the user — the note's title on
+    /// every screen — so the rule that all model output passes through here
+    /// applies to it as much as to a card. It came back in English on
+    /// Indonesian material, on a device, after the guide in `CardSchema` had
+    /// already been moved field-level to stop exactly that.
+    ///
+    /// **The guide cannot fully win this one, and the reason is structural.**
+    /// `summary` is the first field of `GeneratedCardSet`, so it is generated
+    /// *before* the cards; a guide that says "the same language as the
+    /// questions below" points at text that does not exist yet. The model is
+    /// reading English — the material is translated for it (3B.2) — so English
+    /// is what it reaches for.
+    ///
+    /// So the decision moves into code, where a decidable rule belongs. A
+    /// summary in the wrong language is refused rather than repaired, and the
+    /// note falls back to `displayTitle`: the first real line of the user's own
+    /// material, which is in the user's own language by definition.
+    ///
+    /// Too short to judge is let through, for the reason `isWrongLanguage`
+    /// gives: a guess would refuse correct ones.
+    static func isUsableSummary(_ summary: String, language: Locale.Language) -> Bool {
+        let trimmed = summary.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return false }
+        guard let wanted = language.languageCode?.identifier,
+              let found = LanguageDetector.languageOfCard(trimmed)?.languageCode?.identifier
+        else { return true }
+        return found == wanted
+    }
+
     /// True when the card is not written in the language the note is in.
     ///
     /// Judged on the whole card rather than the question alone: a question is

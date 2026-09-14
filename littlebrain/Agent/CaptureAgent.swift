@@ -789,7 +789,14 @@ struct CaptureAgent {
         // Never over the user's own. They can edit the summary, and this runs
         // again every time "Buat kartu lagi" is tapped — which is exactly what
         // someone does after fixing the note's text (20).
-        if !summary.isEmpty, !note.summaryEdited { note.summary = summary }
+        //
+        // And never in the wrong language: the summary is the note's title on
+        // every screen, and it came back English on Indonesian material. See
+        // `Verifier.isUsableSummary`. Refused rather than repaired — the note
+        // then shows the first line of the user's own text.
+        if !note.summaryEdited, Verifier.isUsableSummary(summary, language: language) {
+            note.summary = summary
+        }
         if !tags.isEmpty {
             // Sample notes keep their marker so the wipe button still finds them.
             let existing = note.tags.filter { $0 == SampleNotes.tag }

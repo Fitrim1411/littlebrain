@@ -35,12 +35,49 @@ struct DefinitionCardsTests {
         #expect(text.contains(card.answer))
     }
 
+    /// Every term is asked about exactly once, whichever format carries it.
+    ///
+    /// This used to expect two flashcards beside one picker. The balance
+    /// asked for is now the other way round — "2 multiple choice dan 1
+    /// flashcard aja" — so what is worth pinning is the property that did not
+    /// change: three terms produce three cards, no term is asked twice, and
+    /// none is left out.
     @Test func severalDefinitionsInOneNoteAllBecomeCards() {
         let cards = DefinitionCards.extract(from: threeTerms)
         #expect(cards.count == 3)
-        // The first term carries the choice card, so it is not asked twice.
-        #expect(cards.map(\.question).contains("Apa itu Bandwidth?"))
-        #expect(cards.map(\.question).contains("Apa itu Throughput?"))
+
+        // A term is asked about either as a picker's answer or as a
+        // flashcard's question, never as both.
+        let asked = cards.map { $0.format == .multipleChoice ? $0.answer : $0.question }
+        #expect(Set(asked).count == 3, "tidak ada istilah yang ditanya dua kali")
+        for term in ["Latency", "Bandwidth", "Throughput"] {
+            #expect(asked.contains { $0.contains(term) }, "\(term) tidak ditanyakan")
+        }
+    }
+
+    /// What the user asked for, on the material they share most: "2 multiple
+    /// choice dan 1 flashcard aja".
+    @Test("Tiga istilah memberi dua pilihan ganda dan satu flashcard")
+    func threeTermsGiveTwoPickersAndOneFlashcard() {
+        let cards = DefinitionCards.extract(from: threeTerms)
+        #expect(cards.filter { $0.format == .multipleChoice }.count == 2)
+        #expect(cards.filter { $0.format == .flashcard }.count == 1)
+    }
+
+    /// The flashcard is not a leftover. A picker asks you to recognise an
+    /// answer and only a flashcard asks you to produce one, which is the same
+    /// rule `FormatBalancer` keeps — so it survives however many terms the
+    /// material defines.
+    @Test("Satu flashcard tetap hidup meski istilahnya banyak")
+    func aFlashcardSurvivesEvenWithManyTerms() {
+        let manyTerms = threeTerms + """
+
+        Jitter adalah perubahan waktu tempuh antar paket yang berurutan.
+        Packet loss adalah bagian paket yang tidak pernah sampai ke penerima.
+        """
+        let cards = DefinitionCards.extract(from: manyTerms)
+        #expect(cards.count == DefinitionCards.limit)
+        #expect(cards.filter { $0.format == .flashcard }.count == 1)
     }
 
     // MARK: - The choice card, built from the material's own terms

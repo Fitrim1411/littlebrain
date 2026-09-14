@@ -26,6 +26,38 @@ struct FormatBalancerTests {
         )
     }
 
+    /// What a capture run actually looks like: a first pass writes a card or
+    /// two, a later pass writes more.
+    ///
+    /// The cards from the earlier pass used to arrive as `existing` — pool
+    /// only, never rewritten — so a note of four answers could reach a target
+    /// of three pickers and was handed one. They are seconds old and nobody
+    /// has reviewed them; only cards from *before* the run need that
+    /// protection. `CaptureAgent` now tells the two apart by id.
+    @Test("Kartu dari pass sebelumnya dalam satu capture ikut bisa jadi pilihan ganda")
+    func cardsFromAnEarlierPassInTheSameRunCanBecomePickers() {
+        func run() -> (earlier: [Card], newest: [Card]) {
+            (
+                [
+                    flashcard("Apa yang dipancarkan router?", "gelombang radio"),
+                    flashcard("Lewat apa router menerima data?", "kabel jaringan"),
+                    flashcard("Apa satuan kecepatan internet?", "megabit per detik")
+                ],
+                [flashcard("Apa yang menembus tembok lebih baik?", "frekuensi rendah")]
+            )
+        }
+
+        let asPool = run()
+        let onlyTheNewest = FormatBalancer.balance(asPool.newest, existing: asPool.earlier)
+
+        let asMine = run()
+        let wholeRun = FormatBalancer.balance(asMine.earlier + asMine.newest)
+
+        #expect(onlyTheNewest.toChoice == 1, "batch terakhir sendirian cuma bisa mengubah dirinya")
+        #expect(wholeRun.toChoice == 3, "satu jalan capture penuh mencapai target semua-kecuali-satu")
+        #expect(formats(asMine.earlier + asMine.newest).flashcard == 1)
+    }
+
     // MARK: - Naik: flashcard jadi pilihan ganda
 
     @Test("Tiga flashcard berjawaban pendek memberi satu pilihan ganda")

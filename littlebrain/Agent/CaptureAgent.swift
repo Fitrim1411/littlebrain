@@ -205,7 +205,8 @@ struct CaptureAgent {
             // Still saved: the translation and summary are worth keeping even
             // when no card survived, and the note must not look unprocessed.
             _ = await save(noteID: noteID, modelText: modelText, grounding: modelText,
-                           language: language, summary: pass.summary, tags: pass.tags, cards: [])
+                           language: language, summary: pass.summary, tags: pass.tags,
+                           cards: [])
             return .skipped(
                 reason: pass.skipReason.isEmpty
                     ? "Materinya belum cukup untuk dijadikan kartu."
@@ -221,11 +222,15 @@ struct CaptureAgent {
         // it is the model's that give way. That is the user's stated priority,
         // and the whole reason this path exists.
         var proposed = pass.cards.count + defined.count
-        var (saved, rejection) = await save(
+        let first = await save(
             noteID: noteID, modelText: modelText, grounding: grounding,
             language: language, summary: pass.summary, tags: pass.tags,
             cards: defined + pass.cards
         )
+        var saved = first.saved
+        var rejection = first.rejection
+        // Everything this run has written, so a later pass may rebalance it.
+        var minted = Set(first.minted)
 
         // "result not ok -> ulang", which the loop 1 diagram has always said
         // and the code never did (2).
@@ -254,28 +259,55 @@ struct CaptureAgent {
         // objected to nothing — the model simply wrote one card and stopped —
         // the model is told that instead. Neither message is a rule appended
         // to the instructions, which is what was measured not to work.
-        if saved < Self.minimumCards {
+        // Kept asking while the note is still under the floor, rather than
+        // asking exactly once.
+        //
+        // One retry was not enough for the format the user keeps asking for,
+        // and the numbers say why. A picker is built out of the note's own
+        // other answers, so **three cards is the floor before multiple choice
+        // is possible at all** — and across the device runs of 11 September,
+        // 11 of 15 carded notes stopped under three (EVAL.md, percobaan 11),
+        // every one of them *after* the single retry had already run. The guard
+        // was not wrong and the ceiling was: the model proposes plenty, most of
+        // it is rejected on purpose, and one more ask is the difference between
+        // a note that can carry a picker and one that cannot.
+        //
+        // The cost, stated rather than hidden: each pass is ten to twenty
+        // seconds of model time. It is spent in the background on a note that
+        // is already saved and on screen with a progress bar, and it stops the
+        // moment the floor is reached — a note that gives three cards on the
+        // first pass never sees a second.
+        //
+        // It also stops when a pass comes back with nothing. A model that found
+        // no more cards in this material will not find them on the next ask
+        // either, and spending ten more seconds to hear the same silence is
+        // worse than stopping.
+        var attempts = 1
+        while saved < Self.minimumCards, attempts < Self.maximumAttempts {
+            attempts += 1
             let reason = rejection
             let complaint = reason.flatMap(Self.correction(for:)) ?? Self.askForMoreCards
+            let cause = reason?.rawValue ?? "tooFew"
             AppLog.agent.notice(
-                "Capture retrying with \(saved) card(s), reason=\(reason?.rawValue ?? "tooFew", privacy: .public)"
+                "Capture attempt \(attempts) with \(saved) card(s), reason=\(cause, privacy: .public)"
             )
             await report(.retrying)
-            if let second = try? await read(chunks, note: note, store: store, language: language,
-                                            correction: complaint, report: report),
-               !second.cards.isEmpty {
-                proposed += second.cards.count
-                let result = await save(
-                    noteID: noteID, modelText: modelText, grounding: grounding,
-                    language: language, summary: second.summary.isEmpty ? pass.summary : second.summary,
-                    tags: second.tags.isEmpty ? pass.tags : second.tags, cards: second.cards
-                )
-                // Added, not assigned. The first pass may already have saved
-                // a card, and overwriting the count here would report one card
-                // for a note that now holds two.
-                saved += result.saved
-                rejection = result.rejection ?? rejection
-            }
+            guard let again = try? await read(chunks, note: note, store: store, language: language,
+                                             correction: complaint, report: report),
+                  !again.cards.isEmpty else { break }
+            proposed += again.cards.count
+            let result = await save(
+                noteID: noteID, modelText: modelText, grounding: grounding,
+                language: language, summary: again.summary.isEmpty ? pass.summary : again.summary,
+                tags: again.tags.isEmpty ? pass.tags : again.tags, cards: again.cards,
+                minted: minted
+            )
+            // Added, not assigned. An earlier pass may already have saved a
+            // card, and overwriting the count here would report one card for a
+            // note that now holds two.
+            saved += result.saved
+            minted.formUnion(result.minted)
+            rejection = result.rejection ?? rejection
         }
 
         await report(.done)
@@ -303,6 +335,22 @@ struct CaptureAgent {
     /// that land on two an extra pass — ten to twenty seconds — and buys the
     /// multiple choice that could not otherwise exist.
     static let minimumCards = 3
+
+    /// How many times the material may be read in one capture, first pass
+    /// included.
+    ///
+    /// Three, and the third is the one the user asked for: "sumpah aku pingin
+    /// banyakin multiple choice". A picker needs three cards on the note, and
+    /// two passes were measured landing 11 of 15 notes under that (EVAL.md,
+    /// percobaan 11). Manually this already worked — tapping "Buat kartu lagi"
+    /// once took the multiple choice share from 25% to 57% in replay — so the
+    /// third pass is the app doing what that tap does, without waiting to be
+    /// asked.
+    ///
+    /// Not more than three. Every pass costs ten to twenty seconds, a fourth
+    /// would be asking a model that has already said the same thing twice, and
+    /// `Verifier.maximumCardsPerNote` caps the note at five cards anyway.
+    static let maximumAttempts = 3
 
     /// What the trace row says happened.
     ///
@@ -716,12 +764,18 @@ struct CaptureAgent {
         language: Locale.Language,
         summary: String,
         tags: [String],
-        cards: [GeneratedCard]
-    ) async -> (saved: Int, rejection: Verifier.Rejection?) {
+        cards: [GeneratedCard],
+        /// Cards this same run has already written, by id.
+        ///
+        /// They are the note's own cards by the time a later pass gets here,
+        /// and `FormatBalancer` is allowed to rewrite them — which cards from
+        /// *before* this run are not. See the call below.
+        minted: Set<UUID> = []
+    ) async -> (saved: Int, rejection: Verifier.Rejection?, minted: [UUID]) {
         let context = ModelContext(container)
         var descriptor = FetchDescriptor<Note>(predicate: #Predicate { $0.id == noteID })
         descriptor.fetchLimit = 1
-        guard let note = try? context.fetch(descriptor).first else { return (0, nil) }
+        guard let note = try? context.fetch(descriptor).first else { return (0, nil, []) }
 
         note.modelText = modelText
         note.modelLanguage = language.languageCode?.identifier ?? ""
@@ -748,9 +802,19 @@ struct CaptureAgent {
         // and a note reaches its third card on the retry more often than on the
         // first pass — passing only the new ones asked for a picker to be built
         // out of two answers when the note had three.
-        let rebalanced = FormatBalancer.balance(
-            accepted, existing: note.cards.filter { $0.state == .active }
-        )
+        //
+        // **What this run wrote itself is rewritable; what it found is not.**
+        // Both were `existing` before, which meant only the newest batch could
+        // become a picker: a note built as one card then two could reach a
+        // target of two pickers and was handed at most one, because the card
+        // from the first pass was treated as one the user might already be
+        // reviewing. Seconds old, in a run that has not finished, on a note
+        // whose cards nobody has seen yet — the reason for protecting an older
+        // card is real and does not reach these.
+        let onTheNote = note.cards.filter { $0.state == .active }
+        let mine = onTheNote.filter { minted.contains($0.id) }
+        let older = onTheNote.filter { !minted.contains($0.id) }
+        let rebalanced = FormatBalancer.balance(accepted + mine, existing: older)
         if rebalanced.any {
             AppLog.agent.notice(
                 """
@@ -772,8 +836,8 @@ struct CaptureAgent {
             try context.save()
         } catch {
             AppLog.agent.error("Capture save failed: \(error.localizedDescription)")
-            return (0, nil)
+            return (0, nil, [])
         }
-        return (accepted.count, verdict.dominant)
+        return (accepted.count, verdict.dominant, accepted.map(\.id))
     }
 }

@@ -133,7 +133,7 @@ enum Verifier {
     /// same fact asked from a different angle, around 0.286. That is the
     /// honest limit of counting words, and buying more would mean a semantic
     /// measure no Apple framework offers in Indonesian.
-    static let duplicateQuestionOverlap = 0.45
+    nonisolated static let duplicateQuestionOverlap = 0.45
 
     /// Returns the cards worth keeping, already built as models.
     ///
@@ -723,12 +723,12 @@ enum Verifier {
 
     /// A question reduced to what the duplicate rules compare: the whole
     /// normalised string, and the set of words that carry its meaning.
-    private struct QuestionKey {
+    nonisolated private struct QuestionKey {
         let normalised: String
         let words: Set<String>
     }
 
-    private static func questionKey(_ question: String) -> QuestionKey {
+    nonisolated private static func questionKey(_ question: String) -> QuestionKey {
         QuestionKey(
             normalised: normalise(question),
             words: Set(significantWords(in: question)).subtracting(questionWords)
@@ -738,7 +738,7 @@ enum Verifier {
     /// How much two questions overlap, 0...1, exactly as the duplicate rules
     /// measure it. Internal rather than private so the calibration above can
     /// be asserted directly instead of restated in a test.
-    static func questionOverlap(_ a: String, _ b: String) -> Double {
+    nonisolated static func questionOverlap(_ a: String, _ b: String) -> Double {
         overlap(questionKey(a), questionKey(b))
     }
 
@@ -776,7 +776,7 @@ enum Verifier {
         return echo.asked >= echoMinimumAsked && echo.added <= echoNewWords
     }
 
-    private static func overlap(_ a: QuestionKey, _ b: QuestionKey) -> Double {
+    nonisolated private static func overlap(_ a: QuestionKey, _ b: QuestionKey) -> Double {
         guard !a.words.isEmpty, !b.words.isEmpty else { return 0 }
         return Double(a.words.intersection(b.words).count)
             / Double(a.words.union(b.words).count)
@@ -790,7 +790,7 @@ enum Verifier {
     /// switched off?" and "What does adding RAM let a device do?" are
     /// different questions that shared `what` and `device` and were called
     /// duplicates. Strip the asking and only the subject is compared.
-    private static let questionWords: Set<String> = [
+    nonisolated private static let questionWords: Set<String> = [
         "what", "does", "where", "whose", "whom", "were", "will", "shall",
         "should", "would", "could", "must", "many", "much", "name",
         "apakah", "mengapa", "kapan", "bagaimana", "siapa", "berapa",
@@ -822,7 +822,7 @@ enum Verifier {
         return words.count <= 3 ? found == words.count : ratio >= 0.6
     }
 
-    private static func significantWords(in text: String) -> [String] {
+    nonisolated private static func significantWords(in text: String) -> [String] {
         normalise(text)
             .split(separator: " ")
             .map(String.init)
@@ -831,7 +831,7 @@ enum Verifier {
 
     /// Both Indonesian and English: material can be either, and the answer
     /// follows the material.
-    private static let stopwords: Set<String> = [
+    nonisolated private static let stopwords: Set<String> = [
         "yang", "untuk", "dengan", "dari", "pada", "adalah", "akan", "atau",
         "tidak", "dalam", "juga", "bisa", "saat", "karena", "lebih", "itu",
         "this", "that", "with", "from", "when", "which", "while", "they",
@@ -845,7 +845,7 @@ enum Verifier {
     /// way the `repeatedOption` rule below will compare them. A second copy of
     /// this could drift, and the drift would show up as the Verifier rejecting
     /// options the app had just finished building.
-    static func normalise(_ text: String) -> String {
+    nonisolated static func normalise(_ text: String) -> String {
         let stripped = text.lowercased().map { character -> Character in
             character.isLetter || character.isNumber || character.isWhitespace ? character : " "
         }

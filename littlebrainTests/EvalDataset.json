@@ -40,7 +40,7 @@
     {
       "id": "5-definisi",
       "tests": "Materi definisi murni: dua pilihan ganda dari istilahnya sendiri, satu flashcard",
-      "expect": "Mayoritas pilihan ganda, opsinya istilah dari materi itu sendiri, dan satu flashcard tetap ada. Sebelum 14 September 2026 kasus ini mengharapkan mayoritas flashcard; penggunanya meminta sebaliknya, dan pilihan ganda dari istilah adalah satu-satunya yang tidak pernah gagal dibangun (EVAL.md, percobaan 12).",
+      "expect": "Semua istilah jadi pilihan ganda, opsinya istilah dari materi itu sendiri. Flashcard hanya muncul untuk istilah yang pickernya akan dibuang sebagai kembar — di materi ini Bandwidth dan Throughput didefinisikan dengan kata-kata yang nyaris sama. Sebelum 14 September 2026 kasus ini mengharapkan mayoritas flashcard; penggunanya meminta sebaliknya (EVAL.md, percobaan 12).",
       "text": "Latency adalah waktu yang dibutuhkan satu paket data untuk sampai dari pengirim ke penerima, diukur dalam milidetik. Bandwidth adalah jumlah data yang bisa dikirim per satuan waktu, diukur dalam megabit per detik. Throughput adalah jumlah data yang benar-benar sampai per satuan waktu, yang selalu sama atau lebih kecil daripada bandwidth. Packet loss adalah persentase paket yang tidak pernah sampai ke tujuan."
     },
     {

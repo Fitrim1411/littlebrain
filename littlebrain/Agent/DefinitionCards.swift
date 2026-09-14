@@ -84,11 +84,16 @@ nonisolated enum DefinitionCards {
         // from whole answers, which in one note ran from one word to twenty,
         // and no pair of those can sit in the same picker.
         //
-        // One flashcard still survives, the same rule `FormatBalancer` keeps:
-        // a picker asks you to recognise an answer, and only a flashcard asks
-        // you to produce one.
-        while cards.count < limit - 1,
-              let index = choosableTerm(among: remaining, drawnFrom: defined) {
+        // Every term that can carry one, with no flashcard held back: "yang
+        // definition card tuh multiple choice ajaaaa". A term whose meaning is
+        // too long to quote, or whose meaning names the term itself, still
+        // becomes a flashcard — that is a term this format cannot ask about,
+        // not a quota.
+        while cards.count < limit,
+              let index = choosableTerm(
+                  among: remaining, drawnFrom: defined,
+                  avoiding: cards.map(\.question)
+              ) {
             cards.append(multipleChoice(for: remaining.remove(at: index), among: defined))
         }
         for definition in remaining.prefix(limit - cards.count) {
@@ -233,12 +238,34 @@ nonisolated enum DefinitionCards {
     /// drawn from every term the material defines, while the term being asked
     /// about must be one that has not been asked about yet.
     private static func choosableTerm(
-        among candidates: [Definition], drawnFrom pool: [Definition]
+        among candidates: [Definition], drawnFrom pool: [Definition], avoiding asked: [String]
     ) -> Int? {
         guard pool.count >= Verifier.minimumOptions else { return nil }
         return candidates.firstIndex { definition in
-            choiceQuestion(for: definition).count <= Verifier.maximumQuestionLength
+            let question = choiceQuestion(for: definition)
+            return question.count <= Verifier.maximumQuestionLength
                 && !definition.meaning.localizedCaseInsensitiveContains(definition.term)
+                && !duplicates(question, of: asked)
+        }
+    }
+
+    /// Whether this picker would be thrown away as a repeat of one already
+    /// built — asked of the rule itself, never of a copy of it.
+    ///
+    /// A picker quotes a whole meaning, so two terms the material defines in
+    /// nearly the same words produce nearly the same question. Measured on the
+    /// eval's own glossary: "jumlah data yang bisa dikirim per satuan waktu"
+    /// and "jumlah data yang benar-benar sampai per satuan waktu" overlap past
+    /// `duplicateQuestionOverlap`, and the third picker was discarded as
+    /// `duplicateWithinBatch` — costing the note a card rather than changing
+    /// its format.
+    ///
+    /// So the term that cannot carry a picker here keeps its flashcard. That
+    /// is the one place a flashcard still comes out of this file, and it is
+    /// not a quota: it is a card that would otherwise be lost.
+    private static func duplicates(_ question: String, of asked: [String]) -> Bool {
+        asked.contains {
+            Verifier.questionOverlap(question, $0) >= Verifier.duplicateQuestionOverlap
         }
     }
 

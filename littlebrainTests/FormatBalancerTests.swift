@@ -127,10 +127,14 @@ struct FormatBalancerTests {
         #expect(formats(cards) == (choice: 1, flashcard: 2))
     }
 
-    // MARK: - Turun: menjamin satu flashcard tersisa
+    // MARK: - Turun: tidak ada lagi
 
-    @Test("Catatan yang semuanya pilihan ganda menyisakan satu flashcard")
-    func aNoteOfNothingButChoicesKeepsOneFlashcard() {
+    /// A note of nothing but pickers used to have one brought back down, so
+    /// that something on it still asked for an answer rather than a
+    /// recognition. The share replaced that rule — see
+    /// `multipleChoiceTarget` — and nothing is demoted any more.
+    @Test("Pilihan ganda tidak pernah diturunkan lagi")
+    func nothingIsEverBroughtBackDown() {
         let cards = [
             choice("Satu?", "alfa", ["alfa", "beta", "gama", "delta"]),
             choice("Dua?", "beta", ["beta", "alfa", "gama"])
@@ -138,29 +142,9 @@ struct FormatBalancerTests {
 
         let changed = FormatBalancer.balance(cards)
 
-        #expect(changed.toFlashcard == 1)
-        #expect(formats(cards) == (choice: 1, flashcard: 1))
-        // The one with the fewest options is the one that gives way, and it
-        // gives its options up with it.
-        #expect(cards[1].format == .flashcard)
-        #expect(cards[1].options.isEmpty)
-    }
-
-    @Test("Yang turun cuma satu, sisanya tetap pilihan ganda")
-    func onlyOneIsBroughtDownEvenWhenManyAreChoices() {
-        let cards = [
-            choice("Satu?", "alfa", ["alfa", "beta", "gama"]),
-            choice("Dua?", "beta", ["beta", "alfa", "gama"]),
-            choice("Tiga?", "gama", ["gama", "alfa", "beta"]),
-            choice("Empat?", "delta", ["delta", "alfa", "beta"])
-        ]
-
-        let changed = FormatBalancer.balance(cards)
-
-        // Target is two, but options the model wrote are not thrown away to
-        // reach it — only the user's "at least one flashcard" is enforced.
-        #expect(changed == FormatBalancer.Changed(toChoice: 0, toFlashcard: 1))
-        #expect(formats(cards) == (choice: 3, flashcard: 1))
+        #expect(changed.toFlashcard == 0)
+        #expect(formats(cards) == (choice: 2, flashcard: 0))
+        #expect(cards[1].options == ["beta", "alfa", "gama"])
     }
 
     // MARK: - Batas yang harus disebut
@@ -191,16 +175,31 @@ struct FormatBalancerTests {
         #expect(cards[0].format == .flashcard)
     }
 
-    @Test("Satu flashcard selalu tersisa")
-    func oneFlashcardAlwaysSurvives() {
-        for count in 2...5 {
-            let cards = (1...count).map { flashcard("Soal \($0)?", "jawab\($0)") }
-            FormatBalancer.balance(cards)
-            #expect(
-                cards.contains { $0.format == .flashcard },
-                "\(count) kartu: tidak ada flashcard tersisa"
-            )
-        }
+    /// Three quarters, rounded up: "25% flashcard dan 75% multiple choice".
+    @Test("Targetnya tiga perempat, dibulatkan ke atas")
+    func theTargetIsThreeQuartersRoundedUp() {
+        #expect(FormatBalancer.multipleChoiceTarget(for: 3) == 3)
+        #expect(FormatBalancer.multipleChoiceTarget(for: 4) == 3)
+        #expect(FormatBalancer.multipleChoiceTarget(for: 5) == 4)
+        // Never zero, whatever the arithmetic says.
+        #expect(FormatBalancer.multipleChoiceTarget(for: 1) == 1)
+    }
+
+    /// Four cards and up keep a flashcard without a rule to make them: three
+    /// quarters of four is three. At three cards the rounding takes the last
+    /// one, which is what was asked for.
+    @Test("Empat kartu menyisakan satu flashcard dengan sendirinya")
+    func fourCardsKeepOneFlashcardOnTheirOwn() {
+        let cards = [
+            flashcard("Apa yang dipancarkan router?", "gelombang radio"),
+            flashcard("Lewat apa router menerima data?", "kabel jaringan"),
+            flashcard("Apa satuan kecepatan internet?", "megabit per detik"),
+            flashcard("Apa yang menembus tembok?", "frekuensi rendah")
+        ]
+
+        FormatBalancer.balance(cards)
+
+        #expect(formats(cards) == (choice: 3, flashcard: 1))
     }
 
     // MARK: - Kualitas opsi
@@ -257,7 +256,7 @@ struct FormatBalancerTests {
 
         let changed = FormatBalancer.balance(cards)
 
-        #expect(changed.toChoice == 2, "jawaban sepanjang ini seharusnya sudah muat")
+        #expect(changed.toChoice == 3, "jawaban sepanjang ini seharusnya sudah muat")
     }
 
     @Test("Jawaban sepanjang definisi masih boleh jadi opsi")
@@ -286,7 +285,7 @@ struct FormatBalancerTests {
 
         let changed = FormatBalancer.balance(cards)
 
-        #expect(changed.toChoice == 2, "jawaban sepanjang definisi seharusnya muat sejak bound dinaikkan ke 16")
+        #expect(changed.toChoice == 3, "jawaban sepanjang definisi seharusnya muat sejak bound dinaikkan ke 16")
     }
 
     @Test("Opsi yang panjangnya jauh berbeda tidak dipakai")
@@ -456,10 +455,13 @@ struct FormatBalancerTests {
         #expect(earlier[0].format == .flashcard)
     }
 
-    /// A note already full of pickers, plus one more: the demotion still has to
-    /// happen, and it has to fall on the new card rather than an old one.
-    @Test("Yang diturunkan adalah kartu baru, bukan yang lama")
-    func theDemotedCardIsTheNewOne() {
+    /// A note already full of pickers, plus one more. One of them used to be
+    /// brought down so the note kept a flashcard, and the card it fell on had
+    /// to be the new one — an older card is one the user may already be
+    /// reviewing. Nothing is demoted any more, so what is worth pinning here
+    /// is that an older card is still never rewritten.
+    @Test("Pilihan ganda lama juga dibiarkan apa adanya")
+    func anOlderPickerIsLeftAloneAsWell() {
         let earlier = [choice("Apa yang dipancarkan router?", "gelombang radio",
                               ["gelombang radio", "kabel", "megabit"])]
         let fresh = [choice("Lewat apa router menerima data?", "kabel",
@@ -467,8 +469,8 @@ struct FormatBalancerTests {
 
         let changed = FormatBalancer.balance(fresh, existing: earlier)
 
-        #expect(changed.toFlashcard == 1)
-        #expect(fresh[0].format == .flashcard)
+        #expect(changed == .nothing)
+        #expect(fresh[0].format == .multipleChoice)
         #expect(earlier[0].format == .multipleChoice)
     }
 }

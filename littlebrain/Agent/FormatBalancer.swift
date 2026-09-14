@@ -94,20 +94,35 @@ enum FormatBalancer {
 
     /// How many of a note's cards should be multiple choice.
     ///
-    /// All but one. The user asked for as many as the note can carry — "aku
-    /// suka multiple choice" — and the one that stays back is not a
-    /// concession: a picker asks you to recognise an answer, and only a
-    /// flashcard asks you to produce one. A note of nothing but pickers never
-    /// tests recall at all.
+    /// Three quarters, rounded up. Asked for in those words — "25% flashcard
+    /// dan 75% multiple choice" — after "all but one" and "half" before it.
     ///
-    /// This was half, and what changed is five: two before, four now. Two
-    /// cards resolve to one either way, and never reach it — three options
+    /// ```
+    /// kartu   3    4    5
+    /// picker  3    3    4
+    /// ```
+    ///
+    /// Rounded up rather than down, because rounding down is what the previous
+    /// rule already did and it is what the request was about: a three-card note
+    /// splits 2/1 under either "all but one" or a rounded-down 75%, and 2 of 3
+    /// is 67%.
+    ///
+    /// **What that costs, said once and not argued again.** At three cards the
+    /// rounding takes the last flashcard with it, and a note of nothing but
+    /// pickers never asks you to *produce* an answer — only to recognise one.
+    /// The user has now asked five times and knows the trade. Four cards and up
+    /// keep a flashcard on their own, without a rule to make them.
+    ///
+    /// Two cards resolve to one either way and never reach it: three options
     /// need the answer plus two others, and a two-card note has one other.
     /// **Three cards is the real floor for a picker**, which is why
     /// `CaptureAgent.minimumCards` asks for three rather than two.
     static func multipleChoiceTarget(for count: Int) -> Int {
-        max(1, count - 1)
+        max(1, Int((Double(count) * choiceShare).rounded(.up)))
     }
+
+    /// The share of a note's cards that should be multiple choice.
+    static let choiceShare = 0.75
 
     /// What `balance` changed, in counts. Never the text — that is rule 16.
     struct Changed: Equatable {
@@ -153,14 +168,13 @@ enum FormatBalancer {
         // after it.
         let convertible = cards.filter { $0.format == .flashcard }
 
-        var toFlashcard = 0
-        if flashcards.isEmpty,
-           let weakest = weakestChoice(among: cards.filter { $0.format == .multipleChoice }) {
-            weakest.format = .flashcard
-            weakest.options = []
-            toFlashcard = 1
-            choices.removeAll { $0 === weakest }
-        }
+        // A picker used to be demoted back when a note had no flashcard left,
+        // so that something on the note still asked for an answer rather than
+        // for a recognition. The share above replaced that rule: at four cards
+        // and up it leaves a flashcard standing by itself, and at three the
+        // user asked for the picker instead. A rule that pulls against the
+        // target it is given is not a floor, it is a contradiction.
+        let toFlashcard = 0
 
         var toChoice = 0
         let wanted = multipleChoiceTarget(for: all.count) - choices.count
@@ -168,8 +182,6 @@ enum FormatBalancer {
             let answers = all.map(\.answer)
             for card in convertible {
                 guard toChoice < wanted else { break }
-                // Never the last one, whatever the target says.
-                guard flashcards.count - toChoice > 1 else { break }
                 guard let built = options(forAnswer: card.answer, among: answers) else { continue }
                 card.format = .multipleChoice
                 card.options = built
@@ -177,20 +189,6 @@ enum FormatBalancer {
             }
         }
         return Changed(toChoice: toChoice, toFlashcard: toFlashcard)
-    }
-
-    /// The choice card that loses the least by becoming a flashcard: the one
-    /// offering the fewest options.
-    ///
-    /// Ties go to the last, which keeps the note's first cards as they are.
-    /// That is where `DefinitionCards` puts its own choice card, and it was
-    /// built from the material's terms rather than from another card.
-    private static func weakestChoice(among choices: [Card]) -> Card? {
-        guard var weakest = choices.first else { return nil }
-        for card in choices.dropFirst() where card.options.count <= weakest.options.count {
-            weakest = card
-        }
-        return weakest
     }
 
     /// Options for a card with this answer, or nothing when the note cannot

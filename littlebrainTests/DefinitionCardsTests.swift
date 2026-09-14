@@ -55,29 +55,44 @@ struct DefinitionCardsTests {
         }
     }
 
-    /// What the user asked for, on the material they share most: "2 multiple
-    /// choice dan 1 flashcard aja".
-    @Test("Tiga istilah memberi dua pilihan ganda dan satu flashcard")
-    func threeTermsGiveTwoPickersAndOneFlashcard() {
-        let cards = DefinitionCards.extract(from: threeTerms)
-        #expect(cards.filter { $0.format == .multipleChoice }.count == 2)
-        #expect(cards.filter { $0.format == .flashcard }.count == 1)
+    /// "Yang definition card tuh multiple choice ajaaaa" — every term that can
+    /// carry a picker becomes one, and here all three can.
+    @Test("Tiga istilah yang berbeda memberi tiga pilihan ganda")
+    func threeDistinctTermsGiveThreePickers() {
+        let cards = DefinitionCards.extract(from: """
+            Docker adalah platform untuk menjalankan aplikasi di dalam container.
+            Container adalah paket berisi aplikasi beserta seluruh kebutuhannya.
+            Dockerfile adalah resep teks yang dipakai untuk membangun sebuah image.
+            """)
+        #expect(cards.count == 3)
+        #expect(cards.allSatisfy { $0.format == .multipleChoice })
     }
 
-    /// The flashcard is not a leftover. A picker asks you to recognise an
-    /// answer and only a flashcard asks you to produce one, which is the same
-    /// rule `FormatBalancer` keeps — so it survives however many terms the
-    /// material defines.
-    @Test("Satu flashcard tetap hidup meski istilahnya banyak")
-    func aFlashcardSurvivesEvenWithManyTerms() {
+    /// The one place a flashcard still comes out of this file, and it is not a
+    /// quota — it is a card that would otherwise be thrown away.
+    ///
+    /// A picker quotes a whole meaning, so two terms the material defines in
+    /// nearly the same words produce nearly the same question. `Bandwidth` and
+    /// `Throughput` here overlap past `Verifier.duplicateQuestionOverlap`:
+    /// built as a third picker it was discarded as `duplicateWithinBatch`,
+    /// costing the note a card rather than changing its format.
+    @Test("Istilah yang pickernya akan dibuang kembar tetap jadi flashcard")
+    func aTermWhosePickerWouldRepeatKeepsItsFlashcard() {
+        let cards = DefinitionCards.extract(from: threeTerms)
+        #expect(cards.filter { $0.format == .multipleChoice }.count == 2)
+        let flashcards = cards.filter { $0.format == .flashcard }
+        #expect(flashcards.count == 1)
+        #expect(flashcards.first?.question == "Apa itu Throughput?")
+    }
+
+    @Test("Istilah yang banyak tetap berhenti di batas kartu")
+    func manyTermsStillStopAtTheCardLimit() {
         let manyTerms = threeTerms + """
 
         Jitter adalah perubahan waktu tempuh antar paket yang berurutan.
         Packet loss adalah bagian paket yang tidak pernah sampai ke penerima.
         """
-        let cards = DefinitionCards.extract(from: manyTerms)
-        #expect(cards.count == DefinitionCards.limit)
-        #expect(cards.filter { $0.format == .flashcard }.count == 1)
+        #expect(DefinitionCards.extract(from: manyTerms).count == DefinitionCards.limit)
     }
 
     // MARK: - The choice card, built from the material's own terms

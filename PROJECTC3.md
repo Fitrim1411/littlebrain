@@ -574,11 +574,29 @@ dengan review yang jatuh tempo di bagian atas.
 | Tap "Mulai" | Sesi review kartu yang jatuh tempo |
 | Tap satu catatan | Teks asli, ringkasan, seluruh kartunya |
 | Di detail catatan | Edit ringkasan, buang kartu, tambah kartu manual |
+| Tap ikon pensil | Tulis catatan baru di dalam app, kartunya dibuat otomatis |
 | Tab kedua | Visualisasi 5 kotak Leitner |
+| Tap satu kotak Leitner | Daftar kartu di kotak itu, dikelompokkan per catatan |
 | Cari | Pencarian catatan berdasarkan judul, tag, atau isi |
+
+**Tambahan (14 September 2026): catatan baru dari dalam app.** Empat baris
+tabel penanganan kegagalan (15I) berakhir dengan "user paste teks manual" —
+OCR tidak terbaca, bahasa tidak didukung, dikte salah dengar, Verifier
+menyaring semua — dan sampai sekarang satu-satunya cara menempel manual
+adalah keluar dari app, menaruh teksnya di app lain, lalu membagikannya
+kembali ke sini. `NewNoteView` menutup keempatnya dengan satu layar. Jalur
+kartunya tidak berubah sedikit pun: catatannya disimpan lalu diserahkan ke
+`CaptureCoordinator`, panggilan yang sama dengan catatan yang masuk dari
+antrean share, jadi materinya bertemu agent, `Verifier`, dan `FormatBalancer`
+yang sama.
 
 **Layar Leitner** menampilkan jumlah kartu di tiap kotak, sehingga user dapat
 melihat kemajuannya dan mengetahui topik mana yang masih tertahan di box 1.
+Tiap kotak bisa dibuka: isinya daftar kartu di kotak itu, dikelompokkan per
+catatan, dan tap satu kartu membuka editor yang sama dengan yang dipakai di
+detail catatan. Angka menjawab "sudah sejauh mana"; pertanyaan berikutnya
+selalu "isinya apa", dan sebelum ini jawabannya harus dicari dengan membuka
+catatan satu per satu.
 
 Melalui Spotlight, catatan juga dapat ditemukan dari pencarian sistem iOS tanpa
 membuka app.

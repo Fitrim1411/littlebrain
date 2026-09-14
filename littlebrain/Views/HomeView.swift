@@ -48,6 +48,17 @@ struct HomeView: View {
                 } label: {
                     Label("Pengaturan", systemImage: "gearshape")
                 }
+                // The only way into this app used to be from outside it, and
+                // that is fine for material you are already reading somewhere
+                // else. It is no use at all for material you are holding — a
+                // photocopy, a whiteboard, something someone said — which the
+                // fallback table in PROJECTC3 answers four times over with
+                // "paste it manually" and gave nowhere to do (20).
+                NavigationLink {
+                    NewNoteView()
+                } label: {
+                    Label("Catatan baru", systemImage: "square.and.pencil")
+                }
             }
             .task {
                 SampleNotes.insertIfNeeded(context: context)
@@ -125,7 +136,7 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Label("Menambah materi sendiri", systemImage: "square.and.arrow.up")
                             .font(.subheadline.weight(.semibold))
-                        Text("Blok teks di app mana pun — Safari, Notes, chat — lalu Bagikan → littlebrain. Screenshot juga bisa; tulisannya dibaca otomatis.")
+                        Text("Blok teks di app mana pun — Safari, Notes, chat — lalu Bagikan → littlebrain. Screenshot juga bisa; tulisannya dibaca otomatis. Atau tap ikon pensil di kanan atas dan tulis sendiri.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
@@ -242,11 +253,18 @@ struct HomeView: View {
     @ViewBuilder
     private var emptyState: some View {
         if notes.isEmpty {
-            ContentUnavailableView(
-                "Belum ada catatan",
-                systemImage: "tray",
-                description: Text("Blok teks di app lain, lalu bagikan ke littlebrain.")
-            )
+            // Both ways in, and the one that needs no other app is a button
+            // rather than a sentence.
+            ContentUnavailableView {
+                Label("Belum ada catatan", systemImage: "tray")
+            } description: {
+                Text("Blok teks di app lain lalu bagikan ke littlebrain, atau tulis materinya langsung di sini.")
+            } actions: {
+                NavigationLink("Tulis catatan sendiri") {
+                    NewNoteView()
+                }
+                .buttonStyle(.borderedProminent)
+            }
         } else if filteredNotes.isEmpty {
             // Not ContentUnavailableView.search: its wording follows the device
             // language, and the rest of this app is Indonesian.

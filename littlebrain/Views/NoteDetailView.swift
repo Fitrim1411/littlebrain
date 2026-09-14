@@ -178,6 +178,7 @@ struct NoteDetailView: View {
         switch note.sourceType {
         case .screenshot: return "Screenshot"
         case .text: return "Teks dibagikan"
+        case .typed: return "Ditulis sendiri"
         }
     }
 

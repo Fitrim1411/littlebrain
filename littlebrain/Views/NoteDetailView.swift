@@ -34,14 +34,23 @@ struct NoteDetailView: View {
                 }
             }
 
-            Section("Ringkasan") {
+            Section {
                 TextField(
                     "Belum ada ringkasan",
-                    text: $note.summary,
+                    text: editableSummary,
                     axis: .vertical
                 )
                 .lineLimit(1...6)
                 .focused($isTyping)
+            } header: {
+                Text("Ringkasan")
+            } footer: {
+                // Said once the edit has happened, because that is when it
+                // becomes true — and because it is the answer to "why is my
+                // title back" before anyone has to ask it.
+                if note.summaryEdited {
+                    Text("Ringkasanmu sendiri. Ini yang dipakai sebagai nama materi di bawah pertanyaan, dan membuat kartu lagi tidak akan menimpanya.")
+                }
             }
 
             Section("Kartu") {
@@ -166,6 +175,29 @@ struct NoteDetailView: View {
         .sheet(item: $editor) { edit in
             CardEditorView(note: note, card: edit.card)
         }
+    }
+
+    /// Writes through to the note like a plain binding, and marks the summary
+    /// as the user's on the way.
+    ///
+    /// The flag is what makes the note's own name outrank the subject read out
+    /// of its material, and what stops the next capture run from replacing it.
+    /// Guarded on the value actually changing: SwiftUI writes a binding on
+    /// events that are not edits, and a summary that was only focused is not
+    /// a summary that was written.
+    private var editableSummary: Binding<String> {
+        Binding(
+            get: { note.summary },
+            set: { typed in
+                guard typed != note.summary else { return }
+                note.summary = typed
+                // Emptying it hands the summary back rather than freezing it
+                // empty: with the flag left standing, no capture run would
+                // ever write one again and the note would keep its first line
+                // as a title for good.
+                note.summaryEdited = !typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            }
+        )
     }
 
     /// SwiftData does not promise an order for a to-many relationship, so

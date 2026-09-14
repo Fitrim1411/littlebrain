@@ -28,6 +28,45 @@ struct MaterialLabelTests {
         #expect(note.materialLabel == "Docker")
     }
 
+    /// The user's own words outrank anything read out of the material. Asked
+    /// for directly: "iya, ringkasan yang menang aja kalau udah diedit".
+    @Test("Ringkasan yang diedit sendiri mengalahkan istilah di materi")
+    func anEditedSummaryWinsOverTheSubject() {
+        let note = Note(
+            sourceType: .typed,
+            rawText: "Docker adalah platform untuk menjalankan aplikasi di dalam container. "
+                + "Docker memakai kernel yang sama dengan host.",
+            summary: "Kuliah 3 — kontainerisasi",
+            summaryEdited: true
+        )
+        #expect(note.materialLabel == "Kuliah 3 — kontainerisasi")
+    }
+
+    /// The same note before the user touches it. A summary the agent wrote is
+    /// not the user's own, so the subject still wins.
+    @Test("Ringkasan dari agent tidak mengalahkan istilah di materi")
+    func anAgentSummaryDoesNotWin() {
+        let note = Note(
+            sourceType: .typed,
+            rawText: "Docker adalah platform untuk menjalankan aplikasi di dalam container. "
+                + "Docker memakai kernel yang sama dengan host.",
+            summary: "Pengantar kontainerisasi dan cara kerjanya"
+        )
+        #expect(note.materialLabel == "Docker")
+    }
+
+    @Test("Ringkasan sendiri yang kepanjangan tetap dipotong")
+    func anEditedSummaryIsStillShortened() {
+        let note = Note(
+            sourceType: .typed,
+            rawText: "Apa pun",
+            summary: "Catatan kuliah jaringan komputer pertemuan ketiga tentang protokol dan lapisannya",
+            summaryEdited: true
+        )
+        #expect(note.materialLabel.count <= 49)
+        #expect(note.materialLabel.hasSuffix("…"))
+    }
+
     /// The parenthetical is cut by `DefinitionCards.cleaned`, so the label is
     /// the term rather than the term and its expansion.
     @Test("Singkatan dipakai tanpa kepanjangannya")

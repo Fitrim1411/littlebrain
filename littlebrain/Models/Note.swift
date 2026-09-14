@@ -28,6 +28,20 @@ final class Note {
     var modelLanguage: String = ""
 
     var summary: String
+
+    /// True once the user has written the summary themselves.
+    ///
+    /// Additive with a default, which is what lets it migrate on its own
+    /// (see `AppMigrationPlan`).
+    ///
+    /// Two things read it, and both are the same idea: the user's own words
+    /// outrank anything the app worked out. `materialLabel` prefers this
+    /// summary over the subject it can find in the material, and the capture
+    /// agent stops overwriting the summary once this is true — otherwise
+    /// "Buat kartu lagi" would quietly replace what the user typed, half a
+    /// minute after they typed it.
+    var summaryEdited: Bool = false
+
     var tags: [String]
 
     /// Deleting a note deletes its cards; review logs survive (see 15D.6).
@@ -43,6 +57,7 @@ final class Note {
         modelText: String = "",
         modelLanguage: String = "",
         summary: String = "",
+        summaryEdited: Bool = false,
         tags: [String] = [],
         cards: [Card] = []
     ) {
@@ -54,6 +69,7 @@ final class Note {
         self.modelText = modelText
         self.modelLanguage = modelLanguage
         self.summary = summary
+        self.summaryEdited = summaryEdited
         self.tags = tags
         self.cards = cards
     }
@@ -94,10 +110,18 @@ extension Note {
     /// "Wi-Fi mengirim da…" reads as a glitch, "Wi-Fi mengirim…" reads as a
     /// title that was shortened.
     var materialLabel: String {
+        // The user's own words first, and they are not second-guessed. Someone
+        // who renamed this note wrote that name for the note as a whole, which
+        // is more than any rule reading one sentence of the material can know.
+        if summaryEdited, !summary.isEmpty { return shortened(summary) }
         if let subject = DefinitionCards.subject(of: rawText) { return subject }
-        let title = displayTitle
-        guard title.count > 48 else { return title }
-        let clipped = title.prefix(48)
+        return shortened(displayTitle)
+    }
+
+    /// Cut at a word, never mid-word.
+    private func shortened(_ text: String) -> String {
+        guard text.count > 48 else { return text }
+        let clipped = text.prefix(48)
         guard let space = clipped.lastIndex(of: " ") else { return String(clipped) + "…" }
         return String(clipped[..<space]) + "…"
     }

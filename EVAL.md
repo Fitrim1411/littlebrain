@@ -888,3 +888,83 @@ MC naik dari 25% ke 57%.
 Yang dikunci adalah perilakunya, bukan angkanya:
 `aDefinitionLengthAnswerIsStillAnOption` memakai tiga jawaban apa adanya dari
 jalan-jalan di atas, 12 sampai 15 kata, yang seluruhnya ditolak batas lama.
+
+## Percobaan 12 — capture membaca tiga kali. **Dikembalikan ke dua.**
+
+*14 September 2026, satu jalan di perangkat (piyuuUhuuy, iPhone 17).*
+
+Permintaan penggunanya tetap sama dan sudah ketiga kalinya: perbanyak pilihan
+ganda. Percobaan 11 sudah memberi tahu di mana penahannya — pilihan ganda
+dibangun dari jawaban kartu lain di catatan yang sama, jadi tiga kartu adalah
+lantai sebelum satu picker mungkin ada, dan 11 dari 15 catatan berkartu
+berhenti di bawah tiga. Semuanya sesudah satu-satunya retry sudah jalan. Maka
+dicoba: terus bertanya selama catatannya masih di bawah lantai, sampai tiga
+bacaan.
+
+Alasannya masuk akal. Hasil ukurnya tidak ramah.
+
+| materi | waktu | kartu disimpan |
+|---|---|---|
+| 1-indonesia-teknis | 61 dtk | 2 |
+| 2-inggris-teknis | 26 dtk | 2 |
+| 3-panjang | 60 dtk | 3 |
+| 4-sangat-pendek | 29 dtk | 0 |
+| 4b-satu-kata | 19 dtk | 0 |
+| **6, 7, 8, 9** | **1,5 dtk** | **0 — `.busy`** |
+
+Bacaan tambahannya memang jalan; itulah 60 detik. Yang dibawanya pulang adalah
+kartu yang dibuang Verifier dengan benar: dari 24 kartu yang dibuang di seluruh
+jalan ini, 10 ya/tidak dan 9 jawaban di luar materi.
+
+Lalu materi keenam dan tiga sesudahnya gagal masing-masing dalam satu setengah
+detik dengan `.busy` — `rateLimited` atau `concurrentRequests`. Lima materi
+dikali sampai tiga bacaan adalah belasan sesi model dalam tiga menit, lebih
+dari yang diizinkan perangkat, dan retry satu detik di
+`generateRetryingWhenBusy` tidak bisa membersihkan batas yang menetap. **Empat
+materi tidak menghasilkan apa pun karena alasan yang tidak ada hubungannya
+dengan materinya.**
+
+Ringkasan jalan ini — 6 dari 13 berkartu, 12 kartu, 2 pilihan ganda — karena
+itu tidak sebanding dengan jalan mana pun sebelumnya. Yang bisa dibaca hanya
+lima materi pertama.
+
+Dikembalikan ke dua bacaan. Bacaan ketiga membeli kartu yang dibuang, seharga
+dua puluh detik, sambil menaruh risiko pada catatan *berikutnya*.
+
+### Kenapa balancer tetap membangun nol, dan kali ini kartunya ada di tangan
+
+Dua pilihan ganda di jalan ini bukan buatan `FormatBalancer`. Satu ditulis
+model sendiri (empat opsi, balancer selalu membangun tiga), satu dari
+`DefinitionCards` — "Istilah mana yang berarti: …" dengan opsi Bandwidth,
+Latency, Throughput.
+
+Yang menarik justru kenapa yang dari DefinitionCards selalu jadi: **opsinya
+istilah**, satu sampai dua kata, jadi ketiganya otomatis sepanjang satu sama
+lain. Sementara jawaban yang ditulis model di satu catatan yang sama panjangnya
+berjauhan:
+
+```
+1-indonesia-teknis   "Dengan kabel."                            2 kata
+                     "Jangkauannya pendek karena mudah          7 kata
+                      diblokir oleh dinding."
+3-panjang            "Penjadwalan."                             1 kata
+                     "Penukaran konteks adalah peralihan …"    15 kata
+                     "Penjadwalan penting karena mengatur …"   20 kata
+```
+
+`optionLengthRatio` dua menolak 2 lawan 7, dan menaikkannya ke tiga pun masih
+menolak. `maximumOptionWords` 16 menolak yang 20 kata. Tidak ada pasangan yang
+bisa dibentuk, dan catatan berkartu dua tidak bisa membentuk picker sama sekali
+berapa pun batasnya.
+
+**Jadi penahannya bukan satu angka, melainkan sebaran panjang jawaban dalam
+satu catatan.** Percobaan berikutnya yang masuk akal adalah membatasi panjang
+*jawaban* di `CardSchema` — bukan format, bukan kedalaman, hanya panjang —
+supaya jawaban satu catatan sepanjang satu sama lain seperti istilah milik
+`DefinitionCards`. Itu satu-satunya jalan yang terbukti di berkas ini, dan
+belum dicoba di jawaban model.
+
+Yang tetap dipertahankan dari hari ini: kartu yang ditulis oleh jalan capture
+yang sama sekarang boleh diubah formatnya, bukan cuma batch terakhirnya. Itu
+gratis, tidak menyentuh model, dan diuji — satu jalan capture berisi empat
+kartu memberi satu picker dengan bentuk lama, tiga dengan bentuk baru.

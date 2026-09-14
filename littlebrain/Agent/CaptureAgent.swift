@@ -339,18 +339,25 @@ struct CaptureAgent {
     /// How many times the material may be read in one capture, first pass
     /// included.
     ///
-    /// Three, and the third is the one the user asked for: "sumpah aku pingin
-    /// banyakin multiple choice". A picker needs three cards on the note, and
-    /// two passes were measured landing 11 of 15 notes under that (EVAL.md,
-    /// percobaan 11). Manually this already worked — tapping "Buat kartu lagi"
-    /// once took the multiple choice share from 25% to 57% in replay — so the
-    /// third pass is the app doing what that tap does, without waiting to be
-    /// asked.
+    /// **Tried at three on 14 September and put back to two the same day.** The
+    /// reasoning was sound and the measurement was not kind (EVAL.md, percobaan
+    /// 12): a picker needs three cards on the note, two passes left 11 of 15
+    /// notes under that, so a third ask should have helped.
     ///
-    /// Not more than three. Every pass costs ten to twenty seconds, a fourth
-    /// would be asking a model that has already said the same thing twice, and
-    /// `Verifier.maximumCardsPerNote` caps the note at five cards anyway.
-    static let maximumAttempts = 3
+    /// What happened on device instead. The first five materials took 61, 26,
+    /// 60, 29 and 19 seconds — the extra passes did run — and kept two, two,
+    /// three, zero and zero cards, every discard a yes/no or an invention the
+    /// Verifier was right to refuse. Then the sixth material and the three
+    /// after it failed in a second and a half each with `.busy`, which is
+    /// `rateLimited` or `concurrentRequests`: up to fifteen model sessions in
+    /// three minutes is more than the device allows, and the one-second retry
+    /// in `generateRetryingWhenBusy` cannot clear a limit that stays. Four
+    /// materials produced nothing for a reason that had nothing to do with
+    /// them.
+    ///
+    /// So a third pass buys cards the Verifier throws away, at twenty seconds
+    /// each, and risks telling the *next* note to try again later. Two.
+    static let maximumAttempts = 2
 
     /// What the trace row says happened.
     ///

@@ -26,7 +26,8 @@ multipleChoice when the material holds several ideas that are easy to confuse.
 Every wrong option must be another real idea from this same material — never
 invented, never absurd. Include the correct answer among the options.
 
-Answers stay short. Questions stay under 120 characters.
+Answers stay short: three to six words, never a sentence. The reason goes
+in the explanation. Questions stay under 120 characters.
 
 ## When to return no cards
 

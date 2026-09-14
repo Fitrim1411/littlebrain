@@ -31,6 +31,53 @@ enum CardRepair {
         removeOrphans(context: context)
         activateWaitingCards(context: context)
         alignOptions(context: context)
+        rebalanceUntouched(context: context)
+    }
+
+    /// Gives cards cut before today's format share a picker, when the note
+    /// they belong to can supply the options.
+    ///
+    /// `FormatBalancer` only ever runs inside capture, so it only ever reaches
+    /// a note while that note is being made. Every card already in the store
+    /// was balanced by whatever share shipped the day it was cut, and that
+    /// share has now moved three times. Someone asking why their reviews are
+    /// still flashcards is not looking at new notes — they are looking at the
+    /// deck they already have, and nothing in the app ever went back to it.
+    ///
+    /// Only cards the user has never been shown are rewritten. That is the
+    /// same line `balance(_:existing:)` draws around an older card, for the
+    /// same reason: changing the format of a card someone is midway through
+    /// learning is not a rebalance, it is a different card. A card with no
+    /// `ReviewLog` has never been answered, so there is nothing to be midway
+    /// through — and the log is the only honest record of that, since
+    /// `leitnerBox` stays 1 whether a card was never seen or answered wrong.
+    ///
+    /// Idempotent, which is what lets it sit beside the other repairs and run
+    /// on every foreground: `balance` converts only up to the target, so a
+    /// second run finds the target already met and writes nothing.
+    @discardableResult
+    static func rebalanceUntouched(context: ModelContext) -> Int {
+        guard let notes = try? context.fetch(FetchDescriptor<Note>()) else { return 0 }
+
+        var changed = 0
+        for note in notes {
+            let active = note.cards.filter { $0.state == .active }
+            let untouched = active.filter { $0.reviewLogs.isEmpty }
+            guard !untouched.isEmpty else { continue }
+            let reviewed = active.filter { !$0.reviewLogs.isEmpty }
+            changed += FormatBalancer.balance(untouched, existing: reviewed).toChoice
+        }
+        guard changed > 0 else { return 0 }
+
+        do {
+            try context.save()
+        } catch {
+            AppLog.queue.error("Rebalancing old cards failed: \(error.localizedDescription)")
+            return 0
+        }
+        // Counts only, never the text (16).
+        AppLog.queue.notice("Rebalanced \(changed) unreviewed card(s) into multiple choice")
+        return changed
     }
 
     /// Removes cards whose note is gone.

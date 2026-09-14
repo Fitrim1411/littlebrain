@@ -309,3 +309,106 @@ struct CardRepairTests {
         #expect(card.format == .flashcard)
     }
 }
+
+/// Cards made before today's format share.
+///
+/// `FormatBalancer` runs inside capture and nowhere else, so a deck built by
+/// yesterday's share keeps yesterday's share forever. That is what a user sees
+/// when they say the reviews are still all flashcards after the share moved.
+@MainActor
+@Suite("Kartu lama ikut dihitung ulang")
+struct RebalanceUntouchedTests {
+
+    private func makeContext() throws -> ModelContext {
+        let container = try ModelContainer(
+            for: Note.self, Card.self, ReviewLog.self, AgentTrace.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        return ModelContext(container)
+    }
+
+    /// Three flashcards whose answers are near enough in length to sit in one
+    /// picker — the shape `FormatBalancer` can actually build from.
+    @discardableResult
+    private func makeNote(_ context: ModelContext) -> Note {
+        let note = Note(sourceType: .text, rawText: "materi jaringan", summary: "jaringan")
+        context.insert(note)
+        let written = [
+            ("Apa yang membawa sinyal di jaringan kabel?", "kabel tembaga"),
+            ("Apa yang dipakai jaringan nirkabel?", "gelombang radio"),
+            ("Apa yang membawa cahaya sebagai data?", "serat optik")
+        ]
+        for (question, answer) in written {
+            let card = Card(
+                format: .flashcard, state: .active,
+                question: question, answer: answer, nextReviewAt: Date()
+            )
+            context.insert(card)
+            card.note = note
+        }
+        return note
+    }
+
+    @Test func anOldFlashcardNobodyHasSeenBecomesAPicker() throws {
+        let context = try makeContext()
+        let note = makeNote(context)
+
+        let changed = CardRepair.rebalanceUntouched(context: context)
+
+        #expect(changed == 3)
+        #expect(note.cards.allSatisfy { $0.format == .multipleChoice })
+        #expect(note.cards.allSatisfy { $0.options.count >= Verifier.minimumOptions })
+    }
+
+    /// The line this draws is the same one `balance(_:existing:)` draws, and
+    /// for the same reason: a card someone is midway through learning changes
+    /// into a different card, not a rebalanced one.
+    @Test func aCardTheUserHasAlreadyAnsweredKeepsItsFormat() throws {
+        let context = try makeContext()
+        let note = makeNote(context)
+        guard let answered = note.cards.first else { return }
+        let log = ReviewLog(
+            cardID: answered.id, result: .remembered,
+            surface: .inApp, isScheduled: true, card: answered
+        )
+        context.insert(log)
+
+        let changed = CardRepair.rebalanceUntouched(context: context)
+
+        #expect(changed == 2)
+        #expect(answered.format == .flashcard)
+        #expect(answered.options.isEmpty)
+    }
+
+    /// Runs on every foreground beside the other repairs, so a second pass has
+    /// to be free.
+    @Test func aSecondPassWritesNothing() throws {
+        let context = try makeContext()
+        makeNote(context)
+
+        #expect(CardRepair.rebalanceUntouched(context: context) == 3)
+        #expect(CardRepair.rebalanceUntouched(context: context) == 0)
+    }
+
+    /// Two cards cannot make three options, and the balancer says so rather
+    /// than building a picker with two.
+    @Test func aNoteOfTwoCardsIsLeftAlone() throws {
+        let context = try makeContext()
+        let note = Note(sourceType: .text, rawText: "materi", summary: "materi")
+        context.insert(note)
+        for (question, answer) in [
+            ("Apa yang membawa sinyal di jaringan kabel?", "kabel tembaga"),
+            ("Apa yang dipakai jaringan nirkabel?", "gelombang radio")
+        ] {
+            let card = Card(
+                format: .flashcard, state: .active,
+                question: question, answer: answer, nextReviewAt: Date()
+            )
+            context.insert(card)
+            card.note = note
+        }
+
+        #expect(CardRepair.rebalanceUntouched(context: context) == 0)
+        #expect(note.cards.allSatisfy { $0.format == .flashcard })
+    }
+}

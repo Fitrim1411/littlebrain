@@ -968,3 +968,69 @@ Yang tetap dipertahankan dari hari ini: kartu yang ditulis oleh jalan capture
 yang sama sekarang boleh diubah formatnya, bukan cuma batch terakhirnya. Itu
 gratis, tidak menyentuh model, dan diuji — satu jalan capture berisi empat
 kartu memberi satu picker dengan bentuk lama, tiga dengan bentuk baru.
+
+## Percobaan 13 — jawaban dibatasi tiga sampai enam kata. **Belum diukur.**
+
+*14 September 2026. Ditulis sebelum jalan perangkat, bukan sesudahnya.*
+
+Percobaan 12 menutup dengan satu kalimat yang tidak ditindaklanjuti hari itu:
+penahannya bukan satu angka, melainkan **sebaran panjang jawaban di dalam satu
+catatan**. Percobaan ini melakukan persis itu dan tidak melakukan hal lain.
+
+`CardSchema.answer` sekarang berbunyi "a phrase of three to six words. Never a
+full sentence — put the reasoning in the explanation instead."
+
+Tiga sampai enam bukan selera. `optionLengthRatio` adalah dua, dan enam tepat
+dua kali tiga — jadi **setiap dua jawaban yang menuruti guide ini pasti
+sebanding panjangnya**, bukan mungkin sebanding. Kolam pengecoh berhenti jadi
+undian.
+
+Tidak ada yang hilang dengan memendekkannya. `explanation` memang tempat
+kalimat yang selama ini ditulis di `answer`, dan itu yang dibaca pengguna
+sesudah menjawab. Jawaban dua puluh kata mengerjakan tugas `explanation` di
+satu-satunya kolom yang juga harus muat di tombol.
+
+Ditaruh di guide, bukan di `capture.txt`, karena guide adalah satu-satunya yang
+pernah berhasil di berkas ini: ringkasan tetap berbahasa Inggris sampai aturan
+bahasanya pindah ke guide, dan satu-satunya larangan yang ditulis sebagai prosa
+justru menaikkan angka yang dilarangnya. Prosanya ikut disamakan supaya tidak
+berbeda kata, bukan supaya menanggung aturannya.
+
+**Risikonya disebut sebelum diukur.** `Verifier.isGrounded` memakai cabang
+ketat pada tiga kata bermakna atau kurang — jawaban pendek harus muncul utuh di
+materi, jawaban panjang boleh 60%. Jawaban pendek akan lebih sering jatuh ke
+cabang itu. Taruhannya: jawaban enam kata jauh lebih mungkin merupakan potongan
+materi daripada kalimat tulisan ulang, jadi cabang ketat itu justru
+dipenuhinya.
+
+**Yang harus dibaca di jalan perangkat berikutnya**, dan urutannya penting:
+
+| | sebelum | sesudah |
+|---|---|---|
+| bagian kartu yang MC | 17-31% | ? |
+| picker buatan `FormatBalancer` | 0 | ? |
+| kartu dibuang `answerNotInSource` | 9 dari 24 | ? |
+
+Kalau kolom ketiga naik lebih cepat dari kolom pertama, batas ini dikembalikan.
+
+### Deknya sendiri tidak pernah ikut dihitung ulang
+
+Ini bukan percobaan, ini lubang. `FormatBalancer` hanya jalan di dalam capture,
+jadi hanya menyentuh catatan **pada saat catatan itu dibuat**. Bagian MC sudah
+berpindah tiga kali — "satu saja", "semua kecuali satu", "tiga perempat" — dan
+tidak satu pun dari perpindahan itu pernah sampai ke kartu yang sudah ada di
+penyimpanan.
+
+Jadi pengguna yang bilang "kok flashcard melulu" tidak sedang melihat catatan
+baru. Dia sedang melihat dek yang sudah dia punya, dan app tidak pernah sekali
+pun kembali ke sana.
+
+`CardRepair.rebalanceUntouched` menutup itu: jalan di setiap foreground bersama
+perbaikan lain, dan **hanya menulis ulang kartu yang belum pernah dijawab**.
+Batasnya sama dengan yang sudah dipakai `balance(_:existing:)` untuk kartu lama,
+dengan alasan yang sama — mengubah format kartu yang sedang dihafal orang bukan
+menghitung ulang, itu kartu lain. `ReviewLog` adalah satu-satunya catatan jujur
+soal itu, karena `leitnerBox` tetap 1 baik untuk kartu yang belum pernah dilihat
+maupun yang dijawab salah.
+
+Gratis dan tidak menyentuh model sama sekali.

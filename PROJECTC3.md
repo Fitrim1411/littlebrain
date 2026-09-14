@@ -590,6 +590,15 @@ kartunya tidak berubah sedikit pun: catatannya disimpan lalu diserahkan ke
 antrean share, jadi materinya bertemu agent, `Verifier`, dan `FormatBalancer`
 yang sama.
 
+**Tambahan (14 September 2026): dek lama ikut dihitung ulang.**
+`FormatBalancer` hanya jalan di dalam capture, jadi kartu yang sudah tersimpan
+memakai bagian pilihan ganda yang berlaku pada hari ia dibuat — dan bagian itu
+sudah berpindah tiga kali. `CardRepair.rebalanceUntouched` jalan tiap app
+kembali ke depan dan menulis ulang **hanya kartu yang belum pernah dijawab**,
+memakai batas yang sama dengan `balance(_:existing:)`: kartu yang sedang
+dihafal orang tidak diganti formatnya di tengah jalan, dan `ReviewLog` adalah
+satu-satunya penanda jujur soal itu.
+
 **Layar Leitner** menampilkan jumlah kartu di tiap kotak, sehingga user dapat
 melihat kemajuannya dan mengetahui topik mana yang masih tertahan di box 1.
 Tiap kotak bisa dibuka: isinya daftar kartu di kotak itu, dikelompokkan per

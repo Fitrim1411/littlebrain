@@ -80,7 +80,39 @@ struct GeneratedCard {
     @Guide(description: "The question. Ask why something happens or how it works whenever the material explains that; ask what something is when it does not. When the material compares two things, ask about one of them by name, never which of them wins. Under 120 characters so it fits a notification banner.")
     var question: String
 
-    @Guide(description: "The correct answer, short.")
+    /// Bounded in length, and the bound is aimed at `FormatBalancer` rather
+    /// than at the reader.
+    ///
+    /// EVAL.md percobaan 12 found why almost no picker is ever built, and it
+    /// is not a threshold anywhere in the balancer: the answers the model
+    /// writes *inside one note* run from one word to twenty, and
+    /// `optionLengthRatio` holds the three options of a picker to within a
+    /// factor of two of each other. No pair of those can sit in the same
+    /// question, so there is nothing to build from. `DefinitionCards` never
+    /// fails for the mirror reason — its options are terms, and terms are all
+    /// the same size.
+    ///
+    /// Three to six is chosen against that ratio, not picked for taste: six is
+    /// exactly twice three, so any two answers that obey this guide are
+    /// comparable in length **by construction**.
+    ///
+    /// Nothing is lost by shortening it. `explanation` is the field for the
+    /// sentence the answer used to be, and it is what the user reads after
+    /// answering — a twenty word answer was doing the explanation's job in the
+    /// one field that also has to fit on a button.
+    ///
+    /// A guide rather than a line in `capture.txt`, because a guide is the
+    /// only thing that has worked here: the summary came back English until
+    /// the language rule moved into a guide, and the one prohibition put in
+    /// prose made its own failure *more* common.
+    ///
+    /// **The risk, named before it is measured.** `Verifier.isGrounded` marks
+    /// the strict branch at three significant words or fewer — a short answer
+    /// has to appear in the material whole, where a long one is allowed 60%.
+    /// Shorter answers land in that branch more often. The bet is that they
+    /// also earn it, since a six word answer is far likelier to be a span of
+    /// the material than a rewritten sentence is.
+    @Guide(description: "The correct answer: a phrase of three to six words. Never a full sentence — put the reasoning in the explanation instead.")
     var answer: String
 
     @Guide(description: "One or two sentences on why the answer is right.")

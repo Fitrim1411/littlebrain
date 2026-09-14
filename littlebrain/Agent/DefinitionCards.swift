@@ -41,7 +41,10 @@ import Foundation
 /// The output goes through the Verifier exactly like the model's does — same
 /// length limit, same duplicate rules, same language check. Nothing here is
 /// exempt from the guard; it is only exempt from the model.
-enum DefinitionCards {
+/// `nonisolated` for the same reason `MaterialFilter` and `TextChunker` are:
+/// this is string work with no state, and `Note.materialLabel` reads it from
+/// wherever a card is about to be shown.
+nonisolated enum DefinitionCards {
     /// Indonesian only. English material never contains the word, so nothing
     /// has to decide which language this is — the text answers that itself.
     private static let marker = " adalah "
@@ -74,6 +77,62 @@ enum DefinitionCards {
             cards.append(flashcard(for: definition))
         }
         return cards
+    }
+
+    /// The one thing the material is about, or nothing when it does not say.
+    ///
+    /// `Note.materialLabel` prints this under every question, and the user
+    /// asked for the subject rather than the sentence: "Docker", not "Docker
+    /// adalah platform untuk menjalankan aplikasi di dalam container".
+    ///
+    /// **Every cheaper way of guessing it was measured on the thirteen eval
+    /// materials first, and all three were nonsense:**
+    ///
+    /// ```
+    /// most frequent word              "lebih", "the", "yang", "rp"
+    /// most frequent capitalised word  "GHz" for the WiFi material
+    /// most repeated sentence opener   "Program" for the material about
+    ///                                 how an operating system schedules them
+    /// ```
+    ///
+    /// The model's own tags were not considered. They never go through the
+    /// Verifier, and `Note.topic` takes whichever sorts first alphabetically
+    /// rather than whichever matters.
+    ///
+    /// What is left is the same move the cards themselves make: the material
+    /// says it. Three conditions, and the last two are what keep this from
+    /// guessing after all.
+    ///
+    /// - It has to be *defined* here — the same scissors, so all of `split`'s
+    ///   guards apply and a clause can never become a subject.
+    /// - The material must define fewer than three things. A glossary defines
+    ///   several and is *about* none of them: the eval's own glossary defines
+    ///   Latency, Bandwidth, Throughput and Packet loss, and labelling every
+    ///   card in it "Bandwidth" is the confusion this line exists to end.
+    /// - The term has to be *mentioned again* somewhere else. A glossary
+    ///   mentions each term once; material about Docker says Docker
+    ///   throughout. That difference costs one count to see.
+    static func subject(of text: String) -> String? {
+        let defined = definitions(in: text)
+        guard defined.count < limit else { return nil }
+        return defined.map(\.term).first { mentions(of: $0, in: text) >= 2 }
+    }
+
+    /// How often the term appears, whole. Case-insensitive, and bounded at
+    /// both ends by something that is not a letter — without that, "RAM" is
+    /// found inside every "program" and a term defined once would read as a
+    /// term the material keeps returning to.
+    private static func mentions(of term: String, in text: String) -> Int {
+        let haystack = text.lowercased()
+        return haystack.ranges(of: term.lowercased()).count { range in
+            let before = range.lowerBound == haystack.startIndex
+                ? nil
+                : haystack[haystack.index(before: range.lowerBound)]
+            let after = range.upperBound == haystack.endIndex
+                ? nil
+                : haystack[range.upperBound]
+            return !(before?.isLetter ?? false) && !(after?.isLetter ?? false)
+        }
     }
 
     private typealias Definition = (term: String, meaning: String)

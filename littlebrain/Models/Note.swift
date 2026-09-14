@@ -83,11 +83,18 @@ extension Note {
     /// that ask a question all carry this line now, and all three take it from
     /// here so they cannot word it differently.
     ///
-    /// `displayTitle` is up to 80 characters — a whole sentence, which is
-    /// right in the notes list and far too long in a banner. Cut at a word
-    /// rather than mid-word: "Wi-Fi mengirim da…" reads as a glitch, while
-    /// "Wi-Fi mengirim…" reads as a title that was shortened.
+    /// The subject when the material names one — "Docker", not "Docker adalah
+    /// platform untuk menjalankan aplikasi di dalam container". What counts as
+    /// naming one, and why nothing cheaper is trusted to guess it, is in
+    /// `DefinitionCards.subject`.
+    ///
+    /// Otherwise the title, which is never wrong and only long. `displayTitle`
+    /// runs to 80 characters — a whole sentence, right in the notes list and
+    /// far too long in a banner — so it is cut at a word rather than mid-word:
+    /// "Wi-Fi mengirim da…" reads as a glitch, "Wi-Fi mengirim…" reads as a
+    /// title that was shortened.
     var materialLabel: String {
+        if let subject = DefinitionCards.subject(of: rawText) { return subject }
         let title = displayTitle
         guard title.count > 48 else { return title }
         let clipped = title.prefix(48)

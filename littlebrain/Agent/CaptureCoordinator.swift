@@ -206,6 +206,8 @@ extension CaptureAgent.Outcome {
             "Kartunya sama dengan yang sudah kamu punya"
         case .duplicateWithinBatch:
             "Kartunya mengulang satu sama lain"
+        case .duplicateAnswer:
+            "Ada dua kartu yang pertanyaannya beda tapi jawabannya sama"
         case .questionTooLong:
             "Pertanyaannya terlalu panjang untuk muat di notifikasi"
         case .tooFewOptions, .answerNotAmongOptions, .repeatedOption:

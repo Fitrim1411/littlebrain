@@ -599,6 +599,23 @@ memakai batas yang sama dengan `balance(_:existing:)`: kartu yang sedang
 dihafal orang tidak diganti formatnya di tengah jalan, dan `ReviewLog` adalah
 satu-satunya penanda jujur soal itu.
 
+**Tambahan (14 September 2026): duplikat juga diperiksa di sisi jawaban.**
+Aturan duplikat membandingkan pertanyaan, dan itu buta pada pengulangan yang
+paling sering muncul di app ini: satu istilah yang disebut dalam dua bahasa.
+Materi Bahasa Indonesia menulis "Context window (jendela konteks) adalah ...",
+`DefinitionCards` memotong "Apa itu Context window?" dari istilahnya, model
+menulis "Window konteks AI adalah apa?" dari terjemahannya, dan keduanya hanya
+berbagi satu kata — 0.333, di bawah ambang 0.45 yang sengaja ditaruh jauh dari
+angka itu karena 0.333 adalah pasangan jujur terburuk yang pernah diukur.
+`Verifier.duplicateAnswer` memeriksa sisi yang masih punya informasi: kedua
+kartu wajib berpijak pada kalimat materi yang sama, jadi jawabannya meminjam
+kata yang sama. Ambangnya lebih tinggi daripada sisi pertanyaan, karena semua
+jawaban di satu catatan berbagi kosakata materinya secara bawaan.
+
+Ini juga yang menahan pilihan gandanya: picker butuh tiga opsi, jadi catatan dua
+kartu mustahil jadi pilihan ganda berapa pun `choiceShare` disetel, dan satu
+dari tiga slot catatan itu dimakan kembaran yang lolos.
+
 **Layar Leitner** menampilkan jumlah kartu di tiap kotak, sehingga user dapat
 melihat kemajuannya dan mengetahui topik mana yang masih tertahan di box 1.
 Tiap kotak bisa dibuka: isinya daftar kartu di kotak itu, dikelompokkan per

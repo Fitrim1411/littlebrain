@@ -229,19 +229,25 @@ struct VerifierTests {
         #expect(kept.count == 1)
     }
 
+    /// Nine differently worded questions used to share one answer here, and
+    /// that fixture stopped measuring the cap the day `duplicateAnswer`
+    /// arrived: nine questions with one answer are one card nine times, and
+    /// the rule now says so before the cap is ever reached. Each card answers
+    /// something of its own, so what survives is decided by
+    /// `maximumCardsPerNote` and by nothing else.
     @Test func noMoreThanFiveCardsSurvive() {
-        let questions = [
-            "What happens to RAM when the device is switched off?",
-            "Where does an app keep working data while it runs?",
-            "Which memory loses everything without power?",
-            "What kind of memory is temporary?",
-            "Why must unsaved work be written down before shutdown?",
-            "What disappears the moment a phone powers down?",
-            "Which part of a device forgets on restart?",
-            "What holds information only while electricity flows?",
-            "What is gone after a reboot?",
+        let asked = [
+            ("What happens to RAM when the device is switched off?", "its contents vanish"),
+            ("Where does an app keep working data while it runs?", "holds data temporarily"),
+            ("Which memory loses everything without power?", "storage keeps permanently"),
+            ("What kind of memory is temporary?", "the device switched off"),
+            ("Why must unsaved work be written down before shutdown?", "powers down"),
+            ("What disappears the moment a phone powers down?", "adding apps"),
+            ("Which part of a device forgets on restart?", "lets it run once"),
+            ("What holds information only while electricity flows?", "keeps data"),
+            ("What is gone after a reboot?", "data while it runs"),
         ]
-        let many = questions.map { card($0, answer: "Its contents vanish") }
+        let many = asked.map { card($0.0, answer: $0.1) }
         let kept = Verifier.accept(many, sourceText: source, language: english, existing: [])
         #expect(kept.count == Verifier.maximumCardsPerNote)
     }
@@ -896,7 +902,7 @@ struct VerifierTests {
     @Test func fixableRejectionsCarryACorrectionAndOthersDoNot() {
         let fixable: Set<Verifier.Rejection> = [
             .guessableAnswer, .answerRepeatsQuestion, .answerNotInSource,
-            .duplicateWithinBatch, .questionTooLong, .tooFewOptions,
+            .duplicateWithinBatch, .duplicateAnswer, .questionTooLong, .tooFewOptions,
             .answerNotAmongOptions, .repeatedOption, .wrongLanguage,
             .reversibleComparison, .perishableAnswer, .quantityWithoutANumber
         ]
@@ -946,4 +952,128 @@ struct VerifierTests {
         #expect(!Verifier.isUsableSummary("   ", language: Locale.Language(identifier: "id")))
     }
 
+}
+
+/// The repeat the question rule is structurally blind to (14).
+///
+/// Every fixture here is the note from the screenshot of 14 September, kept
+/// word for word: material that glosses its English term in Indonesian, and
+/// the two cards it produced.
+@Suite("Kartu kembar yang pertanyaannya beda")
+@MainActor
+struct DuplicateAnswerTests {
+
+    private let indonesian = Locale.Language(identifier: "id")
+
+    /// The real material, including the gloss that causes the whole problem.
+    private let source = """
+        Context window (jendela konteks) adalah kapasitas memori jangka pendek \
+        atau jumlah maksimum teks, diukur dalam satuan token atau potongan kata, \
+        yang dapat dibaca, diproses, dan diingat oleh model AI secara bersamaan \
+        dalam satu waktu.
+        """
+
+    private func card(_ question: String, _ answer: String) -> GeneratedCard {
+        GeneratedCard(
+            format: .flashcard,
+            question: question,
+            answer: answer,
+            explanation: "Diambil dari kalimat di materinya sendiri tentang jendela konteks.",
+            options: []
+        )
+    }
+
+    /// The measurement that says the question rule cannot be tuned into
+    /// catching this, asserted through the rule itself rather than restated.
+    ///
+    /// 0.333 is the value `duplicateQuestionOverlap` was deliberately placed
+    /// clear of: the calibration names it as the worst *honest* pair, so a
+    /// threshold low enough to catch this twin deletes cards that differ.
+    @Test func theTwoQuestionsScoreBelowTheDuplicateThreshold() {
+        let overlap = Verifier.questionOverlap(
+            "Apa itu Context window?", "Window konteks AI adalah apa?"
+        )
+        #expect(overlap < Verifier.duplicateQuestionOverlap)
+        #expect(abs(overlap - 1.0 / 3.0) < 0.001)
+    }
+
+    @Test func oneConceptNamedInTwoLanguagesYieldsOneCard() {
+        let kept = Verifier.accept(
+            [
+                card("Apa itu Context window?", "kapasitas memori jangka pendek"),
+                card("Window konteks AI adalah apa?", "kapasitas memori jangka pendek")
+            ],
+            sourceText: source, language: indonesian, existing: []
+        )
+        #expect(kept.count == 1)
+        #expect(kept.first?.question == "Apa itu Context window?")
+    }
+
+    /// The reason is named, because the retry is told a different thing for
+    /// this than for two questions that repeat each other.
+    @Test func theReasonSaysItWasTheAnswer() {
+        let verdict = Verifier.review(
+            [
+                card("Apa itu Context window?", "kapasitas memori jangka pendek"),
+                card("Window konteks AI adalah apa?", "kapasitas memori jangka pendek")
+            ],
+            sourceText: source, language: indonesian, existing: []
+        )
+        #expect(verdict.rejections[.duplicateAnswer] == 1)
+        #expect(verdict.rejections[.duplicateWithinBatch] == nil)
+    }
+
+    /// The same answer cut short is the same answer. Borrowed from the rule
+    /// `FormatBalancer.options` already applies to distractors.
+    @Test func anAnswerThatIsAnotherAnswerShortenedIsRejected() {
+        let kept = Verifier.accept(
+            [
+                card("Apa itu Context window?", "kapasitas memori jangka pendek"),
+                card("Window konteks AI adalah apa?", "kapasitas memori jangka")
+            ],
+            sourceText: source, language: indonesian, existing: []
+        )
+        #expect(kept.count == 1)
+    }
+
+    /// The "buat kartu lagi" path: the twin can arrive one tap later.
+    @Test func aTwinOfACardTheNoteAlreadyHasIsRejected() {
+        let existing = Card(
+            format: .flashcard,
+            question: "Apa itu Context window?",
+            answer: "kapasitas memori jangka pendek"
+        )
+        let kept = Verifier.accept(
+            [card("Window konteks AI adalah apa?", "kapasitas memori jangka pendek")],
+            sourceText: source, language: indonesian, existing: [existing]
+        )
+        #expect(kept.isEmpty)
+    }
+
+    /// The cost of the rule, kept as a test so it cannot grow quietly: two
+    /// cards about different facts in one material must both survive, even
+    /// though they share its vocabulary.
+    @Test func twoDifferentFactsFromOneMaterialBothSurvive() {
+        let kept = Verifier.accept(
+            [
+                card("Apa itu Context window?", "kapasitas memori jangka pendek"),
+                card("Token dalam materi ini artinya apa?", "potongan kata")
+            ],
+            sourceText: source, language: indonesian, existing: []
+        )
+        #expect(kept.count == 2)
+    }
+
+    /// `duplicateAnswerMinimumWords`: one word is a correct answer to several
+    /// honest questions about one subject, and containment would eat them all.
+    @Test func aOneWordAnswerIsNeverJudgedARepeat() {
+        let kept = Verifier.accept(
+            [
+                card("Apa satuan ukuran jendela konteks?", "token"),
+                card("Apa yang diproses model secara bersamaan?", "token")
+            ],
+            sourceText: source, language: indonesian, existing: []
+        )
+        #expect(kept.count == 2)
+    }
 }

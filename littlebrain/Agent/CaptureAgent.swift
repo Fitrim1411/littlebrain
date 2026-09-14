@@ -443,6 +443,11 @@ struct CaptureAgent {
             return "Your last attempt was rejected: the answers could not be found in the material. Answer in the material's own words wherever it supplies them, rather than rewording what it says."
         case .duplicateWithinBatch:
             return "Your last attempt was rejected: the cards repeated each other. Cover different ideas from the material."
+        // Named apart from the one above, because the model cannot see what it
+        // did wrong from that wording: the questions genuinely were different,
+        // and it is the answers that were not.
+        case .duplicateAnswer:
+            return "Your last attempt was rejected: two cards gave the same answer, asked in different words. Each card must be about a different fact in the material, not the same fact reworded."
         case .questionTooLong:
             return "Your last attempt was rejected: the questions were too long. Keep every question under 120 characters."
         case .tooFewOptions, .answerNotAmongOptions, .repeatedOption:

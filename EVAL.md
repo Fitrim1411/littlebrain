@@ -1034,3 +1034,77 @@ soal itu, karena `leitnerBox` tetap 1 baik untuk kartu yang belum pernah dilihat
 maupun yang dijawab salah.
 
 Gratis dan tidak menyentuh model sama sekali.
+
+## Percobaan 14 — kembar yang pertanyaannya beda, jawabannya sama. **Belum diukur.**
+
+Datang dari satu tangkapan layar, bukan dari sebuah jalan evaluasi. Satu catatan,
+dua kartu, dua-duanya flashcard:
+
+```
+"Apa itu Context window?"        Flashcard · box 1
+"Window konteks AI adalah apa?"  Flashcard · box 1
+```
+
+Itu satu kartu yang ditulis dua kali, dan aturan duplikat melewatkannya. Diukur
+lewat `Verifier.questionOverlap` sendiri:
+
+```
+"Apa itu Context window?"        {context, window}
+"Window konteks AI adalah apa?"  {konteks, window}
+irisan 1, gabungan 3  ->  0.333        ambang 0.45  ->  lolos
+```
+
+Bedanya persis satu kata: `context` lawan `konteks`. Satu istilah dalam dua
+bahasa, dan aturan duplikat membandingkan string.
+
+**Ambangnya tidak bisa diturunkan untuk menangkap ini.** 0.45 sengaja ditaruh
+jauh di atas 0.333, karena kalibrasi di `duplicateQuestionOverlap` menyebut
+0.333 sebagai **pasangan jujur terburuk** — dua kartu yang benar-benar berbeda.
+Menurunkannya sampai menangkap kembar ini berarti mulai membuang kartu yang
+memang beda. Sisi pertanyaan sudah habis informasinya.
+
+Dan ini bukan kasus langka, ini bentuk normal di app ini. Materi Bahasa
+Indonesia menuliskan istilah Inggrisnya dalam kurung — *"Context window (jendela
+konteks) adalah ..."* — lalu `DefinitionCards` memotong "Apa itu Context
+window?" dari istilahnya, dan model menulis pertanyaannya dari terjemahannya.
+Dua sumber, satu materi, satu kartu.
+
+**Sisi jawabannya masih punya informasi.** Kedua kartu wajib lolos rule 1, jadi
+dua-duanya harus berpijak pada kalimat yang sama di materi yang sama — kembar
+meminjam kata yang sama dua kali. `Verifier.duplicateAnswer` membandingkan itu:
+irisan kata bermakna pada jawaban, plus cabang subset yang sudah dipakai
+`FormatBalancer.options` untuk distraktor ("jawaban yang sama dipotong pendek").
+
+Ambangnya 0.6, **lebih tinggi** dari sisi pertanyaan dan itu disengaja.
+Pertanyaan tinggal subjeknya setelah `questionWords` dibuang, jadi berbagi
+separuh kata sudah mencurigakan. Jawaban semuanya keluar dari satu materi dan
+berbagi kosakatanya secara bawaan, jadi ambang rendah di sini jauh lebih
+berbahaya. Belum ada korpus pasangan jawaban untuk mengkalibrasinya seperti
+0.45 dikalibrasi; 0.6 diambil dari ujung ketat rentang yang masuk akal.
+
+**Dan ini juga sebab flashcard-nya, bukan cuma sebab pertanyaan ngawurnya.**
+Catatan itu berhenti di 2 kartu. Picker butuh tiga opsi — jawaban benar plus dua
+jawaban lain — jadi **catatan 2 kartu mustahil jadi pilihan ganda**. Itu
+aritmatika, bukan setelan, dan tiga kali memindahkan `choiceShare` tidak pernah
+menyentuhnya. Satu dari tiga slot catatan itu dimakan kembaran yang lolos.
+`CaptureAgent.minimumCards` sudah 3, dan perulangan ulangnya sekarang punya
+alasan yang benar untuk minta lagi: `correction(for: .duplicateAnswer)` bilang
+jawabannya yang sama, bukan pertanyaannya.
+
+**Yang harus dibaca di jalan perangkat berikutnya:**
+
+| | sebelum | sesudah |
+|---|---|---|
+| catatan yang berhenti di bawah 3 kartu | 11 dari 15 | ? |
+| kartu dibuang `duplicateAnswer` | — | ? |
+| bagian kartu yang MC | 17-31% | ? |
+
+Kalau kolom kedua besar tapi kolom pertama tidak turun, aturannya membuang kartu
+tanpa memberi gantinya, dan 0.6 dinaikkan.
+
+**Batasnya disebut sekarang, bukan nanti.** Yang tertangkap: kembar yang
+meminjam kata materinya — yang justru didorong oleh `isGrounded` dan oleh batas
+tiga sampai enam kata pada `CardSchema.answer`. Yang lolos: fakta yang sama
+dijawab dengan dua rangkaian kata yang benar-benar berbeda. Menghitung kata
+tidak bisa melihat itu, dalam bahasa mana pun — batas jujur yang sama yang sudah
+ditulis aturan pertanyaannya sendiri.

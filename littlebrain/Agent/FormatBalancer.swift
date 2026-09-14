@@ -159,13 +159,9 @@ enum FormatBalancer {
         let all = existing + cards
         guard all.count >= 2, !cards.isEmpty else { return .nothing }
 
-        var choices = all.filter { $0.format == .multipleChoice }
-        // Counted across the whole note, so the flashcard that survives may be
-        // one the note already had.
-        let flashcards = all.filter { $0.format == .flashcard }
-        // Only this batch may be rewritten. When `flashcards` is empty this is
-        // empty too, so the demotion below can never be undone by the loop
-        // after it.
+        let choices = all.filter { $0.format == .multipleChoice }
+        // Only this batch may be rewritten: an older card is one the user may
+        // already be reviewing.
         let convertible = cards.filter { $0.format == .flashcard }
 
         // A picker used to be demoted back when a note had no flashcard left,

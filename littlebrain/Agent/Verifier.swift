@@ -35,6 +35,7 @@ enum Verifier {
         case reversibleComparison
         case perishableAnswer
         case quantityWithoutANumber
+        case duplicateAnswer
     }
 
     /// Cards sent through a notification banner have to be readable there (17).
@@ -135,6 +136,62 @@ enum Verifier {
     /// measure no Apple framework offers in Indonesian.
     nonisolated static let duplicateQuestionOverlap = 0.45
 
+    /// Two answers on one note that share this much of their significant words
+    /// are answering the same question, however differently the two questions
+    /// were worded.
+    ///
+    /// **Why a second duplicate rule exists at all.** The rule above compares
+    /// questions, and it is structurally blind to the commonest repeat this app
+    /// produces: one concept named in two languages. Material written in
+    /// Indonesian glosses its English terms — "Context window (jendela konteks)
+    /// adalah ..." — so `DefinitionCards` cuts "Apa itu Context window?" from
+    /// the term and the model writes "Window konteks AI adalah apa?" from the
+    /// gloss. Those are one card. Measured through `questionOverlap` itself
+    /// they score 0.333, because `context` and `konteks` are two strings:
+    ///
+    /// ```
+    /// "Apa itu Context window?"       {context, window}
+    /// "Window konteks AI adalah apa?" {konteks, window}
+    /// overlap 1/3 = 0.333, ambang 0.45 -> lolos
+    /// ```
+    ///
+    /// No threshold fixes that. 0.45 was placed deliberately clear of 0.333,
+    /// which the calibration above names as the worst *honest* pair, so
+    /// lowering it to catch this twin would start deleting cards that are
+    /// genuinely different. The question side has no information left to give.
+    /// The answers do: both have to be grounded in the same sentence of the
+    /// same material, so a twin borrows the same words twice.
+    ///
+    /// **Higher than the question threshold, on purpose.** Questions keep only
+    /// their subject once `questionWords` is stripped, so two of them sharing
+    /// half their words is already suspicious. Answers all come out of one
+    /// material and share its vocabulary by construction, which makes a low
+    /// bar here far more dangerous than a low bar there. Same reasoning as
+    /// above about which mistake to make: a false positive deletes a correct
+    /// card and says nothing, a false negative leaves a repeat the user can see
+    /// and delete.
+    ///
+    /// **Belum diukur.** There is no recorded corpus of answer pairs to
+    /// calibrate against the way `duplicateQuestionOverlap` was calibrated, and
+    /// inventing one would only measure the invention. 0.6 is chosen as the
+    /// strict end of the plausible range, to be moved once EVAL.md has a run
+    /// that counts `duplicateAnswer` against the cards a human calls repeats.
+    ///
+    /// What it catches: the twin that reused the material's wording, which
+    /// `isGrounded` and the three-to-six word bound on `CardSchema.answer` both
+    /// push the model towards. What it misses: the same fact answered in two
+    /// genuinely different phrasings, which counting words cannot see in either
+    /// language — the same honest limit the question rule already states.
+    nonisolated static let duplicateAnswerOverlap = 0.6
+
+    /// How many significant words an answer needs before this rule will judge
+    /// it at all.
+    ///
+    /// One word is not enough to be a repeat of anything: "token" is a correct
+    /// answer to several different questions about one material, and the subset
+    /// branch below would call every one of them the same card.
+    nonisolated static let duplicateAnswerMinimumWords = 2
+
     /// Returns the cards worth keeping, already built as models.
     ///
     /// `sourceText` must be the material in **every language it exists in** —
@@ -226,7 +283,9 @@ enum Verifier {
         var rejections: [Rejection: Int] = [:]
         let haystack = normalise(sourceText)
         let existingQuestions = existing.map(\.question).map(questionKey)
+        let existingAnswers = existing.map(\.answer).map(answerKey)
         var acceptedQuestions: [QuestionKey] = []
+        var acceptedAnswers: [Set<String>] = []
 
         for candidate in generated {
             if kept.count >= maximumCardsPerNote {
@@ -238,7 +297,9 @@ enum Verifier {
                 haystack: haystack,
                 language: language,
                 existingQuestions: existingQuestions,
-                acceptedQuestions: acceptedQuestions
+                acceptedQuestions: acceptedQuestions,
+                existingAnswers: existingAnswers,
+                acceptedAnswers: acceptedAnswers
             ) {
                 rejections[reason, default: 0] += 1
                 #if DEBUG
@@ -251,6 +312,7 @@ enum Verifier {
                 continue
             }
             acceptedQuestions.append(questionKey(candidate.question))
+            acceptedAnswers.append(answerKey(candidate.answer))
             kept.append(card(from: candidate))
         }
 
@@ -269,7 +331,9 @@ enum Verifier {
         haystack: String,
         language: Locale.Language,
         existingQuestions: [QuestionKey],
-        acceptedQuestions: [QuestionKey]
+        acceptedQuestions: [QuestionKey],
+        existingAnswers: [Set<String>],
+        acceptedAnswers: [Set<String>]
     ) -> Rejection? {
         let question = card.question.trimmingCharacters(in: .whitespacesAndNewlines)
         let answer = card.answer.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -335,6 +399,15 @@ enum Verifier {
         let key = questionKey(question)
         if isDuplicate(key, of: existingQuestions) { return .duplicateOfExisting }
         if isDuplicate(key, of: acceptedQuestions) { return .duplicateWithinBatch }
+
+        // Last, and last on purpose: it is the only rule here that can be
+        // right about a card every rule above was right to let through. A
+        // card reaching this line is grounded, in the note's language, not a
+        // restatement, and asks something no other question asks — everything
+        // except new.
+        if isSameAnswer(answerKey(answer), as: existingAnswers + acceptedAnswers) {
+            return .duplicateAnswer
+        }
         return nil
     }
 
@@ -805,6 +878,42 @@ enum Verifier {
         others.contains { other in
             other.normalised == key.normalised
                 || overlap(key, other) >= duplicateQuestionOverlap
+        }
+    }
+
+    /// An answer reduced to what the answer duplicate rule compares.
+    ///
+    /// `questionWords` is deliberately *not* subtracted here. Those words are
+    /// how a question is asked, and an answer that contains one is using it as
+    /// a word — "berapa" in an answer is content, not asking.
+    nonisolated private static func answerKey(_ answer: String) -> Set<String> {
+        Set(significantWords(in: answer))
+    }
+
+    /// True when this answer says what one of the others already said.
+    ///
+    /// Two branches, and the second is borrowed rather than invented:
+    /// `FormatBalancer.options` already refuses a distractor whose words are a
+    /// subset of the answer's, or the reverse, calling it "the same answer
+    /// shortened or lengthened". Two *cards* in that relationship are the same
+    /// card for the same reason, so the two files agree instead of each
+    /// deciding separately what counts as the same phrase.
+    ///
+    /// Both sides must clear `duplicateAnswerMinimumWords` before either
+    /// branch runs. The subset test is the reason: containment is trivially
+    /// true for a one-word answer, and a note about one subject has several
+    /// questions that can honestly be answered with the same single word.
+    nonisolated private static func isSameAnswer(
+        _ words: Set<String>, as others: [Set<String>]
+    ) -> Bool {
+        guard words.count >= duplicateAnswerMinimumWords else { return false }
+        return others.contains { other in
+            guard other.count >= duplicateAnswerMinimumWords else { return false }
+            if words.isSubset(of: other) || other.isSubset(of: words) { return true }
+            let union = words.union(other).count
+            guard union > 0 else { return false }
+            return Double(words.intersection(other).count) / Double(union)
+                >= duplicateAnswerOverlap
         }
     }
 

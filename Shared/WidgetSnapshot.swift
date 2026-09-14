@@ -36,6 +36,12 @@ nonisolated struct WidgetCard: Codable, Sendable, Equatable, Identifiable {
     let question: String
     let answer: String
     let leitnerBox: Int
+    /// Which material the card came from. Optional for the same reason as
+    /// `NotificationCard.source`: the snapshot already sitting in the App
+    /// Group was written by the previous version, and a widget whose snapshot
+    /// will not decode says "belum ada yang jatuh tempo" until the app next
+    /// comes forward.
+    let source: String?
 }
 
 /// Read by the widget, written by the app, never the other way round.

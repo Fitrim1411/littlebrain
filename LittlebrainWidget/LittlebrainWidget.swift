@@ -41,7 +41,8 @@ struct DueCardProvider: TimelineProvider {
         DueCardEntry(
             date: Date(),
             card: WidgetCard(id: UUID(), question: "Apa yang diukur oleh latency?",
-                             answer: "Waktu satu paket data sampai ke penerima.", leitnerBox: 2),
+                             answer: "Waktu satu paket data sampai ke penerima.",
+                             leitnerBox: 2, source: "Dasar jaringan"),
             remaining: 3, finishedForNow: false, revealed: false
         )
     }
@@ -120,10 +121,23 @@ struct DueCardView: View {
 
     private func question(_ card: WidgetCard) -> some View {
         VStack(alignment: .leading, spacing: 8) {
+            // In the line that is already there, rather than a line of its
+            // own. The other two surfaces put this under the question; a small
+            // widget is 155 points tall and the revealed state already leans
+            // on `minimumScaleFactor` to fit, so a sixth line would be bought
+            // out of the question itself.
             HStack {
                 Text("Kotak \(card.leitnerBox)")
-                Spacer()
-                if entry.remaining > 1 { Text("\(entry.remaining) menunggu") }
+                if let source = card.source, !source.isEmpty {
+                    Text("· \(source)")
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+                Spacer(minLength: 4)
+                if entry.remaining > 1 {
+                    Text("\(entry.remaining) menunggu")
+                        .layoutPriority(1)
+                }
             }
             .font(.caption2)
             .foregroundStyle(.secondary)

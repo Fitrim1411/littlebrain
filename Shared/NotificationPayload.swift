@@ -14,6 +14,14 @@ struct NotificationCard: Codable, Sendable, Identifiable {
     let answer: String
     let explanation: String
     let options: [String]
+    /// Which material the card came from, already shortened by the app.
+    ///
+    /// Optional, and that is the whole point of it being optional: reminders
+    /// already handed to iOS carry the JSON the previous version wrote, and
+    /// iOS keeps them until they fire. A required field would fail to decode
+    /// every one of them, and a payload that will not decode shows "tidak ada
+    /// kartu di notifikasi ini" for cards that are perfectly good.
+    let source: String?
 }
 
 /// A run of cards for one banner session (3F.1). Capped so the extension

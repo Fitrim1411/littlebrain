@@ -68,16 +68,24 @@ struct ReviewView: View {
     private func question(_ card: Card) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                if let source = card.note?.displayTitle {
-                    // Every card points back at where it came from (16).
-                    Label(source, systemImage: "note.text")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
+                // Question and caption are one block, spaced tighter than the
+                // 24 that separates the parts of this screen — the caption
+                // belongs to the question, not beside it.
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(card.question)
+                        .font(.title3.weight(.semibold))
 
-                Text(card.question)
-                    .font(.title3.weight(.semibold))
+                    // Every card points back at where it came from (16), and
+                    // it sits under the question rather than over it: this is
+                    // a caption on the question, and putting it first made it
+                    // read like a heading the question belonged to.
+                    if let source = card.note?.materialLabel {
+                        Label("Materi: \(source)", systemImage: "note.text")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                    }
+                }
 
                 switch displayFormat(of: card) {
                 case .flashcard:

@@ -33,6 +33,37 @@ struct NotificationPayloadTests {
         #expect(payload.cards.count == NotificationPayload.maxCards)
     }
 
+    /// The banner says which material the card came from, so the source has
+    /// to survive the same trip the question does.
+    @Test("Nama materi ikut sampai ke banner")
+    func theSourceSurvivesTheRoundTrip() throws {
+        let payload = NotificationPayload(cards: [card(question: "Apa itu latency?", options: [])])
+        let decoded = try #require(NotificationPayload.decoded(from: payload.encoded()))
+        #expect(decoded.cards.first?.source == "Dasar jaringan")
+    }
+
+    /// Reminders already handed to iOS carry the JSON the previous version
+    /// wrote, and iOS keeps them until they fire — days, at this app's
+    /// intervals. A required `source` would fail to decode every one of them,
+    /// and a payload that will not decode renders "tidak ada kartu di
+    /// notifikasi ini" over cards that are perfectly good.
+    @Test("Notifikasi lama tanpa nama materi tetap terbaca")
+    func aPayloadWrittenBeforeTheSourceExistedStillDecodes() throws {
+        let legacyCard = """
+        {"id":"E621E1F8-C36C-495A-93FC-0C247A3E6E5F","format":"flashcard",\
+        "question":"Apa itu latency?","answer":"Waktu tempuh paket.",\
+        "explanation":"","options":[]}
+        """
+
+        let payload = try #require(
+            NotificationPayload.decoded(
+                from: [NotificationPayload.userInfoKey: "{\"cards\":[\(legacyCard)]}"]
+            )
+        )
+        #expect(payload.cards.count == 1)
+        #expect(payload.cards.first?.source == nil)
+    }
+
     @Test func rubbishUserInfoDecodesToNothingRatherThanCrashing() {
         #expect(NotificationPayload.decoded(from: [:]) == nil)
         #expect(NotificationPayload.decoded(from: [NotificationPayload.userInfoKey: "bukan json"]) == nil)
@@ -52,7 +83,8 @@ struct NotificationPayloadTests {
             question: question,
             answer: options.first ?? "Jawaban",
             explanation: "Penjelasan",
-            options: options
+            options: options,
+            source: "Dasar jaringan"
         )
     }
 }

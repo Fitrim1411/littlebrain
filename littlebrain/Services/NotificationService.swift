@@ -295,7 +295,10 @@ enum NotificationService {
         }
         return WidgetSnapshot(
             cards: sorted.prefix(WidgetSnapshot.maximumCards).map {
-                WidgetCard(id: $0.id, question: $0.question, answer: $0.answer, leitnerBox: $0.leitnerBox)
+                WidgetCard(
+                    id: $0.id, question: $0.question, answer: $0.answer,
+                    leitnerBox: $0.leitnerBox, source: $0.note?.materialLabel
+                )
             },
             dueCount: due.count,
             updatedAt: Date()
@@ -326,7 +329,10 @@ enum NotificationService {
                     question: $0.question,
                     answer: $0.answer,
                     explanation: $0.explanation,
-                    options: $0.options.shuffled()
+                    options: $0.options.shuffled(),
+                    // Read here rather than in the extension, which may not
+                    // touch the store at all (15D.1).
+                    source: $0.note?.materialLabel
                 )
             }
         return NotificationPayload(cards: session)

@@ -75,6 +75,26 @@ extension Note {
         return String(title.prefix(80))
     }
 
+    /// What a card says it came from, short enough to sit under a question.
+    ///
+    /// A card on its own says nothing about which material it belongs to, and
+    /// a review mixes cards from every note the user has — so a question can
+    /// arrive with no idea what subject it is even about. The three surfaces
+    /// that ask a question all carry this line now, and all three take it from
+    /// here so they cannot word it differently.
+    ///
+    /// `displayTitle` is up to 80 characters — a whole sentence, which is
+    /// right in the notes list and far too long in a banner. Cut at a word
+    /// rather than mid-word: "Wi-Fi mengirim da…" reads as a glitch, while
+    /// "Wi-Fi mengirim…" reads as a title that was shortened.
+    var materialLabel: String {
+        let title = displayTitle
+        guard title.count > 48 else { return title }
+        let clipped = title.prefix(48)
+        guard let space = clipped.lastIndex(of: " ") else { return String(clipped) + "…" }
+        return String(clipped[..<space]) + "…"
+    }
+
     /// Groups review history so forgetting patterns show up across cards (13).
     /// The sample marker is a label, not a topic.
     var topic: String {

@@ -2595,6 +2595,14 @@ menyisakan layar tanpa langkah berikutnya.
 - **Tanpa streak, tanpa skor menurun, tanpa rasa bersalah** — mekanisme tekanan
   justru membuat user berhenti
 - Setiap kartu menautkan ke bagian sumbernya
+  - Sejak 14 September 2026 nama materinya tercetak kecil di bawah
+    pertanyaan, di ketiga permukaan tempat kartu dijawab: review di app,
+    notifikasi, dan widget (di widget ikut baris "Kotak N", karena widget
+    kecil tidak punya sisa tinggi). Notifikasi dan widget membawanya di
+    payload masing-masing — extension tidak boleh membuka store (15D.1), jadi
+    nama materi ikut dikirim, bukan dicari. Keduanya opsional supaya
+    notifikasi dan snapshot yang sudah terlanjur ditulis versi sebelumnya
+    tetap terbaca.
 - Setelah jawaban salah, tampilkan jawaban benar **dan** penjelasan singkat
 
 **Bahasa**

@@ -18,6 +18,7 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
     private let stack = UIStackView()
     private let progressLabel = UILabel()
     private let questionLabel = UILabel()
+    private let sourceLabel = UILabel()
     private let feedbackLabel = UILabel()
     private let buttons = UIStackView()
 
@@ -35,6 +36,13 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
         questionLabel.textColor = .label
         questionLabel.numberOfLines = 0
 
+        // Under the question, not above it: the question is what the banner
+        // is for, and this only says what it is about.
+        sourceLabel.font = .preferredFont(forTextStyle: .caption2)
+        sourceLabel.textColor = .secondaryLabel
+        sourceLabel.numberOfLines = 1
+        sourceLabel.isHidden = true
+
         feedbackLabel.font = .preferredFont(forTextStyle: .footnote)
         feedbackLabel.textColor = .secondaryLabel
         feedbackLabel.numberOfLines = 0
@@ -46,8 +54,12 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
 
         stack.axis = .vertical
         stack.spacing = 12
+        // The caption belongs to the question above it, so it sits closer to
+        // it than the stack's own spacing would put it.
+        stack.setCustomSpacing(4, after: questionLabel)
         stack.translatesAutoresizingMaskIntoConstraints = false
-        [progressLabel, questionLabel, feedbackLabel, buttons].forEach(stack.addArrangedSubview)
+        [progressLabel, questionLabel, sourceLabel, feedbackLabel, buttons]
+            .forEach(stack.addArrangedSubview)
         view.addSubview(stack)
 
         NSLayoutConstraint.activate([
@@ -74,6 +86,8 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
         feedbackLabel.isHidden = true
         clearButtons()
 
+        sourceLabel.isHidden = true
+
         guard let card = cards[safe: index] else {
             progressLabel.text = nil
             questionLabel.text = cards.isEmpty
@@ -85,6 +99,12 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
 
         progressLabel.text = "Kartu \(index + 1) dari \(cards.count)"
         questionLabel.text = card.question
+        // Absent on reminders scheduled by an older version, which is a
+        // missing line rather than an empty one.
+        if let source = card.source, !source.isEmpty {
+            sourceLabel.text = "Materi: \(source)"
+            sourceLabel.isHidden = false
+        }
 
         switch card.format {
         case .flashcard:

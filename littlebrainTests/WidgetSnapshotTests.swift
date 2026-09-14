@@ -84,6 +84,23 @@ struct WidgetSnapshotTests {
         #expect(snapshot.dueCount == 8)
     }
 
+    /// The snapshot already sitting in the App Group was written by the
+    /// previous version and is read before the app ever comes forward. A
+    /// required `source` would make the whole snapshot fail to decode, and the
+    /// widget would say "belum ada yang jatuh tempo" over cards that are due.
+    @Test("Snapshot lama tanpa nama materi tetap terbaca")
+    func aSnapshotWrittenBeforeTheSourceExistedStillDecodes() throws {
+        let json = """
+        {"cards":[{"id":"E621E1F8-C36C-495A-93FC-0C247A3E6E5F","question":"Apa itu latency?",\
+        "answer":"Waktu tempuh paket.","leitnerBox":2}],"dueCount":1,"updatedAt":0}
+        """
+        let snapshot = try JSONDecoder().decode(
+            WidgetSnapshot.self, from: Data(json.utf8)
+        )
+        #expect(snapshot.cards.first?.source == nil)
+        #expect(snapshot.dueCount == 1)
+    }
+
     private func makeContext() throws -> ModelContext {
         let schema = Schema(versionedSchema: SchemaV1.self)
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)

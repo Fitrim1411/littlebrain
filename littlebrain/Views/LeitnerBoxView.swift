@@ -6,8 +6,9 @@
 import SwiftUI
 import SwiftData
 
-/// The five boxes (3D, section 6), so progress is visible and it is obvious
-/// which topics are still stuck in box 1.
+/// The five boxes (3D, section 6), so progress is visible. Each one opens onto
+/// the cards inside it, which is how "what is still stuck in kotak 1" gets
+/// answered — with the cards themselves rather than a count of them.
 struct LeitnerBoxView: View {
     @Query private var cards: [Card]
 
@@ -46,31 +47,13 @@ struct LeitnerBoxView: View {
             } footer: {
                 Text("Kartu naik satu kotak setiap kamu mengingatnya, dan kembali ke kotak 1 kalau lupa. Kartu tidak pernah dibuang.")
             }
-
-            // 3D asks this screen to show which topics are still stuck, not
-            // just how many cards sit in each box.
-            if !stuckInFirstBox.isEmpty {
-                Section {
-                    ForEach(stuckInFirstBox, id: \.title) { entry in
-                        LabeledContent(entry.title, value: "\(entry.count) kartu")
-                    }
-                } header: {
-                    Text("Masih di kotak 1")
-                } footer: {
-                    Text("Yang bertahan di sini adalah yang paling perlu kamu ulang.")
-                }
-            }
+            // A "Masih di kotak 1" section used to sit here, listing each note
+            // with a count. It answered 3D's second question — which topics
+            // are stuck — with a summary, because at the time the boxes could
+            // not be opened. Now they can, and kotak 1 opened shows the same
+            // notes with the same counts *and* the cards themselves, so the
+            // summary was the same list twice on one screen.
         }
-    }
-
-    /// Grouped by note, most stuck first.
-    private var stuckInFirstBox: [(title: String, count: Int)] {
-        let grouped = Dictionary(grouping: active.filter { $0.leitnerBox == LeitnerScheduler.firstBox }) {
-            $0.note?.displayTitle ?? "Tanpa catatan"
-        }
-        return grouped
-            .map { (title: $0.key, count: $0.value.count) }
-            .sorted { $0.count == $1.count ? $0.title < $1.title : $0.count > $1.count }
     }
 
     private func row(for box: Int) -> some View {

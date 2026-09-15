@@ -1108,3 +1108,90 @@ tiga sampai enam kata pada `CardSchema.answer`. Yang lolos: fakta yang sama
 dijawab dengan dua rangkaian kata yang benar-benar berbeda. Menghitung kata
 tidak bisa melihat itu, dalam bahasa mana pun — batas jujur yang sama yang sudah
 ditulis aturan pertanyaannya sendiri.
+
+## Percobaan 15 — batas panjang opsi diangkat ke 26. **Terukur di perangkat.**
+
+*15 September 2026. Ini percobaan pertama di berkas ini yang angkanya datang
+dari dek penggunanya sendiri, bukan dari replay atau dari median.*
+
+Dua percobaan sebelumnya memindahkan `maximumOptionWords` — empat ke delapan,
+delapan ke enam belas — dan dua-duanya berdebat dari data yang tidak ada di HP
+siapa pun: yang pertama dari tebakan soal tombol notifikasi yang ternyata tidak
+pernah memotong apa pun, yang kedua dari median 28 jawaban yang jatuh di dua
+gerombolan dengan lubang di tengahnya.
+
+Yang tidak pernah ada: **seberapa jauh jawaban di dek nyata melewati batasnya.**
+`Rebalance short` cuma bilang berapa banyak yang ditolak, tidak berapa panjang.
+
+### Cara mengukurnya lebih penting daripada angkanya
+
+Barisnya dibikin menyebut panjang, lalu satu kali buka app di perangkat, lewat
+`idevicesyslog` dengan kabel. Sepuluh detik.
+
+```
+answerTooLong=1 (17w)  notEnoughDistractors=2 (5w 10w)
+answerTooLong=1 (18w)  notEnoughDistractors=1 (14w)
+answerTooLong=3 (24w 24w 26w)
+answerTooLong=2 (21w 26w)
+                       notEnoughDistractors=1 (9w)
+```
+
+Lima catatan kekurangan picker. Tujuh kartu ditolak karena panjang: 17, 18, 21,
+24, 24, 26, 26. Empat ditolak karena kolamnya: 5, 9, 10, 14 — semuanya di bawah
+batas lama, jadi panjang bukan penahannya dan menaikkan batas tidak menyentuh
+mereka.
+
+### Yang dibeli dan yang tidak
+
+Dihitung per catatan, bukan disimpulkan dari totalnya:
+
+| catatan | kartu | sesudah 26 | sebabnya |
+|---|---|---|---|
+| C | 3 | 0 → 3 picker | 24/24/26 sebanding satu sama lain, rasio 1,08 |
+| B | 3 | 0 → 1-2 picker | 18 dan 14 sebanding, rasio 1,29 |
+| A | 3 | 0 → 1 picker | 17 lawan 5 gagal rasio; yang 10w dapat dua pengecoh |
+| D | 2 | 0 → 0 | dua kartu, picker butuh tiga opsi |
+| E | 2 | 0 → 0 | sama |
+
+Tiga dari lima. Dua yang tidak bergerak dua-duanya **catatan dua kartu**, dan
+itu aritmatika: tiga opsi butuh jawaban plus dua jawaban lain. Tidak ada angka
+di berkas ini yang menjangkaunya — yang menjangkaunya `CaptureAgent.minimumCards`
+dan percobaan 14.
+
+Dua puluh enam adalah jawaban terpanjang di dek itu, jadi tidak ada lagi kartu
+yang sudah tersimpan yang tertolak oleh batas ini. Ini batas untuk dek **lama**
+dan bukan untuk apa pun yang lain: `CardSchema.answer` sekarang menuntun jawaban
+baru ke tiga sampai enam kata, jadi kartu yang ditulis hari ini tidak pernah
+mendekatinya.
+
+**Yang harus dibaca di jalan perangkat berikutnya:**
+
+| | sebelum | sesudah |
+|---|---|---|
+| catatan yang kekurangan picker | 5 | ? |
+| kartu ditolak `answerTooLong` | 7 | ? |
+| bagian kartu yang MC | 17-31% | ? |
+
+Kalau kolom kedua jadi nol tapi kolom pertama tidak turun, yang menahan sudah
+pindah seluruhnya ke `notEnoughDistractors` dan batas ini tidak perlu diangkat
+lagi — yang perlu ditambah jumlah kartu per catatan.
+
+**Batasnya disebut sekarang.** Sampelnya lima catatan yang mencatat kekurangan,
+bukan seluruh penyimpanan, jadi jawaban lama berisi dua puluh tujuh kata masih
+tidak akan berubah format. Dan harganya keterbacaan: picker catatan C akan
+menyodorkan tiga jawaban masing-masing sekitar dua puluh lima kata.
+Mengembalikannya satu angka.
+
+### Catatan sampingan: log ini menemukan dua bug yang sudah lama ada
+
+Bukan percobaan, tapi bagian dari harga alatnya, jadi dicatat di sini.
+
+`comeForward` jalan dua kali setiap app dibuka — `.task` dan
+`onChange(of: scenePhase)` dua-duanya nyala pada cold launch, terukur berjarak
+0,27 detik, masing-masing menarik ulang seluruh catatan dan seluruh kartu.
+Kerjanya idempoten, jadi tidak pernah terlihat sampai baris ini mencetak kelima
+catatan dua kali.
+
+Dan ID catatan terbaca `<private>` di perangkat. Aturan 16 mengizinkan ID; OSLog
+yang menyensornya kalau tidak ditandai public. Tiga baris yang menyebut catatan
+yang sama tidak satu pun bisa dipakai memastikannya.

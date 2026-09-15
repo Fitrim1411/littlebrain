@@ -79,10 +79,39 @@ enum FormatBalancer {
     /// cap 16   built 9           57%
     /// ```
     ///
-    /// Sixteen. `optionLengthRatio` still holds the three options to within a
-    /// factor of two of each other, so a longer bound buys longer *sets*, not
-    /// one long answer beside two short decoys.
-    static let maximumOptionWords = 16
+    /// Sixteen bought nine of those, and sixteen is where this stood until the
+    /// deck itself was finally asked. **Twenty-six, and this time the number
+    /// came off a device rather than a replay.** `Rebalance short` started
+    /// naming the lengths it rejected, and one launch on the user's own phone
+    /// answered the question every earlier move had guessed at:
+    ///
+    /// ```
+    /// catatan  kartu  ditolak panjang     ditolak kolam
+    /// A        3      17w                 5w 10w
+    /// B        3      18w                 14w
+    /// C        3      24w 24w 26w         —
+    /// D        2      21w 26w             —
+    /// E        2      —                   9w
+    /// ```
+    ///
+    /// Twenty-six is the longest answer in that deck, so no card already in the
+    /// store is excluded by this bound any more. It is a bound for a *legacy*
+    /// deck and nothing else: `CardSchema.answer` now guides new answers to
+    /// three to six words, so a card written today never comes near it.
+    ///
+    /// **Its limit, said plainly.** The sample is the five notes that logged a
+    /// shortfall, not the whole store, so a legacy answer of twenty-seven words
+    /// still will not convert. And it fixes three of those five: C gains three
+    /// pickers, A and B one or two each. D and E gain nothing, because both are
+    /// two-card notes and three options need the answer plus two others — that
+    /// is arithmetic, and no bound here reaches it.
+    ///
+    /// `optionLengthRatio` still holds the three options to within a factor of
+    /// two of each other, so this buys longer *sets*, not one long answer
+    /// beside two short decoys. What it does cost is reading: note C's pickers
+    /// will offer three answers of about twenty-five words each. Rolling that
+    /// back is this one number.
+    static let maximumOptionWords = 26
 
     /// How far apart the options may be in length.
     ///

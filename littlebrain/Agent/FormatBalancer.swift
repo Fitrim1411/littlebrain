@@ -181,7 +181,7 @@ enum FormatBalancer {
         let toFlashcard = 0
 
         var toChoice = 0
-        var unbuilt: [Unbuildable: Int] = [:]
+        var unbuilt: [Unbuildable: [Int]] = [:]
         let wanted = multipleChoiceTarget(for: all.count) - choices.count
         if wanted > 0 {
             let answers = all.map(\.answer)
@@ -192,10 +192,16 @@ enum FormatBalancer {
                     // two reasons cannot drift apart from what it actually
                     // checked: either the answer itself is too long to be an
                     // option, or the note could not supply enough wrong ones.
-                    unbuilt[
-                        isUsableOption(card.answer) ? .notEnoughDistractors : .answerTooLong,
-                        default: 0
-                    ] += 1
+                    // The length as well as the reason. `maximumOptionWords`
+                    // has moved twice already and both moves were argued from
+                    // a replay rather than from the deck in front of the user,
+                    // so the one number needed to argue the next move — how
+                    // far over the bound these answers actually run — is the
+                    // one the log never carried. Lengths are what rule 16
+                    // permits; the answer itself stays out.
+                    let why: Unbuildable =
+                        isUsableOption(card.answer) ? .notEnoughDistractors : .answerTooLong
+                    unbuilt[why, default: []].append(wordCount(of: card.answer))
                     continue
                 }
                 card.format = .multipleChoice
@@ -219,9 +225,18 @@ enum FormatBalancer {
         // a note that wants a picker and cannot have one, which is the case
         // worth seeing again anyway.
         if wanted > 0, toChoice < wanted {
-            let reasons = unbuilt
+            // A shortfall with nothing in `unbuilt` is its own reason: every
+            // flashcard on offer was converted and the target still was not
+            // met, because the note had no more flashcards to give. Saying so
+            // beats the dangling dash this line used to end on.
+            let reasons = unbuilt.isEmpty
+                ? "noFlashcardLeft"
+                : unbuilt
                 .sorted { $0.key.rawValue < $1.key.rawValue }
-                .map { "\($0.key.rawValue)=\($0.value)" }
+                .map { reason, lengths in
+                    let words = lengths.sorted().map { "\($0)w" }.joined(separator: " ")
+                    return "\(reason.rawValue)=\(lengths.count) (\(words))"
+                }
                 .joined(separator: " ")
             AppLog.agent.notice(
                 """
@@ -279,9 +294,14 @@ enum FormatBalancer {
 
     /// True when a phrase reads as an answer rather than as a sentence.
     private static func isUsableOption(_ text: String) -> Bool {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return false }
-        return trimmed.split(separator: " ").count <= maximumOptionWords
+        let count = wordCount(of: text)
+        return count > 0 && count <= maximumOptionWords
+    }
+
+    /// Words in a phrase, counted once so the number written to the log is
+    /// the same number `isUsableOption` checked the bound against.
+    private static func wordCount(of text: String) -> Int {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).split(separator: " ").count
     }
 
     /// Compared the way the Verifier compares them, so an option this builds

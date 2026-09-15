@@ -34,6 +34,9 @@ struct DueCardEntry: TimelineEntry {
     let finishedForNow: Bool
     /// True when the answer to `card` has been asked for. See `WidgetReveal`.
     let revealed: Bool
+    /// The option tapped on `card`, when it is a picker that has been
+    /// answered and is showing its verdict. See `WidgetChoice`.
+    let chosen: String?
 }
 
 struct DueCardProvider: TimelineProvider {
@@ -42,8 +45,8 @@ struct DueCardProvider: TimelineProvider {
             date: Date(),
             card: WidgetCard(id: UUID(), question: "Apa yang diukur oleh latency?",
                              answer: "Waktu satu paket data sampai ke penerima.",
-                             leitnerBox: 2, source: "Dasar jaringan"),
-            remaining: 3, finishedForNow: false, revealed: false
+                             leitnerBox: 2, source: "Dasar jaringan", options: nil),
+            remaining: 3, finishedForNow: false, revealed: false, chosen: nil
         )
     }
 
@@ -73,16 +76,28 @@ struct DueCardProvider: TimelineProvider {
         let snapshot = WidgetStore.read()
         let answered = Set(AnswerQueue.all().map(\.cardID))
         let pending = snapshot.cards.filter { !answered.contains($0.id) }
-        let card = pending.first
+
+        // A card being shown a verdict stays put, even though answering it is
+        // exactly what put it in `answered`. That is the half of a picker
+        // that teaches: without it the card would vanish under the tap and
+        // never say which option was the right one. It lasts until "Lanjut"
+        // clears the marker (`WidgetChoice`, `NextCardIntent`).
+        let judged = WidgetChoice.current.flatMap { choice in
+            snapshot.cards.first { $0.id == choice.cardID }
+        }
+        let card = judged ?? pending.first
 
         return DueCardEntry(
             date: now,
             card: card,
             // What the app still owes, not what fits in the snapshot.
             remaining: max(0, snapshot.dueCount - answered.count),
-            finishedForNow: pending.isEmpty && !snapshot.cards.isEmpty,
+            // Not finished while a verdict is still on screen: the cards are
+            // answered, but the last one has not been read yet.
+            finishedForNow: pending.isEmpty && !snapshot.cards.isEmpty && judged == nil,
             // Checked against the card actually on screen, never on its own.
-            revealed: card.map { WidgetReveal.isRevealed($0.id) } ?? false
+            revealed: card.map { WidgetReveal.isRevealed($0.id) } ?? false,
+            chosen: card.flatMap { WidgetChoice.chosenOption(on: $0.id) }
         )
     }
 }
@@ -119,8 +134,113 @@ struct DueCardView: View {
         .buttonStyle(.bordered)
     }
 
+    /// True when this card is shown as a picker rather than a flashcard.
+    ///
+    /// Medium only. A small widget is 155 points square and its question
+    /// already leans on `minimumScaleFactor` to fit; three options below it
+    /// would leave nothing for the question they are about.
+    private func showsPicker(_ card: WidgetCard) -> Bool {
+        family == .systemMedium && card.fitsAsPicker
+    }
+
+    /// One option, coloured once it has been answered.
+    ///
+    /// Green on the answer and orange on whatever was taken instead — the
+    /// same two colours "Ingat" and "Lupa" carry here, in the notification
+    /// and in the app, so a glance means the same thing on every surface.
+    /// Never colour alone (15J.3): the symbol beside it says it too.
+    private func optionRow(_ option: String, on card: WidgetCard) -> some View {
+        let verdict = verdictColour(option, on: card)
+        let symbol = verdictSymbol(option, on: card)
+        return Button(intent: ChooseOptionIntent(cardID: card.id, option: option)) {
+            HStack(spacing: 4) {
+                if let symbol {
+                    Image(systemName: symbol).font(.system(size: 9))
+                }
+                Text(option)
+                    .lineLimit(1)
+                    // The bound in `fitsAsPicker` is measured at the default
+                    // text size. Someone reading at a larger one gets the
+                    // option shrunk rather than cut off, because half an
+                    // option cannot be chosen between.
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+            }
+            .font(.caption2)
+            .foregroundStyle(verdict ?? Color.primary)
+            .padding(.vertical, 5)
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(verdict.map { AnyShapeStyle($0.opacity(0.22)) }
+                          ?? AnyShapeStyle(.fill.secondary))
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(entry.chosen != nil)
+    }
+
+    /// Green on the answer, orange on what was taken instead, nothing on the
+    /// rest — and nothing at all until a choice has been made.
+    private func verdictColour(_ option: String, on card: WidgetCard) -> Color? {
+        guard let chosen = entry.chosen else { return nil }
+        if option == card.answer { return .green }
+        return option == chosen ? .orange : nil
+    }
+
+    /// The symbol beside it. Every option gets one once the card is answered,
+    /// including the ones that were neither right nor picked: an empty circle
+    /// beside two marked rows reads as "not this one" without needing colour
+    /// to say it (15J.3).
+    private func verdictSymbol(_ option: String, on card: WidgetCard) -> String? {
+        guard let chosen = entry.chosen else { return nil }
+        if option == card.answer { return "checkmark.circle.fill" }
+        return option == chosen ? "xmark.circle.fill" : "circle"
+    }
+
+    /// The picker, and the one line above it that changes once it is answered.
+    ///
+    /// The verdict and "Lanjut" share a row, and that is a height decision
+    /// rather than a taste one: a medium widget leaves about 123 points for
+    /// content, three options cost about 72 of them, and a verdict line plus
+    /// a button of its own would not fit in what is left. Sharing the row the
+    /// question was using costs nothing, and a question that has already been
+    /// answered is not what the eye needs any more.
+    private func picker(_ card: WidgetCard) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let chosen = entry.chosen {
+                let correct = chosen == card.answer
+                HStack(spacing: 6) {
+                    Label(
+                        correct ? "Benar" : "Belum tepat",
+                        systemImage: correct ? "checkmark.circle.fill" : "xmark.circle.fill"
+                    )
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(correct ? Color.green : Color.orange)
+                    Spacer(minLength: 0)
+                    Button(intent: NextCardIntent()) {
+                        Text("Lanjut").font(.caption2.weight(.medium))
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.mini)
+                }
+            } else {
+                Text(card.question)
+                    .font(.caption)
+                    .fontWeight(.medium)
+                    .minimumScaleFactor(0.7)
+                    .lineLimit(2)
+            }
+
+            ForEach(card.options ?? [], id: \.self) { option in
+                optionRow(option, on: card)
+            }
+        }
+    }
+
     private func question(_ card: WidgetCard) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: showsPicker(card) ? 5 : 8) {
             // In the line that is already there, rather than a line of its
             // own. The other two surfaces put this under the question; a small
             // widget is 155 points tall and the revealed state already leans
@@ -142,6 +262,20 @@ struct DueCardView: View {
             .font(.caption2)
             .foregroundStyle(.secondary)
 
+            if showsPicker(card) {
+                // The question lives inside `picker`, because the row it sits
+                // on is the row the verdict takes over once answered.
+                picker(card)
+                Spacer(minLength: 0)
+            } else {
+                flashcard(card)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func flashcard(_ card: WidgetCard) -> some View {
+        Group {
             Text(card.question)
                 .font(family == .systemSmall ? .caption : .subheadline)
                 .fontWeight(.medium)

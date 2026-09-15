@@ -297,7 +297,11 @@ enum NotificationService {
             cards: sorted.prefix(WidgetSnapshot.maximumCards).map {
                 WidgetCard(
                     id: $0.id, question: $0.question, answer: $0.answer,
-                    leitnerBox: $0.leitnerBox, source: $0.note?.materialLabel
+                    leitnerBox: $0.leitnerBox, source: $0.note?.materialLabel,
+                    // Only a picker carries them. Sending a flashcard's empty
+                    // array would make `fitsAsPicker` ask its question of
+                    // something that was never a picker to begin with.
+                    options: $0.format == .multipleChoice ? $0.options : nil
                 )
             },
             dueCount: due.count,

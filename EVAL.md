@@ -1164,17 +1164,41 @@ dan bukan untuk apa pun yang lain: `CardSchema.answer` sekarang menuntun jawaban
 baru ke tiga sampai enam kata, jadi kartu yang ditulis hari ini tidak pernah
 mendekatinya.
 
-**Yang harus dibaca di jalan perangkat berikutnya:**
+### Diukur pada perangkat yang sama, satu jam sesudahnya
+
+Dipasang lewat `devicectl`, bukan lewat Xcode — Cmd+R sebelumnya tidak sampai ke
+HP dan lognya terbaca identik, yang mana justru bukti alatnya bekerja: batas 26
+tidak mungkin menghasilkan `answerTooLong=3 (24w 24w 26w)`, dan itu yang
+memberitahu bahwa binernya masih yang lama.
 
 | | sebelum | sesudah |
 |---|---|---|
-| catatan yang kekurangan picker | 5 | ? |
-| kartu ditolak `answerTooLong` | 7 | ? |
-| bagian kartu yang MC | 17-31% | ? |
+| catatan yang kekurangan picker | 5 | **4** |
+| kartu ditolak `answerTooLong` | 7 | **0** |
+| picker baru dari `FormatBalancer` | 0 | **4** |
 
-Kalau kolom kedua jadi nol tapi kolom pertama tidak turun, yang menahan sudah
-pindah seluruhnya ke `notEnoughDistractors` dan batas ini tidak perlu diangkat
-lagi — yang perlu ditambah jumlah kartu per catatan.
+`answerTooLong` hilang seluruhnya. Penahannya pindah **habis** ke
+`notEnoughDistractors`, yang tepat kondisi yang ditulis sebagai aturan
+pengembalian di atas: batas ini tidak perlu diangkat lagi, yang perlu ditambah
+jumlah kartu per catatan.
+
+Per catatan, dibandingkan dengan yang diramalkan sebelum diukur:
+
+| catatan | diramalkan | terjadi |
+|---|---|---|
+| C | 3 picker | **hilang dari daftar** — targetnya terpenuhi, 3 picker |
+| A | 1 picker | **1 picker** (`wanted 3, built 1`) |
+| B | 1-2 picker | **0** — ramalannya salah |
+| D | 0 | 0 |
+| E | 0 | 0 |
+
+Catatan B keliru diramalkan: 18w dan 14w memang sebanding satu sama lain, tapi
+picker butuh **tiga** opsi dan kartu ketiga di catatan itu sudah jadi picker
+dengan jawaban yang tidak sebanding panjangnya. Dua opsi bukan picker. Yang
+diajarkan kesalahan ini: `optionLengthRatio` diperiksa terhadap **setiap**
+pasangan yang masuk, bukan terhadap pasangan yang kebetulan diperhatikan.
+
+`Rebalanced 4 unreviewed card(s) into multiple choice` — 3 dari C, 1 dari A.
 
 **Batasnya disebut sekarang.** Sampelnya lima catatan yang mencatat kekurangan,
 bukan seluruh penyimpanan, jadi jawaban lama berisi dua puluh tujuh kata masih

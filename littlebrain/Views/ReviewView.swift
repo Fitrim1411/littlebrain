@@ -123,16 +123,26 @@ struct ReviewView: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
 
+            // The widget's colours and the widget's symbols. These two words
+            // were blue and grey here and green and orange everywhere else,
+            // which made the same judgement look like a different one
+            // depending on where the card happened to turn up.
+            //
+            // `.borderedProminent` stays. The widget and the notification use
+            // `.bordered` because two words in a corner of a home screen are
+            // not the main thing there — on a full review screen they are the
+            // only thing being asked, and a faint button is the wrong weight
+            // for it. Same colours, same symbols, weight to suit the surface.
             HStack(spacing: 12) {
                 Button {
                     answer(card, .forgot)
                     advance()
                 } label: {
-                    Label("Lupa", systemImage: "arrow.counterclockwise")
+                    Label("Lupa", systemImage: "arrow.uturn.left")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(.secondary)
+                .tint(.orange)
 
                 Button {
                     answer(card, .remembered)
@@ -142,6 +152,7 @@ struct ReviewView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(.green)
             }
             .controlSize(.large)
         } else {

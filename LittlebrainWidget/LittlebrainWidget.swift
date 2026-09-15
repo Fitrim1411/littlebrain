@@ -219,18 +219,37 @@ struct DueCardView: View {
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(correct ? Color.green : Color.orange)
                     Spacer(minLength: 0)
+                    // Plain rather than `.bordered`. A bordered control is
+                    // about twice the height of a line of text, and this row
+                    // stands in for the question's first line — at that
+                    // height it pushed a fourth option off the bottom of the
+                    // widget, which is how it was found.
                     Button(intent: NextCardIntent()) {
-                        Text("Lanjut").font(.caption2.weight(.medium))
+                        Label("Lanjut", systemImage: "chevron.right")
+                            .font(.caption2.weight(.medium))
+                            .labelStyle(.titleAndIcon)
                     }
-                    .buttonStyle(.bordered)
-                    .controlSize(.mini)
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.tint)
                 }
             } else {
                 Text(card.question)
                     .font(.caption)
                     .fontWeight(.medium)
                     .minimumScaleFactor(0.7)
-                    .lineLimit(2)
+                    // What `fitsAsPicker` budgeted for. Asking for two here
+                    // when the budget bought one is what lets the layout
+                    // squeeze the question instead of the empty space below
+                    // the options.
+                    .lineLimit(card.questionLines)
+                    // Both of these, and neither is decoration. Without
+                    // `fixedSize` the question is handed one line's height
+                    // and truncates inside it, with empty space still sitting
+                    // under the options it could have wrapped into — measured,
+                    // twice, because removing `minimumScaleFactor` instead
+                    // does not fix it.
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             ForEach(card.options ?? [], id: \.self) { option in

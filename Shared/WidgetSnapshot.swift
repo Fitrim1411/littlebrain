@@ -34,8 +34,17 @@ nonisolated struct WidgetSnapshot: Codable, Sendable, Equatable {
     /// See `WidgetCard.fitsAsPicker` for where the number came from.
     static let maximumOptionCharacters = 46
 
-    /// How many options a medium widget has the height for.
-    static let pickerOptions = 3
+    /// How many options a picker may have. Four is common — the model writes
+    /// them and the sample deck is full of them — and rejecting four was the
+    /// first version's mistake, not a constraint anything measured.
+    static let pickerOptions = 3...4
+
+    /// Rows a medium widget has the height for, below the meta line: the
+    /// question's lines plus one per option.
+    static let pickerRows = 5
+
+    /// How long a question can be before it needs a second line.
+    static let oneLineQuestionCharacters = 55
 }
 
 nonisolated struct WidgetCard: Codable, Sendable, Equatable, Identifiable {
@@ -59,29 +68,44 @@ nonisolated struct WidgetCard: Codable, Sendable, Equatable, Identifiable {
 
     /// Whether this card can be shown as a picker on a medium widget.
     ///
-    /// Measured rather than reasoned about. A medium widget is about 329 by
-    /// 155 points, leaving roughly 297 by 123 for content, and rendering
-    /// candidate layouts at that size put the ceiling here:
+    /// Measured rather than reasoned about, and measured twice — the first
+    /// pass got the width right and guessed the height, which is how a rule
+    /// that rejected every four-option card shipped. A medium widget is about
+    /// 329 by 155 points, leaving roughly 297 by 123 for content, and the
+    /// layout was rendered at that size until it broke.
     ///
-    /// | words per option | what happened |
+    /// **Width.** One option on one line, and the bound is in characters
+    /// rather than words because characters are what wrap: 45 fitted, 53
+    /// truncated.
+    ///
+    /// **Height.** Everything above the options costs a line, and the whole
+    /// thing is a row budget:
+    ///
+    /// | rows used | what happened |
     /// |---|---|
-    /// | 6 | all three fit and read cleanly |
-    /// | 9 | two fit, the third truncated at 53 characters |
-    /// | 14 | all three truncated. Useless |
+    /// | 1-line question + 4 options | fits |
+    /// | 2-line question + 3 options | fits |
+    /// | 2-line question + 4 options | the question truncated to one line |
     ///
-    /// So the bound is in characters, not words, because characters are what
-    /// actually wrap: 45 fitted, 53 did not.
-    ///
-    /// Three options, never four. Height is the other budget — a fourth row
-    /// costs about 24 points and there are not 24 to spare — and dropping one
-    /// of four is not an option, since the one dropped could be the answer.
+    /// So the sum is the rule. A question truncated is a question that cannot
+    /// be answered, which makes the widget useless for exactly the cards that
+    /// need the most thought — the same reason the flashcard question shrinks
+    /// rather than cuts.
     ///
     /// A card that fails this is not lost. It falls back to the flashcard the
     /// widget already shows, which is what every card there does today (no
     /// dead ends).
     var fitsAsPicker: Bool {
-        guard let options, options.count == WidgetSnapshot.pickerOptions else { return false }
-        return options.allSatisfy { $0.count <= WidgetSnapshot.maximumOptionCharacters }
+        guard let options,
+              (WidgetSnapshot.pickerOptions).contains(options.count),
+              options.allSatisfy({ $0.count <= WidgetSnapshot.maximumOptionCharacters })
+        else { return false }
+        return questionLines + options.count <= WidgetSnapshot.pickerRows
+    }
+
+    /// How many lines the question needs at the picker's text size.
+    var questionLines: Int {
+        question.count <= WidgetSnapshot.oneLineQuestionCharacters ? 1 : 2
     }
 }
 

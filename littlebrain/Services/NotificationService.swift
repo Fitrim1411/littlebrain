@@ -293,19 +293,51 @@ enum NotificationService {
             guard leftRank == rightRank else { return leftRank < rightRank }
             return (left.nextReviewAt ?? .distantPast) < (right.nextReviewAt ?? .distantPast)
         }
-        return WidgetSnapshot(
-            cards: sorted.prefix(WidgetSnapshot.maximumCards).map {
-                WidgetCard(
-                    id: $0.id, question: $0.question, answer: $0.answer,
-                    leitnerBox: $0.leitnerBox, source: $0.note?.materialLabel,
-                    // Only a picker carries them. Sending a flashcard's empty
-                    // array would make `fitsAsPicker` ask its question of
-                    // something that was never a picker to begin with.
-                    options: $0.format == .multipleChoice ? $0.options : nil
-                )
-            },
-            dueCount: due.count,
-            updatedAt: Date()
+        let shown = sorted.prefix(WidgetSnapshot.maximumCards).map {
+            WidgetCard(
+                id: $0.id, question: $0.question, answer: $0.answer,
+                leitnerBox: $0.leitnerBox, source: $0.note?.materialLabel,
+                // Only a picker carries them. Sending a flashcard's empty
+                // array would make `fitsAsPicker` ask its question of
+                // something that was never a picker to begin with.
+                options: $0.format == .multipleChoice ? $0.options : nil
+            )
+        }
+        logPickerFit(of: shown, outOf: due.count)
+        return WidgetSnapshot(cards: shown, dueCount: due.count, updatedAt: Date())
+    }
+
+    /// Why the widget is showing what it is showing.
+    ///
+    /// The widget is handed three cards out of everything due, and a picker
+    /// appears only when one of those three fits. When none does, the widget
+    /// looks broken and is not — so the reason has to be readable rather than
+    /// guessed at, which is the same thing `FormatBalancer` learned about its
+    /// own silence.
+    ///
+    /// Reason codes and lengths, never the question or the option text (16).
+    private static func logPickerFit(of shown: [WidgetCard], outOf due: Int) {
+        let fitting = shown.filter(\.fitsAsPicker).count
+        let reasons = shown.filter { !$0.fitsAsPicker }.map { card -> String in
+            guard let options = card.options else { return "flashcard" }
+            guard WidgetSnapshot.pickerOptions.contains(options.count) else {
+                return "optionCount=\(options.count)"
+            }
+            let longest = options.map(\.count).max() ?? 0
+            if longest > WidgetSnapshot.maximumOptionCharacters {
+                return "optionTooLong=\(longest)c"
+            }
+            return "tooManyRows=\(card.questionLines)+\(options.count)"
+        }
+        .sorted()
+        .joined(separator: " ")
+        let detail = reasons.isEmpty ? "semua muat" : reasons
+
+        AppLog.queue.notice(
+            """
+            Widget picker fit: \(fitting) of \(shown.count) shown, \(due) due \
+            — \(detail, privacy: .public)
+            """
         )
     }
 

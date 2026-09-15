@@ -50,11 +50,36 @@ struct WidgetPickerFitTests {
         ]).fitsAsPicker)
     }
 
-    /// Height is the other budget, and dropping one of four is not a way
-    /// round it — the one dropped could be the answer.
-    @Test("Empat opsi tidak muat, dan tidak dipotong jadi tiga")
-    func fourOptionsDoNotFit() {
-        #expect(!card(options: ["Satu", "Dua", "Tiga", "Empat"]).fitsAsPicker)
+    /// Four options are common — the model writes them and the sample deck is
+    /// full of them — and the first version of this rule rejected every one
+    /// of them on a height budget nothing had measured.
+    @Test("Empat opsi muat kalau pertanyaannya satu baris")
+    func fourOptionsFitBesideAShortQuestion() {
+        #expect(card(options: ["Satu", "Dua", "Tiga", "Empat"]).fitsAsPicker)
+    }
+
+    /// The rows are the budget: the question's lines plus one per option.
+    @Test("Empat opsi tidak muat kalau pertanyaannya dua baris")
+    func fourOptionsDoNotFitBesideALongQuestion() {
+        let long = WidgetCard(
+            id: UUID(),
+            question: "Kenapa sinyal WiFi di ruangan yang jauh dari router bisa melemah drastis?",
+            answer: "Satu", leitnerBox: 1, source: nil,
+            options: ["Satu", "Dua", "Tiga", "Empat"]
+        )
+        #expect(long.questionLines == 2)
+        #expect(!long.fitsAsPicker)
+    }
+
+    @Test("Tiga opsi tetap muat di sebelah pertanyaan dua baris")
+    func threeOptionsStillFitBesideALongQuestion() {
+        let long = WidgetCard(
+            id: UUID(),
+            question: "Kenapa sinyal WiFi di ruangan yang jauh dari router bisa melemah drastis?",
+            answer: "Satu", leitnerBox: 1, source: nil,
+            options: ["Satu", "Dua", "Tiga"]
+        )
+        #expect(long.fitsAsPicker)
     }
 
     @Test("Kurang dari tiga opsi bukan picker")

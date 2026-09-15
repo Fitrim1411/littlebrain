@@ -95,29 +95,65 @@ struct ScheduleAgent {
         let topics = TopicLabels(cards: candidates)
         let history = (try? await store.recallHistory(since: Self.historyStart())) ?? []
 
-        do {
-            let session = LanguageModelSession(
-                instructions: try AgentInstructions.schedule(replyIn: Self.reasonLanguage)
-            )
-            let response = try await session.respond(
-                to: prompt(candidates: candidates, topics: topics, history: history, limit: limit),
-                generating: GeneratedSchedule.self
-            )
-            let plan = SchedulePlan.accept(
-                response.content, candidates: candidates, topics: topics, limit: limit
-            )
-            trace(plan: plan, started: started, clock: clock, dueCount: due.count)
-            // Every choice rejected is not a reason to send nothing: the cards
-            // are still due and the user is still expecting them.
-            return plan.isEmpty ? fallback(due, limit: limit) : plan
-        } catch {
-            let mapped = (error as? AgentError)
-                ?? (error as? LanguageModelSession.GenerationError).map(CaptureAgent.mapped)
-                ?? .failed("scheduleFailed")
-            AppLog.agent.error("Schedule failed: \(mapped.logLabel, privacy: .public)")
-            return fallback(due, limit: limit)
+        let ask = prompt(candidates: candidates, topics: topics, history: history, limit: limit)
+
+        for attempt in 1...Self.scheduleAttempts {
+            do {
+                // A fresh session per attempt, not a reused one. A session
+                // that has just produced output the decoder rejected has
+                // that turn in its context, and asking again inside it is
+                // asking for the same shape back.
+                let session = LanguageModelSession(
+                    instructions: try AgentInstructions.schedule(replyIn: Self.reasonLanguage)
+                )
+                let response = try await session.respond(
+                    to: ask, generating: GeneratedSchedule.self
+                )
+                let plan = SchedulePlan.accept(
+                    response.content, candidates: candidates, topics: topics, limit: limit
+                )
+                if attempt > 1 {
+                    // Says the retry earned its place, or that it did not.
+                    AppLog.agent.notice("Schedule parsed on attempt \(attempt)")
+                }
+                trace(plan: plan, started: started, clock: clock, dueCount: due.count)
+                // Every choice rejected is not a reason to send nothing: the
+                // cards are still due and the user is still expecting them.
+                return plan.isEmpty ? fallback(due, limit: limit) : plan
+            } catch {
+                let mapped = (error as? AgentError)
+                    ?? (error as? LanguageModelSession.GenerationError).map(CaptureAgent.mapped)
+                    ?? .failed("scheduleFailed")
+                // The only failure a second ask can fix. A refusal, a
+                // context window, a missing model: those are answers, and
+                // asking them twice spends the user's battery to hear the
+                // same thing. `decodingFailure` is not an answer — it is
+                // the sampler landing on a token sequence the schema
+                // cannot take, and the next draw is independent of it.
+                guard mapped == .failed("decodingFailure"),
+                      attempt < Self.scheduleAttempts
+                else {
+                    AppLog.agent.error("Schedule failed: \(mapped.logLabel, privacy: .public)")
+                    return fallback(due, limit: limit)
+                }
+                AppLog.agent.notice("Schedule output would not parse, asking again (\(attempt))")
+            }
         }
+        return fallback(due, limit: limit)
     }
+
+    /// How many times the schedule is asked for before Leitner order takes
+    /// over.
+    ///
+    /// Three, and no delay between them. `TranslationService` backs off
+    /// because it is waiting on a language pack to finish installing —
+    /// there, time is the thing that changes. Here nothing is waiting:
+    /// a `decodingFailure` is one unlucky sample, and the next one is
+    /// drawn fresh whether it comes a second later or immediately.
+    ///
+    /// This runs once a day in the background, so two extra calls on a
+    /// prompt of about 700 characters cost nothing anyone will feel.
+    static let scheduleAttempts = 3
 
     /// How many due cards the model is shown. Each line is a handful of
     /// numbers, so twenty costs about 700 characters beside instructions of

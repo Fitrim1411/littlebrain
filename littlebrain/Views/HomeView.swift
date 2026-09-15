@@ -18,6 +18,17 @@ struct HomeView: View {
     @State private var session: ReviewSession?
     /// Set after the queue is drained, because draining is what discovers it.
     @State private var droppedQueue = false
+    /// True while this activation has already been through `comeForward`.
+    ///
+    /// Both `.task` and `onChange(of: scenePhase)` fire on a cold launch, not
+    /// just the first of them — measured on a device, two full passes 0.27
+    /// seconds apart, each one refetching every note and every card. The work
+    /// is idempotent, so the second pass was invisible until the format
+    /// decision started logging its reasons and printed all five notes twice.
+    ///
+    /// Cleared when the app leaves `.active`, so coming back from the
+    /// background still runs — that path is the one `comeForward` exists for.
+    @State private var hasComeForward = false
     private let router = NotificationRouter.shared
 
     var body: some View {
@@ -76,7 +87,10 @@ struct HomeView: View {
                 Task { await NotificationService.reschedule(for: cards) }
             }
             .onChange(of: scenePhase) { _, phase in
-                guard phase == .active else { return }
+                guard phase == .active else {
+                    hasComeForward = false
+                    return
+                }
                 Task { await comeForward() }
             }
             .onChange(of: router.shouldStartReview) { _, wantsReview in
@@ -355,6 +369,13 @@ struct HomeView: View {
     /// Seeding the samples stays in `.task`: it belongs to a first run, not to
     /// every return from the background.
     private func comeForward() async {
+        // Once per activation, whichever trigger gets here first. Set before
+        // the first `await` so the other trigger cannot slip in behind it:
+        // this is a `View`, so both run on the main actor and the check and
+        // the set cannot be interleaved.
+        guard !hasComeForward else { return }
+        hasComeForward = true
+
         // First, and the position is the whole point. A multiple choice card
         // whose answer is not literally one of its options marks the right tap
         // wrong, and in DEBUG the invariant takes the app down the moment such

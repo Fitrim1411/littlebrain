@@ -33,7 +33,7 @@ enum ReviewService {
         var descriptor = FetchDescriptor<Card>(predicate: #Predicate { $0.id == cardID })
         descriptor.fetchLimit = 1
         guard let card = try? context.fetch(descriptor).first else {
-            AppLog.scheduler.error("Answer for unknown card \(cardID)")
+            AppLog.scheduler.error("Answer for unknown card \(AppLog.tag(cardID), privacy: .public)")
             return .unknownCard
         }
         // A card whose note is gone has outlived the thing it belonged to, and
@@ -47,7 +47,7 @@ enum ReviewService {
         // `CardRepair.removeOrphans` clears them out; this is what happens in
         // the moment before it has.
         guard card.note != nil else {
-            AppLog.scheduler.error("Answer for card with no note \(cardID)")
+            AppLog.scheduler.error("Answer for card with no note \(AppLog.tag(cardID), privacy: .public)")
             return .unknownCard
         }
 
@@ -103,7 +103,7 @@ enum ReviewService {
             return .saveFailed
         }
         AppLog.scheduler.notice(
-            "Answered card=\(card.id) box=\(card.leitnerBox) scheduled=\(isScheduled)"
+            "Answered card=\(AppLog.tag(card.id), privacy: .public) box=\(card.leitnerBox) scheduled=\(isScheduled)"
         )
         #if DEBUG
         Invariants.assertInvariants(for: card)
@@ -119,7 +119,7 @@ enum ReviewService {
     static func snooze(_ card: Card, context: ModelContext) {
         card.state = .snoozed
         card.nextReviewAt = LeitnerScheduler.snoozeDate()
-        save(context, "snoozed card=\(card.id)")
+        save(context, "snoozed card=\(AppLog.tag(card.id))")
     }
 
     /// "Belum siap belajar ini": the whole topic steps back, not one card.
@@ -173,7 +173,7 @@ enum ReviewService {
     static func reject(_ card: Card, context: ModelContext) {
         card.state = .rejected
         card.nextReviewAt = nil
-        save(context, "rejected card=\(card.id)")
+        save(context, "rejected card=\(AppLog.tag(card.id))")
     }
 
     /// Snoozed cards rejoin the rotation once their week is up. Called when

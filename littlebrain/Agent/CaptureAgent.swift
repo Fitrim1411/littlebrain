@@ -109,7 +109,7 @@ struct CaptureAgent {
         let store = NoteStore(modelContainer: container)
 
         guard let note = try? await store.note(id: noteID) else {
-            AppLog.agent.error("Capture skipped: note \(noteID) not found")
+            AppLog.agent.error("Capture skipped: note \(AppLog.tag(noteID), privacy: .public) not found")
             return .failed(.failed("noteMissing"))
         }
         let availability = await MainActor.run { provider.availability }
@@ -117,7 +117,7 @@ struct CaptureAgent {
 
         await report(.detectingLanguage)
         let language = LanguageDetector.language(of: note.rawText)
-        AppLog.agent.notice("Capture start note=\(noteID) chars=\(note.rawText.count) lang=\(language.languageCode?.identifier ?? "?", privacy: .public)")
+        AppLog.agent.notice("Capture start note=\(AppLog.tag(noteID), privacy: .public) chars=\(note.rawText.count) lang=\(language.languageCode?.identifier ?? "?", privacy: .public)")
 
         // Translate before the model ever sees it (3B.2). Doing this first
         // means the whole rest of the loop deals in one language.
@@ -157,7 +157,7 @@ struct CaptureAgent {
         // Say so rather than quietly losing the tail (20).
         let dropped = TextChunker.allChunkCount(of: prose) - chunks.count
         if dropped > 0 {
-            AppLog.agent.notice("Capture truncated note=\(noteID), \(dropped) section(s) dropped")
+            AppLog.agent.notice("Capture truncated note=\(AppLog.tag(noteID), privacy: .public), \(dropped) section(s) dropped")
         }
 
         // Cut out of the material itself, with no model involved. See
@@ -182,7 +182,7 @@ struct CaptureAgent {
             let pickers = defined.filter { $0.format == .multipleChoice }.count
             AppLog.agent.notice(
                 """
-                Capture cut \(defined.count) definition card(s) for note=\(noteID): \
+                Capture cut \(defined.count) definition card(s) for note=\(AppLog.tag(noteID), privacy: .public): \
                 \(pickers) picker(s), \(defined.count - pickers) flashcard(s)
                 """
             )
@@ -210,7 +210,7 @@ struct CaptureAgent {
         // `defined` counts here too: material the model made nothing of can
         // still define its own terms, and that note used to come back empty.
         guard !pass.cards.isEmpty || !defined.isEmpty else {
-            AppLog.agent.notice("Capture produced no cards for note=\(noteID)")
+            AppLog.agent.notice("Capture produced no cards for note=\(AppLog.tag(noteID), privacy: .public)")
             // Still saved: the translation and summary are worth keeping even
             // when no card survived, and the note must not look unprocessed.
             _ = await save(noteID: noteID, modelText: modelText, grounding: modelText,
@@ -320,7 +320,7 @@ struct CaptureAgent {
         }
 
         await report(.done)
-        AppLog.agent.notice("Capture done note=\(noteID) proposed=\(proposed) saved=\(saved)")
+        AppLog.agent.notice("Capture done note=\(AppLog.tag(noteID), privacy: .public) proposed=\(proposed) saved=\(saved)")
         await MainActor.run {
             trace(
             noteID: noteID, started: started, clock: clock, tools: toolsUsed,
@@ -421,7 +421,7 @@ struct CaptureAgent {
         )
         if result.saved > 0 {
             AppLog.agent.notice(
-                "Capture saved \(result.saved) definition card(s) without the model, note=\(noteID)"
+                "Capture saved \(result.saved) definition card(s) without the model, note=\(AppLog.tag(noteID), privacy: .public)"
             )
         }
         return result.saved > 0
@@ -846,7 +846,7 @@ struct CaptureAgent {
         if rebalanced.any {
             AppLog.agent.notice(
                 """
-                Rebalanced note=\(noteID): \(rebalanced.toChoice) to choice, \
+                Rebalanced note=\(AppLog.tag(noteID), privacy: .public): \(rebalanced.toChoice) to choice, \
                 \(rebalanced.toFlashcard) to flashcard
                 """
             )

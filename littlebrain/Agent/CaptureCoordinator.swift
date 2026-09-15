@@ -122,17 +122,17 @@ final class CaptureCoordinator {
 
         switch outcome {
         case .created(let cards):
-            AppLog.agent.notice("Capture created \(cards) card(s) for note=\(noteID)")
+            AppLog.agent.notice("Capture created \(cards) card(s) for note=\(AppLog.tag(noteID), privacy: .public)")
         case .createdPartially(let cards, let dropped):
             AppLog.agent.notice("Capture created \(cards) card(s), dropped \(dropped) section(s)")
         case .skipped:
-            AppLog.agent.notice("Capture skipped note=\(noteID)")
+            AppLog.agent.notice("Capture skipped note=\(AppLog.tag(noteID), privacy: .public)")
         case .allRejected(let reason):
             AppLog.agent.notice(
-                "Capture rejected every card note=\(noteID) reason=\(reason?.rawValue ?? "none", privacy: .public)"
+                "Capture rejected every card note=\(AppLog.tag(noteID), privacy: .public) reason=\(reason?.rawValue ?? "none", privacy: .public)"
             )
         case .failed(let error):
-            AppLog.agent.error("Capture failed note=\(noteID): \(error.logLabel, privacy: .public)")
+            AppLog.agent.error("Capture failed note=\(AppLog.tag(noteID), privacy: .public): \(error.logLabel, privacy: .public)")
         }
     }
 }

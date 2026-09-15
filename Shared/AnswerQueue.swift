@@ -54,7 +54,7 @@ nonisolated enum AnswerQueue {
         var queue = all().filter { $0.cardID != answer.cardID }
         queue.append(answer)
         write(queue)
-        AppLog.queue.notice("Enqueued answer for card=\(answer.cardID), queue \(queue.count)")
+        AppLog.queue.notice("Enqueued answer for card=\(AppLog.tag(answer.cardID), privacy: .public), queue \(queue.count)")
     }
 
     static func all() -> [PendingAnswer] {

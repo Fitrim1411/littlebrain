@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import OSLog
 
 /// Gives a note both card formats, by rebuilding some of its flashcards as
 /// multiple choice out of the note's own other cards.
@@ -124,6 +125,13 @@ enum FormatBalancer {
     /// The share of a note's cards that should be multiple choice.
     static let choiceShare = 0.75
 
+    /// Why a flashcard stayed one. Logged as a count and a reason code,
+    /// never as the text (16).
+    private enum Unbuildable: String {
+        case answerTooLong
+        case notEnoughDistractors
+    }
+
     /// What `balance` changed, in counts. Never the text — that is rule 16.
     struct Changed: Equatable {
         let toChoice: Int
@@ -173,16 +181,54 @@ enum FormatBalancer {
         let toFlashcard = 0
 
         var toChoice = 0
+        var unbuilt: [Unbuildable: Int] = [:]
         let wanted = multipleChoiceTarget(for: all.count) - choices.count
         if wanted > 0 {
             let answers = all.map(\.answer)
             for card in convertible {
                 guard toChoice < wanted else { break }
-                guard let built = options(forAnswer: card.answer, among: answers) else { continue }
+                guard let built = options(forAnswer: card.answer, among: answers) else {
+                    // Asked of the same predicate `options` asks first, so the
+                    // two reasons cannot drift apart from what it actually
+                    // checked: either the answer itself is too long to be an
+                    // option, or the note could not supply enough wrong ones.
+                    unbuilt[
+                        isUsableOption(card.answer) ? .notEnoughDistractors : .answerTooLong,
+                        default: 0
+                    ] += 1
+                    continue
+                }
                 card.format = .multipleChoice
                 card.options = built
                 toChoice += 1
             }
+        }
+        // Only when a picker was wanted and did not arrive. The silence
+        // otherwise is the point: `CardRepair.rebalanceUntouched` runs this
+        // over every note on every foreground, and a note already at its
+        // target has nothing to say.
+        //
+        // `notice` rather than `debug`, and that was measured rather than
+        // assumed. Debug costs nothing — it never reaches the on-disk store —
+        // but `OSLogStore(scope: .currentProcessIdentifier)` does not hand
+        // debug entries back either, so `LogViewerView` cannot show them and
+        // neither can Xcode's console. A line nobody can read is not a
+        // cheaper log, it is no log.
+        //
+        // The repetition that buys is small and bounded: this fires only for
+        // a note that wants a picker and cannot have one, which is the case
+        // worth seeing again anyway.
+        if wanted > 0, toChoice < wanted {
+            let reasons = unbuilt
+                .sorted { $0.key.rawValue < $1.key.rawValue }
+                .map { "\($0.key.rawValue)=\($0.value)" }
+                .joined(separator: " ")
+            AppLog.agent.notice(
+                """
+                Rebalance short: \(all.count) card(s), wanted \(wanted) more picker(s), \
+                built \(toChoice) — \(reasons, privacy: .public)
+                """
+            )
         }
         return Changed(toChoice: toChoice, toFlashcard: toFlashcard)
     }

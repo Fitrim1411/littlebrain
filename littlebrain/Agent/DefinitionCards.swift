@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import OSLog
 
 /// Cards cut straight out of the material, with no model involved.
 ///
@@ -97,6 +98,19 @@ nonisolated enum DefinitionCards {
             cards.append(multipleChoice(for: remaining.remove(at: index), among: defined))
         }
         for definition in remaining.prefix(limit - cards.count) {
+            // Why this term kept its flashcard. The format decision used to be
+            // the quietest step in capture — cards went in, cards came out,
+            // and nothing said which branch was taken, which is how
+            // `FormatBalancer.choiceShare` got moved three times against a
+            // cause that was never the share. A reason code and a count; the
+            // term itself is note content (16).
+            if let why = unchoosable(
+                definition, drawnFrom: defined, avoiding: cards.map(\.question)
+            ) {
+                AppLog.agent.notice(
+                    "Definition kept a flashcard: \(why.rawValue, privacy: .public), pool=\(defined.count)"
+                )
+            }
             cards.append(flashcard(for: definition))
         }
         return cards
@@ -240,13 +254,35 @@ nonisolated enum DefinitionCards {
     private static func choosableTerm(
         among candidates: [Definition], drawnFrom pool: [Definition], avoiding asked: [String]
     ) -> Int? {
-        guard pool.count >= Verifier.minimumOptions else { return nil }
-        return candidates.firstIndex { definition in
-            let question = choiceQuestion(for: definition)
-            return question.count <= Verifier.maximumQuestionLength
-                && !definition.meaning.localizedCaseInsensitiveContains(definition.term)
-                && !duplicates(question, of: asked)
+        candidates.firstIndex { unchoosable($0, drawnFrom: pool, avoiding: asked) == nil }
+    }
+
+    /// Why a term cannot carry a picker. Logged, never shown to anyone.
+    private enum Unchoosable: String {
+        case poolTooSmall
+        case questionTooLong
+        case meaningNamesItsTerm
+        case duplicateQuestion
+    }
+
+    /// The three conditions above, asked one at a time so the answer can be
+    /// named rather than only acted on.
+    ///
+    /// The pool check comes first because it is the only one that is true of
+    /// every term at once: material defining fewer than `minimumOptions`
+    /// terms has no picker in it at all, and saying that once beats saying it
+    /// per term.
+    private static func unchoosable(
+        _ definition: Definition, drawnFrom pool: [Definition], avoiding asked: [String]
+    ) -> Unchoosable? {
+        guard pool.count >= Verifier.minimumOptions else { return .poolTooSmall }
+        let question = choiceQuestion(for: definition)
+        if question.count > Verifier.maximumQuestionLength { return .questionTooLong }
+        if definition.meaning.localizedCaseInsensitiveContains(definition.term) {
+            return .meaningNamesItsTerm
         }
+        if duplicates(question, of: asked) { return .duplicateQuestion }
+        return nil
     }
 
     /// Whether this picker would be thrown away as a repeat of one already

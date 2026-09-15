@@ -176,7 +176,16 @@ struct CaptureAgent {
         // material that plainly defined its terms.
         let defined = DefinitionCards.extract(from: note.rawText)
         if !defined.isEmpty {
-            AppLog.agent.notice("Capture cut \(defined.count) definition card(s) for note=\(noteID)")
+            // The split, not only the count. This is the first of the two
+            // places a card's format is decided, and a bare count never said
+            // which way it went.
+            let pickers = defined.filter { $0.format == .multipleChoice }.count
+            AppLog.agent.notice(
+                """
+                Capture cut \(defined.count) definition card(s) for note=\(noteID): \
+                \(pickers) picker(s), \(defined.count - pickers) flashcard(s)
+                """
+            )
         }
 
         var pass: Draft

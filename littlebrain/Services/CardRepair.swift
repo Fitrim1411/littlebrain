@@ -31,6 +31,10 @@ enum CardRepair {
         removeOrphans(context: context)
         activateWaitingCards(context: context)
         alignOptions(context: context)
+        // Before the rebalance, not after: a picker sent back here is a
+        // flashcard the balancer is then free to pick up again, this time
+        // under a rule that holds across every pair.
+        demoteUnevenChoices(context: context)
         rebalanceUntouched(context: context)
     }
 
@@ -78,6 +82,48 @@ enum CardRepair {
         // Counts only, never the text (16).
         AppLog.queue.notice("Rebalanced \(changed) unreviewed card(s) into multiple choice")
         return changed
+    }
+
+    /// Sends back to flashcard the pickers whose options never held together.
+    ///
+    /// The length rule is enforced where options are built, and a card
+    /// already in the store was built by whatever version shipped that day.
+    /// The version that compared each candidate to the answer alone left
+    /// sets spread three times apart — a phrase beside a paragraph, which
+    /// gives its answer away by shape and teaches nothing. Those cards were
+    /// written by this app, onto this device, and no later rule reached them.
+    ///
+    /// Only cards never reviewed, the same line `rebalanceUntouched` draws
+    /// and for the same reason: changing the format of a card someone is
+    /// midway through learning is not a repair.
+    ///
+    /// Idempotent. Whatever the balancer builds next passes
+    /// `isEvenInLength`, so a second run finds nothing to demote.
+    @discardableResult
+    static func demoteUnevenChoices(context: ModelContext) -> Int {
+        guard let cards = try? context.fetch(FetchDescriptor<Card>()) else { return 0 }
+
+        let uneven = cards.filter {
+            $0.format == .multipleChoice
+                && $0.reviewLogs.isEmpty
+                && !FormatBalancer.isEvenInLength($0.options)
+        }
+        guard !uneven.isEmpty else { return 0 }
+
+        for card in uneven {
+            card.format = .flashcard
+            card.options = []
+        }
+
+        do {
+            try context.save()
+        } catch {
+            AppLog.queue.error("Demoting uneven pickers failed: \(error.localizedDescription)")
+            return 0
+        }
+        // Counts only, never the text (16).
+        AppLog.queue.notice("Sent back \(uneven.count) picker(s) whose options were uneven")
+        return uneven.count
     }
 
     /// Removes cards whose note is gone.

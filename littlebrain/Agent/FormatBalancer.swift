@@ -342,6 +342,19 @@ enum FormatBalancer {
         return options.count >= Verifier.minimumOptions ? options : nil
     }
 
+    /// True when a stored option set holds together under the length rule.
+    ///
+    /// `options(forAnswer:among:)` enforces this while it builds, but only
+    /// while it builds: a picker already in the store was written by whatever
+    /// version shipped that day, and the version that compared each candidate
+    /// to the answer alone wrote sets that spread to a factor of three. This
+    /// is how `CardRepair` finds those again.
+    static func isEvenInLength(_ options: [String]) -> Bool {
+        let lengths = options.map { $0.split(separator: " ").count }
+        guard let longest = lengths.max(), let shortest = lengths.min() else { return true }
+        return longest <= max(shortest, optionLengthFloor) * optionLengthRatio
+    }
+
     /// True when two options are near enough in length to be told apart by
     /// their meaning rather than by their size.
     private static func isComparableInLength(_ candidate: String, to other: String) -> Bool {

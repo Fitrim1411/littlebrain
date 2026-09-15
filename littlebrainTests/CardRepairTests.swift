@@ -411,4 +411,77 @@ struct RebalanceUntouchedTests {
         #expect(CardRepair.rebalanceUntouched(context: context) == 0)
         #expect(note.cards.allSatisfy { $0.format == .flashcard })
     }
+
+    // MARK: - Picker yang opsinya timpang
+
+    /// A picker already in the store, with the options the old rule wrote.
+    @discardableResult
+    private func unevenPicker(_ context: ModelContext) -> Card {
+        let note = Note(sourceType: .text, rawText: "materi", summary: "materi")
+        context.insert(note)
+        let answer = "dengan membuat keputusan yang dapat dipahami oleh pengguna itu"
+        let card = Card(
+            format: .multipleChoice, state: .active,
+            question: "Bagaimana caranya?", answer: answer,
+            options: [
+                answer,
+                "memperkuat produktivitas manusia",
+                "pendekatan dalam pengembangan kecerdasan buatan yang menempatkan "
+                    + "kebutuhan nilai dan keselamatan manusia sebagai pusat dari "
+                    + "perancangan teknologi itu"
+            ],
+            nextReviewAt: Date()
+        )
+        context.insert(card)
+        card.note = note
+        return card
+    }
+
+    /// Screenshotted on a device: five words, ten words and seventeen words
+    /// in one picker, written by the version that compared each candidate to
+    /// the answer alone. No later rule reached a card already in the store.
+    @Test func apickerWhoseOptionsAreUnevenGoesBackToFlashcard() throws {
+        let context = try makeContext()
+        let card = unevenPicker(context)
+
+        #expect(CardRepair.demoteUnevenChoices(context: context) == 1)
+        #expect(card.format == .flashcard)
+        #expect(card.options.isEmpty)
+    }
+
+    @Test func apickerWhoseOptionsAreEvenIsLeftAlone() throws {
+        let context = try makeContext()
+        let note = makeNote(context)
+        CardRepair.rebalanceUntouched(context: context)
+        let before = note.cards.map(\.options)
+
+        #expect(CardRepair.demoteUnevenChoices(context: context) == 0)
+        #expect(note.cards.allSatisfy { $0.format == .multipleChoice })
+        #expect(note.cards.map(\.options) == before)
+    }
+
+    /// The same line `rebalanceUntouched` draws, for the same reason.
+    @Test func anUnevenPickerAlreadyReviewedKeepsItsFormat() throws {
+        let context = try makeContext()
+        let card = unevenPicker(context)
+        let log = ReviewLog(
+            cardID: card.id, result: .remembered,
+            surface: .inApp, isScheduled: true, card: card
+        )
+        context.insert(log)
+
+        #expect(CardRepair.demoteUnevenChoices(context: context) == 0)
+        #expect(card.format == .multipleChoice)
+    }
+
+    /// Runs on every foreground, so a second pass has to be free — and the
+    /// demoted card must not bounce back into the same uneven picker.
+    @Test func demotingTwiceWritesNothingTheSecondTime() throws {
+        let context = try makeContext()
+        unevenPicker(context)
+
+        #expect(CardRepair.demoteUnevenChoices(context: context) == 1)
+        CardRepair.rebalanceUntouched(context: context)
+        #expect(CardRepair.demoteUnevenChoices(context: context) == 0)
+    }
 }

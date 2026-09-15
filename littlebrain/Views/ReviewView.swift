@@ -156,12 +156,13 @@ struct ReviewView: View {
     private func multipleChoice(_ card: Card) -> some View {
         VStack(spacing: 10) {
             ForEach(options, id: \.self) { option in
+                let verdict = verdictTint(for: option, on: card)
                 Button {
                     choose(option, on: card)
                 } label: {
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Image(systemName: marker(for: option, on: card))
-                            .foregroundStyle(.tint)
+                            .foregroundStyle(verdict ?? Color.accentColor)
                         // `.frame(alignment:)` places the block; the lines
                         // inside it still follow the button style, and the
                         // built-in ones centre them. A wrapped option came
@@ -171,7 +172,7 @@ struct ReviewView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-                .buttonStyle(OptionButtonStyle())
+                .buttonStyle(OptionButtonStyle(verdict: verdict))
                 .disabled(chosen != nil)
             }
         }
@@ -185,6 +186,7 @@ struct ReviewView: View {
                     systemImage: correct ? "checkmark.circle.fill" : "xmark.circle.fill"
                 )
                 .font(.headline)
+                .foregroundStyle(correct ? Color.green : Color.orange)
 
                 if !correct {
                     Text("Jawabannya: \(card.answer)")
@@ -207,6 +209,25 @@ struct ReviewView: View {
             }
             .padding(.top, 8)
         }
+    }
+
+    /// The colour that goes with `marker`, or nothing until a choice is made.
+    ///
+    /// Green for the answer and orange for the option taken over it — the same
+    /// two colours the widget and the notification give "Ingat" and "Lupa", so
+    /// a glance means the same thing wherever the card turned up.
+    ///
+    /// `NotificationViewController.makeButton` says options carry no verdict
+    /// and so take no colour, and that holds right up until one is tapped.
+    /// After that the options are the verdict: one of them is the answer and
+    /// one of them was chosen instead. Nothing is spent colouring those.
+    ///
+    /// Never colour alone (15J.3). The symbol says it, the word under it says
+    /// it again, and this is the third telling rather than the only one.
+    private func verdictTint(for option: String, on card: Card) -> Color? {
+        guard let chosen else { return nil }
+        if option == card.answer { return .green }
+        return option == chosen ? .orange : nil
     }
 
     /// Marks the correct option and the one the user picked, so the feedback
@@ -326,6 +347,13 @@ struct ReviewView: View {
 /// button does to its title — and a whole option set in accent colour is a
 /// wall of blue to read past.
 private struct OptionButtonStyle: ButtonStyle {
+    /// Green for the answer, orange for the option chosen over it, nothing
+    /// before a choice. The fill takes it faintly while the symbol takes it
+    /// fully — the notification's split, for the reason the notification
+    /// gives: a whole sentence in accent colour is a wall to read past, and
+    /// these options run to five lines.
+    var verdict: Color?
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .padding(.vertical, 10)
@@ -333,7 +361,7 @@ private struct OptionButtonStyle: ButtonStyle {
             .frame(minHeight: 44, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color(.secondarySystemFill))
+                    .fill(verdict?.opacity(0.2) ?? Color(.secondarySystemFill))
             )
             .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .opacity(configuration.isPressed ? 0.6 : 1)

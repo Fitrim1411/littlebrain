@@ -58,9 +58,12 @@ struct WidgetPickerFitTests {
         #expect(card(options: ["Satu", "Dua", "Tiga", "Empat"]).fitsAsPicker)
     }
 
-    /// The rows are the budget: the question's lines plus one per option.
-    @Test("Empat opsi tidak muat kalau pertanyaannya dua baris")
-    func fourOptionsDoNotFitBesideALongQuestion() {
+    /// The worst a card can be, and it was the rule's second mistake: a
+    /// height budget rejected this even though every option fitted. The rows
+    /// were tightened instead, and a device snapshot was throwing away a real
+    /// card over it.
+    @Test("Pertanyaan dua baris di sebelah empat opsi tetap muat")
+    func atwoLineQuestionBesideFourOptionsStillFits() {
         let long = WidgetCard(
             id: UUID(),
             question: "Kenapa sinyal WiFi di ruangan yang jauh dari router bisa melemah drastis?",
@@ -68,18 +71,12 @@ struct WidgetPickerFitTests {
             options: ["Satu", "Dua", "Tiga", "Empat"]
         )
         #expect(long.questionLines == 2)
-        #expect(!long.fitsAsPicker)
+        #expect(long.fitsAsPicker)
     }
 
-    @Test("Tiga opsi tetap muat di sebelah pertanyaan dua baris")
-    func threeOptionsStillFitBesideALongQuestion() {
-        let long = WidgetCard(
-            id: UUID(),
-            question: "Kenapa sinyal WiFi di ruangan yang jauh dari router bisa melemah drastis?",
-            answer: "Satu", leitnerBox: 1, source: nil,
-            options: ["Satu", "Dua", "Tiga"]
-        )
-        #expect(long.fitsAsPicker)
+    @Test("Pertanyaan pendek cukup satu baris")
+    func ashortQuestionTakesOneLine() {
+        #expect(card(options: ["Satu", "Dua", "Tiga"]).questionLines == 1)
     }
 
     @Test("Kurang dari tiga opsi bukan picker")

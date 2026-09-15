@@ -168,11 +168,14 @@ struct DueCardView: View {
             }
             .font(.caption2)
             .foregroundStyle(verdict ?? Color.primary)
-            .padding(.vertical, 5)
+            // Three, not five. The worst a card can be is a two-line
+            // question beside four options, and five points of padding
+            // pushed the question off; three fits it with room left.
+            .padding(.vertical, 3)
             .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .fill(verdict.map { AnyShapeStyle($0.opacity(0.22)) }
                           ?? AnyShapeStyle(.fill.secondary))
             )
@@ -208,7 +211,7 @@ struct DueCardView: View {
     /// question was using costs nothing, and a question that has already been
     /// answered is not what the eye needs any more.
     private func picker(_ card: WidgetCard) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 3) {
             if let chosen = entry.chosen {
                 let correct = chosen == card.answer
                 HStack(spacing: 6) {

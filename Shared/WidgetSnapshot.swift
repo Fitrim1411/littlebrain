@@ -39,10 +39,6 @@ nonisolated struct WidgetSnapshot: Codable, Sendable, Equatable {
     /// first version's mistake, not a constraint anything measured.
     static let pickerOptions = 3...4
 
-    /// Rows a medium widget has the height for, below the meta line: the
-    /// question's lines plus one per option.
-    static let pickerRows = 5
-
     /// How long a question can be before it needs a second line.
     static let oneLineQuestionCharacters = 55
 }
@@ -78,29 +74,26 @@ nonisolated struct WidgetCard: Codable, Sendable, Equatable, Identifiable {
     /// rather than words because characters are what wrap: 45 fitted, 53
     /// truncated.
     ///
-    /// **Height.** Everything above the options costs a line, and the whole
-    /// thing is a row budget:
+    /// **Height.** Nothing, once the rows are tight. The worst case a card
+    /// can be is a two-line question beside four options, and at five points
+    /// of row padding that pushed the question out; at three it fits with
+    /// room left, verdict row included. So there is no height clause here —
+    /// the layout was changed instead of the rule, which is the better place
+    /// for it.
     ///
-    /// | rows used | what happened |
-    /// |---|---|
-    /// | 1-line question + 4 options | fits |
-    /// | 2-line question + 3 options | fits |
-    /// | 2-line question + 4 options | the question truncated to one line |
-    ///
-    /// So the sum is the rule. A question truncated is a question that cannot
-    /// be answered, which makes the widget useless for exactly the cards that
-    /// need the most thought — the same reason the flashcard question shrinks
-    /// rather than cuts.
+    /// The first version of this rule had one, and it was wrong twice over:
+    /// it rejected four options outright, and then it rejected a two-line
+    /// question beside four. Measured on a real device snapshot, that second
+    /// rule alone was throwing away a card whose options all fitted.
     ///
     /// A card that fails this is not lost. It falls back to the flashcard the
     /// widget already shows, which is what every card there does today (no
     /// dead ends).
     var fitsAsPicker: Bool {
-        guard let options,
-              (WidgetSnapshot.pickerOptions).contains(options.count),
-              options.allSatisfy({ $0.count <= WidgetSnapshot.maximumOptionCharacters })
-        else { return false }
-        return questionLines + options.count <= WidgetSnapshot.pickerRows
+        guard let options, WidgetSnapshot.pickerOptions.contains(options.count) else {
+            return false
+        }
+        return options.allSatisfy { $0.count <= WidgetSnapshot.maximumOptionCharacters }
     }
 
     /// How many lines the question needs at the picker's text size.

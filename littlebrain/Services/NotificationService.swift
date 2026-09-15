@@ -323,11 +323,7 @@ enum NotificationService {
             guard WidgetSnapshot.pickerOptions.contains(options.count) else {
                 return "optionCount=\(options.count)"
             }
-            let longest = options.map(\.count).max() ?? 0
-            if longest > WidgetSnapshot.maximumOptionCharacters {
-                return "optionTooLong=\(longest)c"
-            }
-            return "tooManyRows=\(card.questionLines)+\(options.count)"
+            return "optionTooLong=\(options.map(\.count).max() ?? 0)c"
         }
         .sorted()
         .joined(separator: " ")

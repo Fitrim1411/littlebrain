@@ -1076,4 +1076,57 @@ struct DuplicateAnswerTests {
         )
         #expect(kept.count == 2)
     }
+
+    // MARK: - Penomoran bawaan materi
+
+    /// The options arrive lettered because the material was lettered, and
+    /// `ReviewView` shuffles them — so the letters land out of order and a
+    /// sound card reads as D, B, A, C down the page.
+    @Test func letteringFromTheMaterialComesOffTheOptions() {
+        let plain = Verifier.unnumbered(
+            answer: "B. Menghubungkan perangkat tanpa kabel.",
+            options: [
+                "A. Menyebarkan koneksi internet.",
+                "B. Menghubungkan perangkat tanpa kabel.",
+                "C. Mengatur aliran data.",
+                "D. Menyimpan data."
+            ]
+        )
+        #expect(plain.answer == "Menghubungkan perangkat tanpa kabel.")
+        #expect(plain.options == [
+            "Menyebarkan koneksi internet.",
+            "Menghubungkan perangkat tanpa kabel.",
+            "Mengatur aliran data.",
+            "Menyimpan data."
+        ])
+    }
+
+    /// Answer and options have to move together: five places decide whether
+    /// the user picked correctly with `option == card.answer`.
+    @Test func theStrippedAnswerStillMatchesItsOwnOption() {
+        let plain = Verifier.unnumbered(
+            answer: "2) delapan",
+            options: ["1) empat", "2) delapan", "3) enam belas"]
+        )
+        #expect(plain.options.filter { $0 == plain.answer }.count == 1)
+    }
+
+    /// One option beginning "A. " is a sentence, not a list. Two is a list.
+    @Test func aLoneLetterAtTheStartIsLeftAlone() {
+        let plain = Verifier.unnumbered(
+            answer: "A. Smith menulisnya",
+            options: ["A. Smith menulisnya", "Ada yang lain", "Bukan siapa-siapa"]
+        )
+        #expect(plain.answer == "A. Smith menulisnya")
+        #expect(plain.options.first == "A. Smith menulisnya")
+    }
+
+    /// A decimal is a number the material meant to say, not an enumeration.
+    @Test func aDecimalIsNotAnEnumeration() {
+        let plain = Verifier.unnumbered(
+            answer: "3.5 GHz",
+            options: ["2.4 GHz", "3.5 GHz", "5.0 GHz"]
+        )
+        #expect(plain.options == ["2.4 GHz", "3.5 GHz", "5.0 GHz"])
+    }
 }

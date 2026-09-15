@@ -161,7 +161,12 @@ struct ReviewView: View {
                 } label: {
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: marker(for: option, on: card))
+                        // `.frame(alignment:)` places the block; the lines
+                        // inside it still follow the button style, and
+                        // `.bordered` centres them. A wrapped option came out
+                        // with its second line floating in the middle.
                         Text(option)
+                            .multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .padding(.vertical, 4)

@@ -106,10 +106,15 @@ enum FormatBalancer {
     /// two-card notes and three options need the answer plus two others — that
     /// is arithmetic, and no bound here reaches it.
     ///
-    /// `optionLengthRatio` still holds the three options to within a factor of
-    /// two of each other, so this buys longer *sets*, not one long answer
-    /// beside two short decoys. What it does cost is reading: note C's pickers
-    /// will offer three answers of about twenty-five words each. Rolling that
+    /// `optionLengthRatio` holds the options to within a factor of two of one
+    /// another, so this buys longer *sets*, not one long answer beside two
+    /// short decoys. It only started doing that once the ratio was asked of
+    /// every pair rather than of the answer alone - until then this number
+    /// was the only thing standing between a phrase and a paragraph in the
+    /// same picker, and it was not enough.
+    ///
+    /// What it still costs is reading: a note whose answers all run long
+    /// offers three of them at about twenty-five words each. Rolling that
     /// back is this one number.
     static let maximumOptionWords = 26
 
@@ -120,7 +125,27 @@ enum FormatBalancer {
     /// without reading any of them, and a card guessable by shape is the same
     /// waste as a card answerable by yes or no. Two, so options can differ but
     /// never by the length of another option.
+    ///
+    /// Held across every pair in the set, not only against the answer. That
+    /// distinction is the whole rule: an answer of middling length vouches
+    /// for a short option and a long one separately while the two of them sit
+    /// four times apart, which is exactly the picker a device screenshot
+    /// caught - 5 words, 10 words and 17 words down the page.
     static let optionLengthRatio = 2
+
+    /// The length below which the ratio stops measuring anything.
+    ///
+    /// A ratio is the wrong tool on small numbers: one word against three is
+    /// a factor of three and reads as three short phrases, while five words
+    /// against seventeen is the same factor and reads as a phrase beside a
+    /// paragraph. Without a floor the pairwise rule throws away perfectly
+    /// even sets of one- and three-word answers - which it did, and a test
+    /// said so before any of this reached a device.
+    ///
+    /// Three, and the two bounds either side of it are both held by tests
+    /// already here: one word beside three has to pass, and one word beside
+    /// seven has to fail. Four lets that seven through.
+    static let optionLengthFloor = 3
 
     /// How many of a note's cards should be multiple choice.
     ///
@@ -294,9 +319,14 @@ enum FormatBalancer {
             guard options.count < Verifier.minimumOptions else { break }
             guard isUsableOption(candidate) else { continue }
 
-            // Close enough in length that the answer cannot be picked out by
-            // its shape. See `optionLengthRatio`.
-            guard isComparableInLength(candidate, to: answer) else { continue }
+            // Close enough in length to *every* option already taken, not
+            // only to the answer. Measured on a device: a 10-word answer
+            // vouched for a 5-word option and a 17-word one, each within the
+            // ratio of the answer and neither within the ratio of the other,
+            // and the picker that came out gave itself away by shape alone.
+            // The answer is `options[0]`, so this still asks what it asked.
+            guard options.allSatisfy({ isComparableInLength(candidate, to: $0) })
+            else { continue }
 
             let candidateWords = words(of: candidate)
             // The near miss: the same answer shortened or lengthened, which
@@ -314,11 +344,11 @@ enum FormatBalancer {
 
     /// True when two options are near enough in length to be told apart by
     /// their meaning rather than by their size.
-    private static func isComparableInLength(_ candidate: String, to answer: String) -> Bool {
+    private static func isComparableInLength(_ candidate: String, to other: String) -> Bool {
         let a = candidate.split(separator: " ").count
-        let b = answer.split(separator: " ").count
+        let b = other.split(separator: " ").count
         guard a > 0, b > 0 else { return false }
-        return max(a, b) <= min(a, b) * optionLengthRatio
+        return max(a, b) <= max(min(a, b), optionLengthFloor) * optionLengthRatio
     }
 
     /// True when a phrase reads as an answer rather than as a sentence.

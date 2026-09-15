@@ -156,6 +156,10 @@ enum CardRepair {
 
     /// Aligns options with answers, and says how many cards it touched.
     ///
+    /// Also strips the lettering the material brought with it, since that has
+    /// to come off the answer and the options in the same pass or the
+    /// equality this method exists to protect breaks again.
+    ///
     /// Two outcomes per broken card, and the second is the honest one. If an
     /// option matches the answer once the two are compared the way every rule
     /// compares them, that option becomes the answer, character for
@@ -171,22 +175,33 @@ enum CardRepair {
         var demoted = 0
 
         for card in cards where card.format == .multipleChoice {
-            let options = card.options
-                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-                .filter { !$0.isEmpty }
+            // Lettering copied out of the material comes off first, answer
+            // and options together, for the reason `Verifier.unnumbered`
+            // gives. New cards lose it in `Verifier`; cards already in the
+            // store were written before that existed, and a shuffled D, B,
+            // A, C down the page is what the user actually sees.
+            let plain = Verifier.unnumbered(
+                answer: card.answer.trimmingCharacters(in: .whitespacesAndNewlines),
+                options: card.options
+                    .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                    .filter { !$0.isEmpty }
+            )
+            let answer = plain.answer
+            let options = plain.options
             // Already sound: leave it exactly as it is rather than rewriting
             // every card on every foreground.
             if options.count >= Verifier.minimumOptions,
-               options.filter({ $0 == card.answer }).count == 1,
-               options == card.options {
+               options.filter({ $0 == answer }).count == 1,
+               options == card.options, answer == card.answer {
                 continue
             }
 
             let repaired = options.map {
-                Verifier.normalise($0) == Verifier.normalise(card.answer) ? card.answer : $0
+                Verifier.normalise($0) == Verifier.normalise(answer) ? answer : $0
             }
 
-            if repaired.filter({ $0 == card.answer }).count == 1,
+            card.answer = answer
+            if repaired.filter({ $0 == answer }).count == 1,
                repaired.count >= Verifier.minimumOptions {
                 card.options = repaired
                 aligned += 1

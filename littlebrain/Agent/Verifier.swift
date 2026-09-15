@@ -963,6 +963,54 @@ enum Verifier {
             .joined(separator: " ")
     }
 
+    /// Answer and options with the material's own lettering removed.
+    ///
+    /// Study material copied out of a textbook arrives already enumerated —
+    /// "A.", "b)", "3." — and the model keeps those marks, because they are
+    /// part of the line it was handed. `ReviewView` then shuffles the options
+    /// on the way to the screen, so the letters land out of order and a sound
+    /// card reads as a broken one: D, B, A, C down the page.
+    ///
+    /// Answer and options are stripped together and returned together. They
+    /// have to move as a pair: five places decide whether the user picked
+    /// correctly with `option == card.answer`, so stripping "B. " off the
+    /// options while the answer keeps its own would mark every right tap
+    /// wrong — the same failure `card(from:)` below exists to prevent.
+    ///
+    /// Only when at least two options carry a mark. One option that happens
+    /// to begin "A. " is text, not a list, and the material is allowed to
+    /// start a sentence with a letter and a full stop.
+    nonisolated static func unnumbered(
+        answer: String, options: [String]
+    ) -> (answer: String, options: [String]) {
+        let marked = options.filter { enumerationMarker(of: $0) != nil }.count
+        guard marked >= 2 else { return (answer, options) }
+        return (unnumbered(answer), options.map(unnumbered))
+    }
+
+    nonisolated private static func unnumbered(_ text: String) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let marker = enumerationMarker(of: trimmed) else { return text }
+        return String(trimmed.dropFirst(marker.count))
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// The leading enumeration mark on a trimmed phrase, or nothing.
+    ///
+    /// A single letter or at most two digits, then a full stop or a bracket,
+    /// then a space. Narrow on purpose: "A." opens a list, "AI." opens a
+    /// sentence, and "3.5" is a number the material meant to say.
+    nonisolated private static func enumerationMarker(of trimmed: String) -> Substring? {
+        guard let mark = trimmed.firstIndex(where: { $0 == "." || $0 == ")" }) else { return nil }
+        let label = trimmed[trimmed.startIndex..<mark]
+        let letter = label.count == 1 && label.allSatisfy(\.isLetter)
+        let number = (1...2).contains(label.count) && label.allSatisfy(\.isNumber)
+        guard letter || number else { return nil }
+        let after = trimmed.index(after: mark)
+        guard after < trimmed.endIndex, trimmed[after].isWhitespace else { return nil }
+        return trimmed[trimmed.startIndex...mark]
+    }
+
     /// Stores what was checked, not what arrived.
     ///
     /// The options used to be stored exactly as the model wrote them while the
@@ -983,12 +1031,18 @@ enum Verifier {
     /// and the review feedback show. `repeatedOption` above has already
     /// refused two options that normalise alike, so exactly one can match.
     private static func card(from generated: GeneratedCard) -> Card {
-        let answer = generated.answer.trimmingCharacters(in: .whitespacesAndNewlines)
-        let options = generated.format == .multipleChoice
-            ? generated.options
+        // The material's own lettering comes off before anything is
+        // compared, so the answer and the option carrying it lose it
+        // together and the equality below still finds its match.
+        let plain = unnumbered(
+            answer: generated.answer.trimmingCharacters(in: .whitespacesAndNewlines),
+            options: generated.options
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
                 .filter { !$0.isEmpty }
-                .map { normalise($0) == normalise(answer) ? answer : $0 }
+        )
+        let answer = plain.answer
+        let options = generated.format == .multipleChoice
+            ? plain.options.map { normalise($0) == normalise(answer) ? answer : $0 }
             : []
 
         return Card(

@@ -60,8 +60,18 @@ struct FormatBalancerTests {
 
     // MARK: - Naik: flashcard jadi pilihan ganda
 
-    @Test("Tiga flashcard berjawaban pendek memberi satu pilihan ganda")
-    func threeShortFlashcardsGiveOneChoice() {
+    @Test("Tiga flashcard berjawaban pendek jadi pilihan ganda semua")
+    func threeShortFlashcardsAllBecomeChoices() {
+        // One, two and three words. The target for three cards is three, and
+        // all three answers are close enough in length to serve as each
+        // other's options, so the target is actually met.
+        //
+        // This expected one picker until the length rule was asked of every
+        // pair rather than of the answer alone. The two that stayed
+        // flashcards were not held back by the share — they were held back by
+        // a ratio with no floor, where a single word made three words look
+        // three times too long. That was never the intent of the rule, and
+        // "flashcard melulu" is the shape it took on a real deck.
         let cards = [
             flashcard("Apa yang dipancarkan router?", "gelombang radio"),
             flashcard("Lewat apa router menerima data?", "kabel"),
@@ -70,9 +80,9 @@ struct FormatBalancerTests {
 
         let changed = FormatBalancer.balance(cards)
 
-        #expect(changed.toChoice == 1)
+        #expect(changed.toChoice == 3)
         #expect(changed.toFlashcard == 0)
-        #expect(formats(cards) == (choice: 1, flashcard: 2))
+        #expect(formats(cards) == (choice: 3, flashcard: 0))
     }
 
     @Test("Opsinya berisi jawabannya sendiri dan cukup banyak")
@@ -121,10 +131,14 @@ struct FormatBalancerTests {
 
         let changed = FormatBalancer.balance(cards)
 
-        // Target for three cards is one, and there is already one.
-        #expect(changed == .nothing)
+        // The target for three cards is three, so the two flashcards are
+        // converted and the card that was already a picker is not reopened.
+        // That last part is the whole point of this test, and it is the
+        // assertion in the middle: the options it arrived with are the
+        // options it leaves with, whatever happens around it.
+        #expect(changed == FormatBalancer.Changed(toChoice: 2, toFlashcard: 0))
         #expect(existing.options == ["Bandwidth", "Latency", "Throughput"])
-        #expect(formats(cards) == (choice: 1, flashcard: 2))
+        #expect(formats(cards) == (choice: 3, flashcard: 0))
     }
 
     // MARK: - Turun: tidak ada lagi
@@ -286,6 +300,41 @@ struct FormatBalancerTests {
         let changed = FormatBalancer.balance(cards)
 
         #expect(changed.toChoice == 3, "jawaban sepanjang definisi seharusnya muat sejak bound dinaikkan ke 16")
+    }
+
+    @Test("Jawaban di tengah tidak menjamin dua opsi yang berjauhan")
+    func aMiddlingAnswerDoesNotVouchForTwoOptionsFarApart() {
+        // Measured on a device, then screenshotted: five words, ten words and
+        // seventeen words stacked in one picker. Each candidate was within
+        // the ratio *of the answer*, and the answer sat between them, so the
+        // set spread to a factor of three without any single check failing.
+        //
+        // The ratio has to be asked of the pair that ends up side by side,
+        // not of the pair that happens to include the answer.
+        let long = "pendekatan dalam pengembangan kecerdasan buatan yang "
+            + "menempatkan kebutuhan, nilai, dan keselamatan manusia sebagai "
+            + "pusat dari perancangan teknologi"
+        let cards = [
+            flashcard(
+                "Bagaimana HCAI memastikan transparansi?",
+                "Dengan membuat keputusan atau rekomendasi yang dapat dipahami oleh pengguna"
+            ),
+            flashcard("Apa tujuan HCAI?", "Memperkuat kemampuan dan produktivitas manusia"),
+            flashcard("Apa itu HCAI?", long)
+        ]
+
+        FormatBalancer.balance(cards)
+
+        for card in cards where card.format == .multipleChoice {
+            let lengths = card.options.map { $0.split(separator: " ").count }
+            let longest = lengths.max() ?? 0
+            let shortest = lengths.min() ?? 1
+            #expect(
+                longest <= max(shortest, FormatBalancer.optionLengthFloor)
+                    * FormatBalancer.optionLengthRatio,
+                "opsi terpanjang \(longest) kata di sebelah yang \(shortest) kata"
+            )
+        }
     }
 
     @Test("Opsi yang panjangnya jauh berbeda tidak dipakai")

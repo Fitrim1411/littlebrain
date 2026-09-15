@@ -133,17 +133,13 @@ struct ReviewView: View {
             // not the main thing there — on a full review screen they are the
             // only thing being asked, and a faint button is the wrong weight
             // for it. Same colours, same symbols, weight to suit the surface.
+            // Ingat on the left, the side the widget and the notification
+            // both put it on. This screen had it on the right, so the same
+            // judgement was a different thumb movement depending on where the
+            // card turned up — and the cost of getting that wrong is not
+            // cosmetic: a mis-tap files a card you knew as one you forgot and
+            // drops it to box one.
             HStack(spacing: 12) {
-                Button {
-                    answer(card, .forgot)
-                    advance()
-                } label: {
-                    Label("Lupa", systemImage: "arrow.uturn.left")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.orange)
-
                 Button {
                     answer(card, .remembered)
                     advance()
@@ -153,6 +149,16 @@ struct ReviewView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(.green)
+
+                Button {
+                    answer(card, .forgot)
+                    advance()
+                } label: {
+                    Label("Lupa", systemImage: "arrow.uturn.left")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.orange)
             }
             .controlSize(.large)
         } else {

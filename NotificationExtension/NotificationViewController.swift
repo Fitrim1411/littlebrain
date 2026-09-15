@@ -134,10 +134,21 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
 
     private func choose(_ option: String, on card: NotificationCard) {
         clearButtons()
+        // Icon and words, and now colour as well — never colour alone
+        // (15J.3), but never colour missing either. The two colours are the
+        // widget's, the same ones "Ingat" and "Lupa" carry everywhere.
+        //
+        // Only the verdict takes the colour. The answer is carried in the
+        // detail below it at the label's own colour, because orange means
+        // "not this one" and putting the right answer in orange says the
+        // opposite of what it is.
         let correct = option == card.answer
-        // Icon and words, never colour alone (15J.3).
-        let verdict = correct ? "✓ Benar" : "✕ Belum tepat — \(card.answer)"
-        showFeedback(verdict, extra: card.explanation)
+        let detail = correct ? "" : "Jawabannya: \(card.answer)"
+        showFeedback(
+            correct ? "✓ Benar" : "✕ Belum tepat",
+            extra: [detail, card.explanation].filter { !$0.isEmpty }.joined(separator: "\n\n"),
+            tint: correct ? .systemGreen : .systemOrange
+        )
         answer(card, correct ? .remembered : .forgot, advance: false)
         addButton(index + 1 < cards.count ? "Lanjut" : "Selesai") { [weak self] in
             self?.advance()
@@ -161,8 +172,28 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
 
     // MARK: - Building blocks
 
-    private func showFeedback(_ text: String, extra: String) {
-        feedbackLabel.text = extra.isEmpty ? text : "\(text)\n\n\(extra)"
+    /// `tint` colours the verdict line and nothing else. `extra` keeps the
+    /// label's own colour, so the answer shown after "Belum tepat" is not
+    /// printed in the colour that means "not this one".
+    private func showFeedback(_ text: String, extra: String, tint: UIColor? = nil) {
+        let whole = extra.isEmpty ? text : "\(text)\n\n\(extra)"
+        guard let tint else {
+            feedbackLabel.attributedText = nil
+            feedbackLabel.text = whole
+            feedbackLabel.isHidden = false
+            return
+        }
+        let styled = NSMutableAttributedString(
+            string: whole,
+            attributes: [
+                .font: feedbackLabel.font as Any,
+                .foregroundColor: UIColor.secondaryLabel
+            ]
+        )
+        styled.addAttribute(
+            .foregroundColor, value: tint, range: NSRange(location: 0, length: (text as NSString).length)
+        )
+        feedbackLabel.attributedText = styled
         feedbackLabel.isHidden = false
     }
 

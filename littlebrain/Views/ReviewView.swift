@@ -159,19 +159,19 @@ struct ReviewView: View {
                 Button {
                     choose(option, on: card)
                 } label: {
-                    HStack(alignment: .top, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Image(systemName: marker(for: option, on: card))
+                            .foregroundStyle(.tint)
                         // `.frame(alignment:)` places the block; the lines
-                        // inside it still follow the button style, and
-                        // `.bordered` centres them. A wrapped option came out
-                        // with its second line floating in the middle.
+                        // inside it still follow the button style, and the
+                        // built-in ones centre them. A wrapped option came
+                        // out with its second line floating in the middle.
                         Text(option)
                             .multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .padding(.vertical, 4)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(OptionButtonStyle())
                 .disabled(chosen != nil)
             }
         }
@@ -307,5 +307,35 @@ struct ReviewView: View {
         chosen = nil
         index += 1
         options = index < cards.count ? cards[index].options.shuffled() : []
+    }
+}
+
+/// One multiple choice option, shaped the way the notification shapes it.
+///
+/// `.bordered` is a capsule on iOS 26. A capsule is a fine shape around one
+/// short phrase and a bad one around five lines: the radius grows with the
+/// height, so an option that wraps turns into a lozenge whose curve closes
+/// in on the text it is holding. The notification has never had that
+/// problem, because UIKit's `.bordered()` is a rounded rectangle with a
+/// fixed corner — the same text, side by side, reads calmly there and
+/// badly here.
+///
+/// So the corner is fixed here too, and the rest is taken from
+/// `NotificationViewController.makeButton`: the same 10 by 12 insets, the
+/// same untinted label. Blue was never a decision — it is what a bordered
+/// button does to its title — and a whole option set in accent colour is a
+/// wall of blue to read past.
+private struct OptionButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(.vertical, 10)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 44, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color(.secondarySystemFill))
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }

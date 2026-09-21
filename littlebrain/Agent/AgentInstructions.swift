@@ -17,7 +17,7 @@ nonisolated enum AgentInstructions {
         case missing(String)
 
         var errorDescription: String? {
-            "Berkas instructions tidak ditemukan. Ini bug, bukan kesalahanmu."
+            .inAppLanguage("Berkas instructions tidak ditemukan. Ini bug, bukan kesalahanmu.")
         }
     }
 

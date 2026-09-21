@@ -45,13 +45,15 @@ struct CaptureAgent {
 
         var label: String {
             switch self {
-            case .detectingLanguage: return "Membaca bahasa materi"
-            case .translating: return "Menerjemahkan untuk model"
+            case .detectingLanguage: return .inAppLanguage("Membaca bahasa materi")
+            case .translating: return .inAppLanguage("Menerjemahkan untuk model")
             case .reading(let chunk, let total):
-                return total > 1 ? "Membuat kartu, bagian \(chunk) dari \(total)" : "Membuat kartu"
-            case .checking: return "Memeriksa kartu"
-            case .retrying: return "Kartunya kurang bagus, mencoba sekali lagi"
-            case .done: return "Selesai"
+                return total > 1
+                    ? .inAppLanguage("Membuat kartu, bagian \(chunk) dari \(total)")
+                    : .inAppLanguage("Membuat kartu")
+            case .checking: return .inAppLanguage("Memeriksa kartu")
+            case .retrying: return .inAppLanguage("Kartunya kurang bagus, mencoba sekali lagi")
+            case .done: return .inAppLanguage("Selesai")
             }
         }
 
@@ -387,9 +389,10 @@ struct CaptureAgent {
     /// Worded through `Outcome.cause` rather than beside it, so the note
     /// screen and the trace can never come to disagree about why.
     static func traceOutcome(saved: Int, rejection: Verifier.Rejection?) -> String {
-        guard saved > 0 else { return "Semua tersaring Verifier: \(Outcome.cause(rejection))" }
-        guard let rejection else { return "\(saved) kartu dibuat" }
-        return "\(saved) kartu dibuat. Sisanya tersaring: \(Outcome.cause(rejection))"
+        let cause = Outcome.cause(rejection)
+        guard saved > 0 else { return .inAppLanguage("Semua tersaring Verifier: \(cause)") }
+        guard rejection != nil else { return .inAppLanguage("\(saved) kartu dibuat") }
+        return .inAppLanguage("\(saved) kartu dibuat. Sisanya tersaring: \(cause)")
     }
 
     /// What to say when the Verifier objected to nothing and the model just

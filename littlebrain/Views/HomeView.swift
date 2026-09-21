@@ -231,7 +231,7 @@ struct HomeView: View {
 
     /// A big number makes people give up before starting, so past 20 the
     /// count is hidden (15E.4).
-    private var dueText: String {
+    private var dueText: LocalizedStringKey {
         dueCount > 20 ? "Beberapa kartu siap direview" : "\(dueCount) kartu siap direview"
     }
 
@@ -280,8 +280,9 @@ struct HomeView: View {
                 .buttonStyle(.borderedProminent)
             }
         } else if filteredNotes.isEmpty {
-            // Not ContentUnavailableView.search: its wording follows the device
-            // language, and the rest of this app is Indonesian.
+            // Not ContentUnavailableView.search: its wording follows the
+            // device language, which is now the one thing this screen must not
+            // do — the user picked a language and everything here obeys it.
             ContentUnavailableView(
                 "Tidak ada hasil",
                 systemImage: "magnifyingglass",
@@ -328,7 +329,7 @@ struct HomeView: View {
         Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })
     }
 
-    private func deleteWarning(for note: Note) -> String {
+    private func deleteWarning(for note: Note) -> LocalizedStringKey {
         let count = note.cards.count
         guard count > 0 else { return "Catatan ini belum punya kartu." }
         return "\(count) kartunya ikut terhapus. Riwayat review tetap disimpan."
@@ -422,6 +423,7 @@ struct HomeView: View {
 
 private struct NoteRow: View {
     let note: Note
+    @Environment(\.locale) private var locale
     /// Read so the row redraws the moment generation finishes.
     private var coordinator: CaptureCoordinator { CaptureCoordinator.shared }
 
@@ -456,25 +458,30 @@ private struct NoteRow: View {
     }
 
     private var subtitle: String {
-        // Pinned to Indonesian: the rest of the UI is hardcoded Indonesian,
-        // so the device locale must not turn this into "2 days ago".
+        // Follows the language the user picked rather than the device's. This
+        // was pinned to id_ID back when the UI was Indonesian and nothing else;
+        // the pin would now print "2 hari lalu" under an English row.
         let age = note.createdAt.formatted(
-            .relative(presentation: .named).locale(Locale(identifier: "id_ID"))
+            .relative(presentation: .named).locale(locale)
         )
         if let progress = coordinator.progress(for: note.id) {
             return "\(progress.label) · \(Int(progress.fraction * 100))%"
         }
-        if coordinator.isProcessing(note.id) { return "Sedang membuat kartu · \(age)" }
+        if coordinator.isProcessing(note.id) {
+            return .inAppLanguage("Sedang membuat kartu · \(age)")
+        }
         if let outcome = coordinator.lastOutcome[note.id], outcome.needsAttention {
             // Short form here. The full sentence, with what to do about it,
             // is on the note screen where there is room for it.
             return "\(outcome.shortMessage) · \(age)"
         }
-        guard !note.cards.isEmpty else { return "Belum ada kartu · \(age)" }
+        guard !note.cards.isEmpty else {
+            return .inAppLanguage("Belum ada kartu · \(age)")
+        }
         let boxes = note.cards.map(\.leitnerBox)
         guard let low = boxes.min(), let high = boxes.max() else { return age }
         let box = low == high ? "box \(low)" : "box \(low)-\(high)"
-        return "\(note.cards.count) kartu · \(box) · \(age)"
+        return .inAppLanguage("\(note.cards.count) kartu · \(box) · \(age)")
     }
 }
 

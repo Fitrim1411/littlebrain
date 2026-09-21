@@ -17,6 +17,10 @@ struct DueCardWidget: Widget {
         StaticConfiguration(kind: WidgetRefresh.kind, provider: DueCardProvider()) { entry in
             DueCardView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
+                // Read here because a widget is its own process: nothing is
+                // inherited from the app, and the App Group is where the two
+                // of them agree on which language this is.
+                .environment(\.locale, ReviewSettings.interfaceLanguage.locale)
         }
         .configurationDisplayName("Kartu hari ini")
         .description("Jawab satu kartu tanpa membuka aplikasi.")
@@ -215,10 +219,11 @@ struct DueCardView: View {
             if let chosen = entry.chosen {
                 let correct = chosen == card.answer
                 HStack(spacing: 6) {
-                    Label(
-                        correct ? "Benar" : "Belum tepat",
-                        systemImage: correct ? "checkmark.circle.fill" : "xmark.circle.fill"
-                    )
+                    Label {
+                        Text(correct ? "Benar" : "Belum tepat")
+                    } icon: {
+                        Image(systemName: correct ? "checkmark.circle.fill" : "xmark.circle.fill")
+                    }
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(correct ? Color.green : Color.orange)
                     Spacer(minLength: 0)
@@ -341,7 +346,7 @@ struct DueCardView: View {
     /// answer already sitting there turns a review into reading (2). What was
     /// missing was the asking, not the hiding.
     private func answerButton(
-        _ card: WidgetCard, remembered: Bool, label: String, symbol: String
+        _ card: WidgetCard, remembered: Bool, label: LocalizedStringKey, symbol: String
     ) -> some View {
         Button(intent: AnswerCardIntent(cardID: card.id, remembered: remembered)) {
             Label(label, systemImage: symbol)

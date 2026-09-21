@@ -91,9 +91,14 @@ struct LeitnerBoxView: View {
         max(1, (LeitnerScheduler.firstBox...LeitnerScheduler.lastBox).map(count(inBox:)).max() ?? 1)
     }
 
+    /// Not `TimeScale.unitName`: that is one Indonesian noun with no plural,
+    /// and English needs both a translation and "1 day" against "3 days".
     private func intervalText(forBox box: Int) -> String {
         let days = LeitnerScheduler.days(forBox: box)
-        return "\(days) \(TimeScale.current.unitName)"
+        switch TimeScale.current {
+        case .production: return .inAppLanguage("\(days) hari")
+        case .debug: return .inAppLanguage("\(days) menit")
+        }
     }
 }
 
@@ -159,7 +164,8 @@ private struct LeitnerBoxDetail: View {
     /// which in box 1 is the topic that keeps being forgotten.
     private var groups: [(title: String, cards: [Card])] {
         let inBox = cards.filter { $0.state == .active && $0.leitnerBox == box }
-        return Dictionary(grouping: inBox) { $0.note?.displayTitle ?? "Tanpa catatan" }
+        let orphan: String = .inAppLanguage("Tanpa catatan")
+        return Dictionary(grouping: inBox) { $0.note?.displayTitle ?? orphan }
             .map { (title: $0.key, cards: $0.value.sorted { $0.question < $1.question }) }
             .sorted {
                 $0.cards.count == $1.cards.count
@@ -170,7 +176,7 @@ private struct LeitnerBoxDetail: View {
 
     /// Empty means two different things, and telling someone "no cards here"
     /// without saying which is a dead end (20).
-    private var emptyExplanation: String {
+    private var emptyExplanation: LocalizedStringKey {
         box == LeitnerScheduler.firstBox
             ? "Kartu baru selalu masuk ke kotak 1, jadi kotak ini kosong berarti belum ada kartu sama sekali. Buat dulu dari salah satu catatanmu."
             : "Kartu pindah ke sini setelah kamu mengingatnya \(box - 1) kali berturut-turut. Yang lupa kembali ke kotak 1."
@@ -182,6 +188,7 @@ private struct LeitnerBoxDetail: View {
 /// which is the one difference from the row on the note screen.
 private struct BoxCardRow: View {
     let card: Card
+    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -203,19 +210,25 @@ private struct BoxCardRow: View {
     }
 
     private var detail: String {
-        let format = card.format == .flashcard
-            ? "Flashcard"
-            : "Pilihan ganda · \(card.options.count) opsi"
+        let format: String = card.format == .flashcard
+            ? .inAppLanguage("Flashcard")
+            : .inAppLanguage("Pilihan ganda · \(card.options.count) opsi")
         return "\(format) · \(due)"
     }
 
     private var due: String {
-        guard let next = card.nextReviewAt else { return "belum pernah direview" }
-        guard !LeitnerScheduler.isDue(next) else { return "siap direview" }
-        // Pinned to Indonesian, same reason as the notes list: the rest of the
-        // UI is hardcoded Indonesian and the device locale must not turn this
-        // into "in 3 days".
-        return "muncul \(next.formatted(.relative(presentation: .named).locale(Locale(identifier: "id_ID"))))"
+        guard let next = card.nextReviewAt else {
+            return .inAppLanguage("belum pernah direview")
+        }
+        guard !LeitnerScheduler.isDue(next) else {
+            return .inAppLanguage("siap direview")
+        }
+        // Follows the language the user picked, not the device's. It used to be
+        // pinned to id_ID because the UI was Indonesian and nothing else; now
+        // "in 3 days" beside English text is the correct reading, and "3 hari"
+        // beside it would be the bug.
+        let when = next.formatted(.relative(presentation: .named).locale(locale))
+        return .inAppLanguage("muncul \(when)")
     }
 }
 

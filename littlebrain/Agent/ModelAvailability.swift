@@ -3,6 +3,7 @@
 //  littlebrain
 //
 
+import Foundation
 import FoundationModels
 
 /// Whether the on-device model can be used, in this app's own terms (20).
@@ -55,11 +56,11 @@ nonisolated enum ModelAvailability: Equatable, Sendable {
 
     var title: String {
         switch self {
-        case .ready: return "Apple Intelligence siap"
-        case .deviceNotEligible: return "Perangkat ini belum mendukung"
-        case .notEnabled: return "Apple Intelligence belum aktif"
-        case .downloading: return "Model masih diunduh"
-        case .unknown: return "Model belum bisa dipakai"
+        case .ready: return .inAppLanguage("Apple Intelligence siap")
+        case .deviceNotEligible: return .inAppLanguage("Perangkat ini belum mendukung")
+        case .notEnabled: return .inAppLanguage("Apple Intelligence belum aktif")
+        case .downloading: return .inAppLanguage("Model masih diunduh")
+        case .unknown: return .inAppLanguage("Model belum bisa dipakai")
         }
     }
 
@@ -67,15 +68,15 @@ nonisolated enum ModelAvailability: Equatable, Sendable {
     var message: String {
         switch self {
         case .ready:
-            return "Kartu bisa dibuat otomatis."
+            return .inAppLanguage("Kartu bisa dibuat otomatis.")
         case .deviceNotEligible:
-            return "Kartu tetap bisa kamu buat sendiri dari halaman catatan."
+            return .inAppLanguage("Kartu tetap bisa kamu buat sendiri dari halaman catatan.")
         case .notEnabled:
-            return "Nyalakan di Settings > Apple Intelligence & Siri, lalu kembali ke sini."
+            return .inAppLanguage("Nyalakan di Settings > Apple Intelligence & Siri, lalu kembali ke sini.")
         case .downloading:
-            return "Tunggu unduhannya selesai, lalu coba lagi. Sementara itu kartu manual tetap bisa dipakai."
+            return .inAppLanguage("Tunggu unduhannya selesai, lalu coba lagi. Sementara itu kartu manual tetap bisa dipakai.")
         case .unknown:
-            return "Kartu tetap bisa kamu buat sendiri dari halaman catatan."
+            return .inAppLanguage("Kartu tetap bisa kamu buat sendiri dari halaman catatan.")
         }
     }
 

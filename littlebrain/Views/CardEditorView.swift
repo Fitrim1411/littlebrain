@@ -65,7 +65,9 @@ struct CardEditorView: View {
                                     Image(systemName: correct == index ? "checkmark.circle.fill" : "circle")
                                 }
                                 .buttonStyle(.plain)
-                                .accessibilityLabel(correct == index ? "Jawaban benar" : "Tandai jawaban benar")
+                                .accessibilityLabel(correct == index
+                                                    ? Text("Jawaban benar")
+                                                    : Text("Tandai jawaban benar"))
                                 TextField("Pilihan \(index + 1)", text: $options[index])
                             }
                         }
@@ -94,7 +96,7 @@ struct CardEditorView: View {
                     }
                 }
             }
-            .navigationTitle(card == nil ? "Kartu baru" : "Edit kartu")
+            .navigationTitle(card == nil ? Text("Kartu baru") : Text("Edit kartu"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -118,7 +120,7 @@ struct CardEditorView: View {
     /// Mirrors the debug invariants (15D.7), so a hand-written card can never
     /// break them: unique options mean the answer appears exactly once. Says
     /// what is missing rather than only disabling the button.
-    private var validationHint: String? {
+    private var validationHint: LocalizedStringKey? {
         guard !question.trimmed.isEmpty else { return "Isi pertanyaannya dulu." }
         switch format {
         case .flashcard:

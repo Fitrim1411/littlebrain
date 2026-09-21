@@ -18,6 +18,7 @@ import SwiftData
 /// stored twice (16). What is here is the shape of the run.
 struct TraceView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.locale) private var locale
     @Query(sort: \AgentTrace.startedAt, order: .reverse) private var traces: [AgentTrace]
 
     var body: some View {
@@ -53,10 +54,11 @@ struct TraceView: View {
 
     private func header(_ trace: AgentTrace) -> some View {
         HStack {
-            Label(
-                trace.loop == "capture" ? "Loop 1 · tangkap" : "Loop 2 · jadwal",
-                systemImage: trace.loop == "capture" ? "tray.and.arrow.down" : "calendar"
-            )
+            Label {
+                Text(trace.loop == "capture" ? "Loop 1 · tangkap" : "Loop 2 · jadwal")
+            } icon: {
+                Image(systemName: trace.loop == "capture" ? "tray.and.arrow.down" : "calendar")
+            }
             Spacer()
             Text(trace.startedAt, format: .dateTime.day().month().hour().minute())
         }
@@ -68,13 +70,12 @@ struct TraceView: View {
         Text(trace.outcome)
             .font(.callout.weight(.medium))
 
-        LabeledContent("Lama", value: String(format: "%.1f detik", trace.duration))
-        LabeledContent(
-            trace.loop == "capture" ? "Kartu" : "Kartu jatuh tempo",
-            value: trace.loop == "capture"
-                ? "\(trace.cardsKept) lolos dari \(trace.cardsProposed) diusulkan"
-                : "\(trace.cardsKept) dipilih dari \(trace.cardsProposed)"
-        )
+        LabeledContent("Lama") { Text(durationText(trace)) }
+        LabeledContent {
+            Text(cardCountText(trace))
+        } label: {
+            Text(trace.loop == "capture" ? "Kartu" : "Kartu jatuh tempo")
+        }
         LabeledContent("Instructions", value: trace.instructionsVersion)
 
         toolRow(trace)
@@ -95,12 +96,28 @@ struct TraceView: View {
             trace.isPinned.toggle()
             try? context.save()
         } label: {
-            Label(
-                trace.isPinned ? "Disematkan — aman dari pembersihan" : "Sematkan untuk demo",
-                systemImage: trace.isPinned ? "pin.fill" : "pin"
-            )
+            Label {
+                Text(trace.isPinned ? "Disematkan — aman dari pembersihan" : "Sematkan untuk demo")
+            } icon: {
+                Image(systemName: trace.isPinned ? "pin.fill" : "pin")
+            }
             .font(.footnote)
         }
+    }
+
+    /// The decimal separator follows the chosen language too: 2,2 reads as
+    /// two point two in Indonesian and as a thousands group in English.
+    private func durationText(_ trace: AgentTrace) -> String {
+        let seconds = trace.duration.formatted(
+            .number.precision(.fractionLength(1)).locale(locale)
+        )
+        return .inAppLanguage("\(seconds) detik")
+    }
+
+    private func cardCountText(_ trace: AgentTrace) -> String {
+        trace.loop == "capture"
+            ? .inAppLanguage("\(trace.cardsKept) lolos dari \(trace.cardsProposed) diusulkan")
+            : .inAppLanguage("\(trace.cardsKept) dipilih dari \(trace.cardsProposed)")
     }
 
     /// The tool calls in order, or an explicit statement that there were none.

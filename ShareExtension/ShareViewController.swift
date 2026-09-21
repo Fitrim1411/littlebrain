@@ -32,16 +32,16 @@ final class ShareViewController: UIViewController {
         do {
             guard let found = try await extractCapture() else {
                 // No dead ends: say what happened and offer a way out.
-                show("Tidak ada teks yang bisa disimpan.\nBlok teksnya dulu, lalu bagikan lagi.", showClose: true)
+                show(.inAppLanguage("Tidak ada teks yang bisa disimpan.\nBlok teksnya dulu, lalu bagikan lagi."), showClose: true)
                 return
             }
             capture = found
         } catch is OCRService.Failure {
-            show("Tidak ada teks yang terbaca di gambar itu.\nCoba screenshot yang tulisannya lebih besar.", showClose: true)
+            show(.inAppLanguage("Tidak ada teks yang terbaca di gambar itu.\nCoba screenshot yang tulisannya lebih besar."), showClose: true)
             return
         } catch {
             AppLog.capture.error("Share extension failed: \(error.localizedDescription)")
-            show("Gagal membaca yang kamu bagikan.\nCoba lagi, ya.", showClose: true)
+            show(.inAppLanguage("Gagal membaca yang kamu bagikan.\nCoba lagi, ya."), showClose: true)
             return
         }
 
@@ -50,10 +50,10 @@ final class ShareViewController: UIViewController {
         // thing this sheet must never do is say it saved something it did
         // not (20).
         guard CaptureQueue.enqueue(capture) else {
-            show("Gagal menyimpan ke littlebrain.\nBuka apnya sekali, lalu bagikan lagi.", showClose: true)
+            show(.inAppLanguage("Gagal menyimpan ke littlebrain.\nBuka apnya sekali, lalu bagikan lagi."), showClose: true)
             return
         }
-        show("Tersimpan di littlebrain", showClose: false)
+        show(.inAppLanguage("Tersimpan di littlebrain"), showClose: false)
 
         // Count the confirmation from when the sheet is actually on screen,
         // otherwise it is spent on the presentation animation.
@@ -175,13 +175,13 @@ final class ShareViewController: UIViewController {
     private func setUpLayout() {
         view.backgroundColor = .clear
 
-        messageLabel.text = "Membaca…"
+        messageLabel.text = .inAppLanguage("Membaca…")
         messageLabel.numberOfLines = 0
         messageLabel.textAlignment = .center
         messageLabel.font = .preferredFont(forTextStyle: .callout)
         messageLabel.adjustsFontForContentSizeCategory = true
 
-        closeButton.setTitle("Tutup", for: .normal)
+        closeButton.setTitle(.inAppLanguage("Tutup"), for: .normal)
         closeButton.isHidden = true
         closeButton.addAction(
             UIAction { [weak self] _ in

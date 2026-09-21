@@ -10,8 +10,19 @@ import Foundation
 /// Stage 11. The model itself cannot be asserted on — it may be absent on the
 /// machine running these — but the rule around it can: every state the user
 /// can land in has to say what happened and offer a way forward (20).
-@Suite("Ketersediaan model")
+@Suite("Ketersediaan model", .serialized)
 struct ModelAvailabilityTests {
+    /// Two tests below are about the wording itself rather than about a rule,
+    /// so they pin the language instead of reading whatever the simulator is
+    /// set to. Restored afterwards, and the suite is serialized so the two
+    /// cannot overlap on the one shared preference.
+    private func inIndonesian<T>(_ body: () -> T) -> T {
+        let previous = ReviewSettings.interfaceLanguage
+        ReviewSettings.interfaceLanguage = .indonesian
+        defer { ReviewSettings.interfaceLanguage = previous }
+        return body()
+    }
+
 
     private static let allStates: [ModelAvailability] = [
         .ready, .deviceNotEligible, .notEnabled, .downloading, .unknown
@@ -42,10 +53,13 @@ struct ModelAvailabilityTests {
     /// The failing states are the ones that must not dead-end: each names
     /// something the user can still do.
     @Test func failingStatesOfferAWayForward() {
-        for state in Self.allStates where !state.isReady {
-            let offersManualCards = state.message.contains("manual") || state.message.contains("sendiri")
-            #expect(state.opensSettings || offersManualCards,
-                    "\(state) leaves the user with nothing to do")
+        inIndonesian {
+            for state in Self.allStates where !state.isReady {
+                let offersManualCards = state.message.contains("manual")
+                    || state.message.contains("sendiri")
+                #expect(state.opensSettings || offersManualCards,
+                        "\(state) leaves the user with nothing to do")
+            }
         }
     }
 
@@ -148,12 +162,14 @@ struct ModelAvailabilityTests {
     /// mengunduh yang sudah dipunya adalah satu-satunya saran yang pasti
     /// tidak menolong.
     @Test func aMissingPackAndASleepingServiceSayDifferentThings() {
-        let missing = AgentError.translationUnavailable.errorDescription ?? ""
-        let notReady = AgentError.translationNotReady.errorDescription ?? ""
+        inIndonesian {
+            let missing = AgentError.translationUnavailable.errorDescription ?? ""
+            let notReady = AgentError.translationNotReady.errorDescription ?? ""
 
-        #expect(missing.localizedCaseInsensitiveContains("unduh"))
-        #expect(!notReady.localizedCaseInsensitiveContains("unduh"),
-                "Jangan suruh mengunduh paket yang sudah terpasang")
-        #expect(missing != notReady)
+            #expect(missing.localizedCaseInsensitiveContains("unduh"))
+            #expect(!notReady.localizedCaseInsensitiveContains("unduh"),
+                    "Jangan suruh mengunduh paket yang sudah terpasang")
+            #expect(missing != notReady)
+        }
     }
 }

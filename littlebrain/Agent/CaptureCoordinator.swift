@@ -143,15 +143,17 @@ extension CaptureAgent.Outcome {
     var message: String {
         switch self {
         case .created(let cards):
-            return "\(cards) kartu siap."
+            return .inAppLanguage("\(cards) kartu siap.")
         case .createdPartially(let cards, let dropped):
-            return "\(cards) kartu siap. \(dropped) bagian terakhir belum terbaca — bagi catatannya kalau mau semuanya."
+            return .inAppLanguage("\(cards) kartu siap. \(dropped) bagian terakhir belum terbaca — bagi catatannya kalau mau semuanya.")
         case .skipped(let reason):
+            // The model's own sentence, already in the language of the
+            // material. Translating it here would translate it twice.
             return reason
         case .allRejected(let reason):
             return "\(Self.cause(reason)). \(Self.wayForward)"
         case .failed(let error):
-            return error.errorDescription ?? "Belum berhasil membuat kartu."
+            return error.errorDescription ?? .inAppLanguage("Belum berhasil membuat kartu.")
         }
     }
 
@@ -170,7 +172,7 @@ extension CaptureAgent.Outcome {
         case .created, .createdPartially, .failed:
             return message
         case .skipped:
-            return "Tidak dijadikan kartu"
+            return .inAppLanguage("Tidak dijadikan kartu")
         case .allRejected(let reason):
             return Self.cause(reason)
         }
@@ -187,13 +189,20 @@ extension CaptureAgent.Outcome {
     /// consolation — it is the way through.
     /// The one tap that fixes it, named because it exists: "Tambah kartu" is
     /// on the note screen and always available (20).
-    private static let wayForward =
-        "Catatannya tetap tersimpan — buka dan tap Tambah kartu untuk membuatnya sendiri."
+    /// Computed rather than stored: a `let` is resolved once, and would keep
+    /// the language the app happened to launch in.
+    /// Internal, like `cause`: the tests check that every rejection ends with
+    /// this sentence, and matching a word inside it would pass or fail on
+    /// which language the device happens to be in.
+    static var wayForward: String {
+        .inAppLanguage("Catatannya tetap tersimpan — buka dan tap Tambah kartu untuk membuatnya sendiri.")
+    }
 
     /// Internal rather than private: the agent trace says the same thing, and
     /// a second wording of it would be the version nobody remembers to update.
     static func cause(_ reason: Verifier.Rejection?) -> String {
-        switch reason {
+        // One wrap around the whole switch rather than sixteen inside it.
+        let key: String.LocalizationValue = switch reason {
         case .answerNotInSource:
             "Jawaban yang dibuat model tidak ada di materinya"
         case .wrongLanguage:
@@ -229,6 +238,7 @@ extension CaptureAgent.Outcome {
         case .none:
             "Kartunya tidak lolos pemeriksaan"
         }
+        return .inAppLanguage(key)
     }
 
     /// Whether the user needs to do something. A skipped note is a decision,

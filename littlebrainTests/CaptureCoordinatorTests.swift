@@ -164,7 +164,11 @@ struct CaptureCoordinatorTests {
 
     /// Nothing was thrown away, so there is nothing to explain.
     @Test func aTraceThatKeptEveryCardJustCountsThem() {
-        #expect(CaptureAgent.traceOutcome(saved: 2, rejection: nil) == "2 kartu dibuat")
+        let outcome = CaptureAgent.traceOutcome(saved: 2, rejection: nil)
+        // The count, and nothing about a cause — stated without naming one
+        // language, since the line is translated now.
+        #expect(outcome.contains("2"))
+        #expect(!outcome.contains(CaptureAgent.Outcome.cause(nil)))
     }
 
     /// The half that used to say nothing, and the commonest one by far.
@@ -177,7 +181,7 @@ struct CaptureCoordinatorTests {
     @Test func aPartialTraceNamesWhatKilledTheRest() {
         let outcome = CaptureAgent.traceOutcome(saved: 1, rejection: .answerNotInSource)
 
-        #expect(outcome.hasPrefix("1 kartu dibuat"))
+        #expect(outcome.hasPrefix(CaptureAgent.traceOutcome(saved: 1, rejection: nil)))
         #expect(outcome.contains(CaptureAgent.Outcome.cause(.answerNotInSource)))
     }
 
@@ -190,8 +194,10 @@ struct CaptureCoordinatorTests {
     @Test func hittingTheCardCapIsNotReportedAsAFailedCheck() {
         let outcome = CaptureAgent.traceOutcome(saved: 5, rejection: .overCardLimit)
 
-        #expect(outcome.contains("batas"))
-        #expect(!outcome.contains("tidak lolos"))
+        // Named by its own cause rather than by the generic one, stated in
+        // whichever language the app is currently in.
+        #expect(outcome.contains(CaptureAgent.Outcome.cause(.overCardLimit)))
+        #expect(!outcome.contains(CaptureAgent.Outcome.cause(nil)))
     }
 
     // MARK: - Getting out of an empty note (20)

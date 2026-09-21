@@ -57,7 +57,7 @@ enum AgentError: LocalizedError, Equatable {
         case .emptyInput:
             // The one case with genuinely nothing to generate from, so it says
             // what the note is rather than pretending a retry would help (20).
-            return "Catatannya belum berisi teks apa pun. Tempel materinya dulu lewat share, atau tap Tambah kartu untuk menulis kartunya sendiri."
+            return .inAppLanguage("Catatannya belum berisi teks apa pun. Tempel materinya dulu lewat share, atau tap Tambah kartu untuk menulis kartunya sendiri.")
         // Named for the framework error it comes from
         // (`exceededContextWindowSize`) and that name misled the message for a
         // long time. Measured: material of **354 characters** produced this,
@@ -69,19 +69,19 @@ enum AgentError: LocalizedError, Equatable {
         // "Coba lagi" button that is already on the card (`HomeView`) rather
         // than at work the user cannot do (20).
         case .textTooLong:
-            return "Modelnya kehabisan ruang saat memproses catatan ini, bukan teksmu yang kepanjangan. Tap Coba lagi, atau buat kartunya sendiri lewat Tambah kartu."
+            return .inAppLanguage("Modelnya kehabisan ruang saat memproses catatan ini, bukan teksmu yang kepanjangan. Tap Coba lagi, atau buat kartunya sendiri lewat Tambah kartu.")
         case .languageNotSupported:
-            return "Model belum bisa membaca bahasa materi ini. Simpan catatannya, lalu buat kartunya sendiri."
+            return .inAppLanguage("Model belum bisa membaca bahasa materi ini. Simpan catatannya, lalu buat kartunya sendiri.")
         case .translationUnavailable:
-            return "Paket bahasa belum diunduh. Buka Pengaturan → Paket bahasa, unduh sekali, lalu coba lagi."
+            return .inAppLanguage("Paket bahasa belum diunduh. Buka Pengaturan → Paket bahasa, unduh sekali, lalu coba lagi.")
         case .translationNotReady:
-            return "Paket bahasanya sudah ada, layanan terjemahan yang belum siap. Tunggu sebentar lalu coba lagi."
+            return .inAppLanguage("Paket bahasanya sudah ada, layanan terjemahan yang belum siap. Tunggu sebentar lalu coba lagi.")
         case .refused:
-            return "Materi ini ditolak filter keamanan Apple. Kartu manual tetap bisa dipakai."
+            return .inAppLanguage("Materi ini ditolak filter keamanan Apple. Kartu manual tetap bisa dipakai.")
         case .busy:
-            return "Model sedang menangani permintaan lain. Coba lagi sebentar."
+            return .inAppLanguage("Model sedang menangani permintaan lain. Coba lagi sebentar.")
         case .failed:
-            return "Belum berhasil memproses materi ini. Coba lagi, atau buat kartu manual."
+            return .inAppLanguage("Belum berhasil memproses materi ini. Coba lagi, atau buat kartu manual.")
         }
     }
 

@@ -134,7 +134,7 @@ enum NotificationService {
     /// is the difference; if both are blank, the fault is elsewhere.
     static func sendPlainTestReminder() async -> String {
         guard await authorizationStatus() == .authorized else {
-            return "Izin notifikasi belum diberikan."
+            return .inAppLanguage("Izin notifikasi belum diberikan.")
         }
         let content = UNMutableNotificationContent()
         content.title = "Uji polos"
@@ -148,9 +148,9 @@ enum NotificationService {
         )
         do {
             try await UNUserNotificationCenter.current().add(request)
-            return "Notifikasi polos dikirim. Muncul dalam 5 detik."
+            return .inAppLanguage("Notifikasi polos dikirim. Muncul dalam 5 detik.")
         } catch {
-            return "Gagal mengirim notifikasi polos."
+            return .inAppLanguage("Gagal mengirim notifikasi polos.")
         }
     }
 #endif
@@ -165,12 +165,16 @@ enum NotificationService {
             status = await authorizationStatus()
         }
         guard status == .authorized else {
-            return "Izin notifikasi belum diberikan. Buka Settings untuk menyalakannya."
+            return .inAppLanguage("Izin notifikasi belum diberikan. Buka Settings untuk menyalakannya.")
         }
 
         let content = UNMutableNotificationContent()
         content.title = "littlebrain"
-        content.body = "Notifikasi uji. Tekan lama untuk menjawab di sini."
+        // The same sentence a real reminder carries, through the same
+        // function. A test that announces itself as a test cannot be shown to
+        // anyone, and a banner worded differently from the real one is not
+        // the thing being demonstrated.
+        content.body = body(forDueCount: cards.count)
         content.sound = .default
         content.categoryIdentifier = NotificationPayload.categoryIdentifier
         content.userInfo = payload(for: cards).encoded()
@@ -181,10 +185,10 @@ enum NotificationService {
         )
         do {
             try await UNUserNotificationCenter.current().add(request)
-            return "Notifikasi uji dikirim. Muncul dalam 5 detik."
+            return .inAppLanguage("Notifikasi dikirim. Muncul dalam 5 detik.")
         } catch {
             AppLog.notif.error("Test reminder failed: \(error.localizedDescription)")
-            return "Gagal mengirim notifikasi uji."
+            return .inAppLanguage("Gagal mengirim notifikasi.")
         }
     }
 #endif
@@ -209,28 +213,24 @@ enum NotificationService {
         case .authorized, .provisional, .ephemeral:
             return .granted
         case .notDetermined:
-            return .canAsk("Pengingat belum dinyalakan, jadi kartunya menunggu tanpa ada yang memberitahumu.")
+            return .canAsk
         case .denied:
-            return .mustOpenSettings("Notifikasi untuk littlebrain dimatikan, jadi pengaturan di bawah ini belum berpengaruh. Nyalakan lewat Pengaturan iOS.")
+            return .mustOpenSettings
         @unknown default:
             return .granted
         }
     }
 
     /// Whether reminders can arrive, and what the user can do when they cannot.
+    ///
+    /// The case carries no message. Wording is the view's, which is the only
+    /// layer that knows which language the interface is currently drawn in.
     enum ReminderPermission: Equatable {
         case granted
         /// iOS has not been asked yet, so the app can still ask in place.
-        case canAsk(String)
+        case canAsk
         /// iOS will not ask again. Only the Settings app can undo this.
-        case mustOpenSettings(String)
-
-        var message: String? {
-            switch self {
-            case .granted: return nil
-            case .canAsk(let text), .mustOpenSettings(let text): return text
-            }
-        }
+        case mustOpenSettings
     }
 
     static func cancelAll() {
@@ -293,7 +293,16 @@ enum NotificationService {
             guard leftRank == rightRank else { return leftRank < rightRank }
             return (left.nextReviewAt ?? .distantPast) < (right.nextReviewAt ?? .distantPast)
         }
-        let shown = sorted.prefix(WidgetSnapshot.maximumCards).map {
+        let shown = widgetCards(from: sorted.prefix(WidgetSnapshot.maximumCards))
+        logPickerFit(of: shown, outOf: due.count)
+        return WidgetSnapshot(cards: shown, dueCount: due.count, updatedAt: Date())
+    }
+
+    /// A card as the widget needs it. Extracted so the debug path that puts a
+    /// chosen note on the widget cannot describe a card differently from the
+    /// real one.
+    private static func widgetCards(from cards: some Sequence<Card>) -> [WidgetCard] {
+        cards.map {
             WidgetCard(
                 id: $0.id, question: $0.question, answer: $0.answer,
                 leitnerBox: $0.leitnerBox, source: $0.note?.materialLabel,
@@ -303,9 +312,43 @@ enum NotificationService {
                 options: $0.format == .multipleChoice ? $0.options : nil
             )
         }
-        logPickerFit(of: shown, outOf: due.count)
-        return WidgetSnapshot(cards: shown, dueCount: due.count, updatedAt: Date())
     }
+
+#if DEBUG
+    /// Puts one note's cards on the widget, for showing the widget rather than
+    /// waiting for these cards to become the ones that have waited longest.
+    ///
+    /// The same gap `sendTestReminder` closes for the banner: both surfaces
+    /// take the most overdue cards first, so a note made a minute ago is
+    /// exactly the note that can never reach either of them.
+    ///
+    /// Overwritten the next time the app comes forward, which rebuilds the
+    /// snapshot from everything due — so the widget is only showing this
+    /// while the app stays in the background.
+    static func showOnWidget(cards: [Card]) -> String {
+        // A reveal or a choice left over from the card that was there before
+        // would draw this one already answered.
+        WidgetReveal.clear()
+        WidgetChoice.clear()
+        // The widget hides any card whose answer is still waiting in the
+        // queue, and a card just answered from the banner is exactly the one
+        // being demonstrated. Normally empty: the app drains this queue every
+        // time it comes forward, which is how anyone reaches this button.
+        for pending in AnswerQueue.all() where cards.contains(where: { $0.id == pending.cardID }) {
+            AnswerQueue.remove(id: pending.id)
+        }
+        // Built here rather than through `snapshot`, which keeps only cards
+        // that are due. A card answered a minute ago is not due for three
+        // days, so that filter throws away the note this button exists to
+        // show — which is how it came back empty the first time.
+        let shown = widgetCards(from: cards.prefix(WidgetSnapshot.maximumCards))
+        WidgetStore.write(
+            WidgetSnapshot(cards: shown, dueCount: shown.count, updatedAt: Date())
+        )
+        WidgetRefresh.reload()
+        return .inAppLanguage("\(shown.count) kartu dikirim ke widget.")
+    }
+#endif
 
     /// Why the widget is showing what it is showing.
     ///
@@ -371,8 +414,12 @@ enum NotificationService {
     }
 
     /// 15E.4: a big number makes people give up before starting.
+    /// Resolved as the reminder is scheduled, not as it fires — which is why
+    /// changing the language reschedules them.
     private static func body(forDueCount count: Int) -> String {
-        count > 20 ? "Beberapa kartu siap direview." : "\(count) kartu siap direview."
+        count > 20
+            ? .inAppLanguage("Beberapa kartu siap direview.")
+            : .inAppLanguage("\(count) kartu siap direview.")
     }
 }
 

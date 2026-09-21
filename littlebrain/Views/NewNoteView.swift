@@ -28,7 +28,7 @@ struct NewNoteView: View {
     @State private var text = ""
     /// Shown in place rather than as an alert: the text is still on screen and
     /// still the user's to save again (20).
-    @State private var failure: String?
+    @State private var failure: LocalizedStringKey?
     @FocusState private var isTyping: Bool
 
     var body: some View {

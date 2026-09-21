@@ -91,24 +91,24 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
         guard let card = cards[safe: index] else {
             progressLabel.text = nil
             questionLabel.text = cards.isEmpty
-                ? "Tidak ada kartu di notifikasi ini. Buka littlebrain untuk review."
-                : "Selesai. Jawabanmu tersimpan."
+                ? .inAppLanguage("Tidak ada kartu di notifikasi ini. Buka littlebrain untuk review.")
+                : .inAppLanguage("Selesai. Jawabanmu tersimpan.")
             resize()
             return
         }
 
-        progressLabel.text = "Kartu \(index + 1) dari \(cards.count)"
+        progressLabel.text = .inAppLanguage("Kartu \(index + 1) dari \(cards.count)")
         questionLabel.text = card.question
         // Absent on reminders scheduled by an older version, which is a
         // missing line rather than an empty one.
         if let source = card.source, !source.isEmpty {
-            sourceLabel.text = "Materi: \(source)"
+            sourceLabel.text = .inAppLanguage("Materi: \(source)")
             sourceLabel.isHidden = false
         }
 
         switch card.format {
         case .flashcard:
-            addButton("Lihat jawaban") { [weak self] in self?.revealAnswer(of: card) }
+            addButton(.inAppLanguage("Lihat jawaban")) { [weak self] in self?.revealAnswer(of: card) }
         case .multipleChoice:
             for option in card.options {
                 addButton(option) { [weak self] in self?.choose(option, on: card) }
@@ -122,10 +122,10 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
         showFeedback(card.answer, extra: card.explanation)
         // Same order, same colours, same side as the widget.
         addButtonPair(
-            makeButton("Ingat", tint: .systemGreen, symbol: "checkmark") { [weak self] in
+            makeButton(.inAppLanguage("Ingat"), tint: .systemGreen, symbol: "checkmark") { [weak self] in
                 self?.answer(card, .remembered)
             },
-            makeButton("Lupa", tint: .systemOrange, symbol: "arrow.uturn.left") { [weak self] in
+            makeButton(.inAppLanguage("Lupa"), tint: .systemOrange, symbol: "arrow.uturn.left") { [weak self] in
                 self?.answer(card, .forgot)
             }
         )
@@ -143,14 +143,14 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
         // "not this one" and putting the right answer in orange says the
         // opposite of what it is.
         let correct = option == card.answer
-        let detail = correct ? "" : "Jawabannya: \(card.answer)"
+        let detail = correct ? "" : String.inAppLanguage("Jawabannya: \(card.answer)")
         showFeedback(
-            correct ? "✓ Benar" : "✕ Belum tepat",
+            correct ? .inAppLanguage("✓ Benar") : .inAppLanguage("✕ Belum tepat"),
             extra: [detail, card.explanation].filter { !$0.isEmpty }.joined(separator: "\n\n"),
             tint: correct ? .systemGreen : .systemOrange
         )
         answer(card, correct ? .remembered : .forgot, advance: false)
-        addButton(index + 1 < cards.count ? "Lanjut" : "Selesai") { [weak self] in
+        addButton(index + 1 < cards.count ? .inAppLanguage("Lanjut") : .inAppLanguage("Selesai")) { [weak self] in
             self?.advance()
         }
         resize()

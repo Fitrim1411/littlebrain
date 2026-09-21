@@ -1,0 +1,5826 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "· %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· %@"
+          }
+        }
+      }
+    },
+    "%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
+          }
+        }
+      }
+    },
+    "%@ / %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / %@"
+          }
+        }
+      }
+    },
+    "%@ detik" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ seconds"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ detik"
+          }
+        }
+      }
+    },
+    "%lld catatan" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld note"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld notes"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld catatan"
+          }
+        }
+      }
+    },
+    "%lld diingat, %lld lupa. Yang lupa kembali ke kotak 1 dan muncul lagi besok." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld remembered, %lld forgotten. The forgotten ones go back to box 1 and come back tomorrow."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld diingat, %lld lupa. Yang lupa kembali ke kotak 1 dan muncul lagi besok."
+          }
+        }
+      }
+    },
+    "%lld dipilih dari %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld chosen out of %lld"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dipilih dari %lld"
+          }
+        }
+      }
+    },
+    "%lld hari" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld hari"
+          }
+        }
+      }
+    },
+    "%lld kartu" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld card"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cards"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kartu"
+          }
+        }
+      }
+    },
+    "%lld kartu · %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld cards · %@ · %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kartu · %@ · %@"
+          }
+        }
+      }
+    },
+    "%lld kartu dibuat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards made: %lld"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kartu dibuat"
+          }
+        }
+      }
+    },
+    "%lld kartu dibuat. Sisanya tersaring: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards made: %lld. The rest were filtered out: %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kartu dibuat. Sisanya tersaring: %@"
+          }
+        }
+      }
+    },
+    "%lld kartu diingat. Semuanya naik satu kotak." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld card remembered. It moves up one box."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cards remembered. They all move up one box."
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kartu diingat. Semuanya naik satu kotak."
+          }
+        }
+      }
+    },
+    "%lld kartu dikirim ke widget." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld card sent to the widget."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cards sent to the widget."
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kartu dikirim ke widget."
+          }
+        }
+      }
+    },
+    "%lld kartu jatuh tempo sekarang. Agent hanya memilih kalau yang jatuh tempo lebih banyak daripada batas sesi (%lld); di bawah itu semuanya dikirim tanpa memanggil model. Tombol ini mengabaikan jeda sehari, jadi bisa ditekan berkali-kali." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld cards are due now. The agent only chooses when more are due than the session limit (%lld); below that everything is sent without calling the model. This button ignores the once-a-day pause, so it can be pressed repeatedly."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kartu jatuh tempo sekarang. Agent hanya memilih kalau yang jatuh tempo lebih banyak daripada batas sesi (%lld); di bawah itu semuanya dikirim tanpa memanggil model. Tombol ini mengabaikan jeda sehari, jadi bisa ditekan berkali-kali."
+          }
+        }
+      }
+    },
+    "%lld kartu siap direview" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld card ready to review"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cards ready to review"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kartu siap direview"
+          }
+        }
+      }
+    },
+    "%lld kartu siap direview." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld card is ready to review."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cards are ready to review."
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kartu siap direview."
+          }
+        }
+      }
+    },
+    "%lld kartu siap." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld card ready."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cards ready."
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kartu siap."
+          }
+        }
+      }
+    },
+    "%lld kartu siap. %lld bagian terakhir belum terbaca — bagi catatannya kalau mau semuanya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld cards ready. The last %lld section could not be read — split the note if you want all of it."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kartu siap. %lld bagian terakhir belum terbaca — bagi catatannya kalau mau semuanya."
+          }
+        }
+      }
+    },
+    "%lld kartunya ikut terhapus. Riwayat review tetap disimpan." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Its %lld card goes with it. The review history is kept."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Its %lld cards go with it. The review history is kept."
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kartunya ikut terhapus. Riwayat review tetap disimpan."
+          }
+        }
+      }
+    },
+    "%lld lolos dari %lld diusulkan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kept out of %lld proposed"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld lolos dari %lld diusulkan"
+          }
+        }
+      }
+    },
+    "%lld menit" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minutes"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld menit"
+          }
+        }
+      }
+    },
+    "%lld menunggu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld waiting"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld menunggu"
+          }
+        }
+      }
+    },
+    "%lld. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld. %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld. %@"
+          }
+        }
+      }
+    },
+    "✓ Benar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✓ Correct"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✓ Benar"
+          }
+        }
+      }
+    },
+    "✕ Belum tepat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✕ Not quite"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✕ Belum tepat"
+          }
+        }
+      }
+    },
+    "Ada %lld catatan yang cocok." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld note matches."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld notes match."
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada %lld catatan yang cocok."
+          }
+        }
+      }
+    },
+    "Ada %lld kartu. Mulai sekarang." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "There is %lld card. Starting now."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "There are %lld cards. Starting now."
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada %lld kartu. Mulai sekarang."
+          }
+        }
+      }
+    },
+    "Ada dua kartu yang pertanyaannya beda tapi jawabannya sama" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two cards ask different questions and give the same answer"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada dua kartu yang pertanyaannya beda tapi jawabannya sama"
+          }
+        }
+      }
+    },
+    "Ada dua pilihan yang sama persis." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two options are exactly the same."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada dua pilihan yang sama persis."
+          }
+        }
+      }
+    },
+    "Ada kartu yang kosong" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A card came back empty"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada kartu yang kosong"
+          }
+        }
+      }
+    },
+    "Ada satu kartu. Mulai sekarang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is one card. Starting now."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada satu kartu. Mulai sekarang."
+          }
+        }
+      }
+    },
+    "Ada satu: %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is one: %@."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada satu: %@."
+          }
+        }
+      }
+    },
+    "Agent" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
+          }
+        }
+      }
+    },
+    "Agent sedang memilih…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The agent is choosing…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent sedang memilih…"
+          }
+        }
+      }
+    },
+    "Aktifkan paket bahasa" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate the language pack"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktifkan paket bahasa"
+          }
+        }
+      }
+    },
+    "Alasan pemilihan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why these were chosen"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alasan pemilihan"
+          }
+        }
+      }
+    },
+    "Alat debug" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debug tools"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alat debug"
+          }
+        }
+      }
+    },
+    "Ambang: duplikat %@, kandidat mulai %@. Teks yang bukan Bahasa Inggris ditolak, bukan diberi skor — lihat 7.2." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thresholds: duplicate %@, candidate from %@. Text that is not English is rejected rather than scored — see 7.2."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambang: duplikat %@, kandidat mulai %@. Teks yang bukan Bahasa Inggris ditolak, bukan diberi skor — lihat 7.2."
+          }
+        }
+      }
+    },
+    "Antrean materi yang kamu bagikan rusak dan terpaksa dikosongkan. Kalau ada yang kamu bagikan tapi tidak muncul di sini, bagikan sekali lagi ya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The queue of material you shared was damaged and had to be emptied. If something you shared is not here, share it once more."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrean materi yang kamu bagikan rusak dan terpaksa dikosongkan. Kalau ada yang kamu bagikan tapi tidak muncul di sini, bagikan sekali lagi ya."
+          }
+        }
+      }
+    },
+    "Apa yang ditanyakan?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is being asked?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apa yang ditanyakan?"
+          }
+        }
+      }
+    },
+    "Apple Intelligence belum aktif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is not switched on"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence belum aktif"
+          }
+        }
+      }
+    },
+    "Apple Intelligence siap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is ready"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence siap"
+          }
+        }
+      }
+    },
+    "Asal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asal"
+          }
+        }
+      }
+    },
+    "Bagikan %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bagikan %@"
+          }
+        }
+      }
+    },
+    "Bahasa Indonesia" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indonesian"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bahasa Indonesia"
+          }
+        }
+      }
+    },
+    "Bahasa tampilan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display language"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bahasa tampilan"
+          }
+        }
+      }
+    },
+    "Batal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batal"
+          }
+        }
+      }
+    },
+    "Beberapa kartu siap direview" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Several cards are ready to review"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beberapa kartu siap direview"
+          }
+        }
+      }
+    },
+    "Beberapa kartu siap direview." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Several cards are ready to review."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beberapa kartu siap direview."
+          }
+        }
+      }
+    },
+    "Belum ada catatan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No notes yet"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada catatan"
+          }
+        }
+      }
+    },
+    "Belum ada jejak" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No traces yet"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada jejak"
+          }
+        }
+      }
+    },
+    "Belum ada kartu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cards yet"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada kartu"
+          }
+        }
+      }
+    },
+    "Belum ada kartu · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cards yet · %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada kartu · %@"
+          }
+        }
+      }
+    },
+    "Belum ada kartu yang jatuh tempo. Latihan bebas tetap bisa dari halaman utama." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is due yet. Free practice is still available from the main screen."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada kartu yang jatuh tempo. Latihan bebas tetap bisa dari halaman utama."
+          }
+        }
+      }
+    },
+    "Belum ada log" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No log yet"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada log"
+          }
+        }
+      }
+    },
+    "Belum ada ringkasan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No summary yet"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada ringkasan"
+          }
+        }
+      }
+    },
+    "Belum ada yang jatuh tempo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing due yet"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada yang jatuh tempo"
+          }
+        }
+      }
+    },
+    "Belum berhasil membuat kartu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cards could be made yet."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum berhasil membuat kartu."
+          }
+        }
+      }
+    },
+    "Belum berhasil memproses materi ini. Coba lagi, atau buat kartu manual." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This material could not be processed yet. Try again, or write the cards by hand."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum berhasil memproses materi ini. Coba lagi, atau buat kartu manual."
+          }
+        }
+      }
+    },
+    "Belum diunduh" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not downloaded"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum diunduh"
+          }
+        }
+      }
+    },
+    "belum pernah direview" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not reviewed yet"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "belum pernah direview"
+          }
+        }
+      }
+    },
+    "Belum siap belajar topik ini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not ready for this topic yet"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum siap belajar topik ini"
+          }
+        }
+      }
+    },
+    "Belum tepat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not quite"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum tepat"
+          }
+        }
+      }
+    },
+    "Belum tepat. Jawabannya ada di widget." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not quite. The answer is on the widget."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum tepat. Jawabannya ada di widget."
+          }
+        }
+      }
+    },
+    "Benar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benar"
+          }
+        }
+      }
+    },
+    "Benar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benar."
+          }
+        }
+      }
+    },
+    "Berkas instructions tidak ditemukan. Ini bug, bukan kesalahanmu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The instructions file is missing. That is a bug, not something you did."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berkas instructions tidak ditemukan. Ini bug, bukan kesalahanmu."
+          }
+        }
+      }
+    },
+    "Berlaku untuk kartu yang dikirim lewat notifikasi dan untuk latihan bebas. Di dalam app kamu tetap bisa menghabiskan semuanya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applies to cards sent by notification and to free practice. Inside the app you can still work through all of them."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berlaku untuk kartu yang dikirim lewat notifikasi dan untuk latihan bebas. Di dalam app kamu tetap bisa menghabiskan semuanya."
+          }
+        }
+      }
+    },
+    "Blok teks di app lain lalu bagikan ke littlebrain, atau tulis materinya langsung di sini." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select text in another app and share it to littlebrain, or type the material here."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blok teks di app lain lalu bagikan ke littlebrain, atau tulis materinya langsung di sini."
+          }
+        }
+      }
+    },
+    "Blok teks di app mana pun — Safari, Notes, chat — lalu Bagikan → littlebrain. Screenshot juga bisa; tulisannya dibaca otomatis. Atau tap ikon pensil di kanan atas dan tulis sendiri." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select text in any app — Safari, Notes, a chat — then Share → littlebrain. Screenshots work too; the writing is read automatically. Or tap the pencil at the top right and type it yourself."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blok teks di app mana pun — Safari, Notes, chat — lalu Bagikan → littlebrain. Screenshot juga bisa; tulisannya dibaca otomatis. Atau tap ikon pensil di kanan atas dan tulis sendiri."
+          }
+        }
+      }
+    },
+    "Box %lld" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Box %lld"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Box %lld"
+          }
+        }
+      }
+    },
+    "box %lld · %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "box %lld · %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "box %lld · %@"
+          }
+        }
+      }
+    },
+    "Buat kartu dari salah satu catatanmu dulu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make cards from one of your notes first."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buat kartu dari salah satu catatanmu dulu."
+          }
+        }
+      }
+    },
+    "Buat kartu lagi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make more cards"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buat kartu lagi"
+          }
+        }
+      }
+    },
+    "Buka littlebrain langsung ke sesi review kartu yang jatuh tempo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open littlebrain straight into a review of the cards that are due."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka littlebrain langsung ke sesi review kartu yang jatuh tempo."
+          }
+        }
+      }
+    },
+    "Buka Pengaturan iOS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open iOS Settings"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka Pengaturan iOS"
+          }
+        }
+      }
+    },
+    "Buka Settings" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka Settings"
+          }
+        }
+      }
+    },
+    "Butuh minimal 3 pilihan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least 3 options are needed."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Butuh minimal 3 pilihan."
+          }
+        }
+      }
+    },
+    "Cari catatan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search notes"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari catatan"
+          }
+        }
+      }
+    },
+    "Cari catatan berdasarkan judul, isi, atau topiknya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search notes by title, content or topic."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari catatan berdasarkan judul, isi, atau topiknya."
+          }
+        }
+      }
+    },
+    "Cari catatan di ${applicationName}" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search notes in ${applicationName}"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari catatan di ${applicationName}"
+          }
+        }
+      }
+    },
+    "Catat jawaban satu kartu tanpa membuka aplikasi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record an answer to one card without opening the app."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catat jawaban satu kartu tanpa membuka aplikasi."
+          }
+        }
+      }
+    },
+    "Catatan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catatan"
+          }
+        }
+      }
+    },
+    "Catatan baru" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New note"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catatan baru"
+          }
+        }
+      }
+    },
+    "Catatan bertanda Contoh disiapkan otomatis supaya kamu bisa langsung mencoba." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes marked Sample are set up automatically so you can try things straight away."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catatan bertanda Contoh disiapkan otomatis supaya kamu bisa langsung mencoba."
+          }
+        }
+      }
+    },
+    "Catatan ini belum punya kartu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This note has no cards yet."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catatan ini belum punya kartu."
+          }
+        }
+      }
+    },
+    "Catatannya belum berisi teks apa pun. Tempel materinya dulu lewat share, atau tap Tambah kartu untuk menulis kartunya sendiri." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The note has no text in it yet. Share the material in first, or tap Add card to write the card yourself."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catatannya belum berisi teks apa pun. Tempel materinya dulu lewat share, atau tap Tambah kartu untuk menulis kartunya sendiri."
+          }
+        }
+      }
+    },
+    "Catatannya belum tersimpan. Coba tap Simpan sekali lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The note was not saved. Tap Save once more."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catatannya belum tersimpan. Coba tap Simpan sekali lagi."
+          }
+        }
+      }
+    },
+    "Catatannya tetap tersimpan — buka dan tap Tambah kartu untuk membuatnya sendiri." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The note is still saved — open it and tap Add card to write one yourself."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catatannya tetap tersimpan — buka dan tap Tambah kartu untuk membuatnya sendiri."
+          }
+        }
+      }
+    },
+    "Coba buat lagi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coba buat lagi"
+          }
+        }
+      }
+    },
+    "Coba buka ulang app. Kalau tetap gagal, hapus app dan pasang lagi.\n\n%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try reopening the app. If it still fails, delete it and install it again.\n\n%@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coba buka ulang app. Kalau tetap gagal, hapus app dan pasang lagi.\n\n%@"
+          }
+        }
+      }
+    },
+    "Coba lagi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coba lagi"
+          }
+        }
+      }
+    },
+    "Contoh" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sample"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contoh"
+          }
+        }
+      }
+    },
+    "Debug" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debug"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debug"
+          }
+        }
+      }
+    },
+    "Disematkan — aman dari pembersihan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinned — safe from clearing"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disematkan — aman dari pembersihan"
+          }
+        }
+      }
+    },
+    "Disimpan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disimpan"
+          }
+        }
+      }
+    },
+    "Ditampilkan setelah kartu dijawab. Boleh dikosongkan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown after the card is answered. May be left empty."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditampilkan setelah kartu dijawab. Boleh dikosongkan."
+          }
+        }
+      }
+    },
+    "Ditulis sendiri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typed by hand"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditulis sendiri"
+          }
+        }
+      }
+    },
+    "Dua tombol teratas menjatuhtempokan seluruh kartu lalu menjawabnya lewat ReviewService yang sama seperti sesi biasa. Tekan \"naik satu kotak\" empat kali dan semua kartu sampai kotak 5. \"Jatuh tempokan\" dipakai kalau kamu mau mencoba sesi review sungguhan lewat tombol Mulai." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The top two buttons make every card due and then answer them through the same ReviewService a real session uses. Tap \"move up one box\" four times and every card reaches box 5. \"Make everything due\" is for trying a real review session from the Start button."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dua tombol teratas menjatuhtempokan seluruh kartu lalu menjawabnya lewat ReviewService yang sama seperti sesi biasa. Tekan \"naik satu kotak\" empat kali dan semua kartu sampai kotak 5. \"Jatuh tempokan\" dipakai kalau kamu mau mencoba sesi review sungguhan lewat tombol Mulai."
+          }
+        }
+      }
+    },
+    "Edit kartu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit card"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit kartu"
+          }
+        }
+      }
+    },
+    "Ekspor semuanya ke JSON" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export everything to JSON"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekspor semuanya ke JSON"
+          }
+        }
+      }
+    },
+    "Flashcard" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flashcard"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flashcard"
+          }
+        }
+      }
+    },
+    "Format" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format"
+          }
+        }
+      }
+    },
+    "Foundation Models" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foundation Models"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foundation Models"
+          }
+        }
+      }
+    },
+    "Gagal membaca yang kamu bagikan.\nCoba lagi, ya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you shared could not be read.\nPlease try again."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gagal membaca yang kamu bagikan.\nCoba lagi, ya."
+          }
+        }
+      }
+    },
+    "Gagal mengirim notifikasi polos." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending the plain notification failed."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gagal mengirim notifikasi polos."
+          }
+        }
+      }
+    },
+    "Gagal mengirim notifikasi." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending the notification failed."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gagal mengirim notifikasi."
+          }
+        }
+      }
+    },
+    "Gagal menyimpan ke littlebrain.\nBuka apnya sekali, lalu bagikan lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving to littlebrain failed.\nOpen the app once, then share again."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gagal menyimpan ke littlebrain.\nBuka apnya sekali, lalu bagikan lagi."
+          }
+        }
+      }
+    },
+    "Hafal definisi tapi belum bisa membedakan: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knows the definition but cannot tell them apart: %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hafal definisi tapi belum bisa membedakan: %@"
+          }
+        }
+      }
+    },
+    "Hanya mengubah teks aplikasi. Kartu tetap dalam bahasa materinya, dan yang sudah dibuat tidak ditulis ulang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes the app's own text only. Cards stay in the language of their material, and existing ones are not rewritten."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanya mengubah teks aplikasi. Kartu tetap dalam bahasa materinya, dan yang sudah dibuat tidak ditulis ulang."
+          }
+        }
+      }
+    },
+    "Hapus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus"
+          }
+        }
+      }
+    },
+    "Hapus catatan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete note"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus catatan"
+          }
+        }
+      }
+    },
+    "Hapus catatan contoh" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the sample notes"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus catatan contoh"
+          }
+        }
+      }
+    },
+    "Hapus catatan ini?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this note?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus catatan ini?"
+          }
+        }
+      }
+    },
+    "Hitung skor antar catatan" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score the notes against each other"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hitung skor antar catatan"
+          }
+        }
+      }
+    },
+    "Ikuti iOS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow iOS"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikuti iOS"
+          }
+        }
+      }
+    },
+    "Ingat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remembered"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingat"
+          }
+        }
+      }
+    },
+    "Instructions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instructions"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instructions"
+          }
+        }
+      }
+    },
+    "Interval per box" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interval per box"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interval per box"
+          }
+        }
+      }
+    },
+    "Isi jawabannya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill in the answer."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isi jawabannya."
+          }
+        }
+      }
+    },
+    "Isi pertanyaannya dulu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill in the question first."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isi pertanyaannya dulu."
+          }
+        }
+      }
+    },
+    "Izin notifikasi belum diberikan." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notification permission has not been given."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izin notifikasi belum diberikan."
+          }
+        }
+      }
+    },
+    "Izin notifikasi belum diberikan. Buka Settings untuk menyalakannya." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notification permission has not been given. Open Settings to turn it on."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izin notifikasi belum diberikan. Buka Settings untuk menyalakannya."
+          }
+        }
+      }
+    },
+    "Jalankan ScheduleAgent" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run ScheduleAgent"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jalankan ScheduleAgent"
+          }
+        }
+      }
+    },
+    "Jam pengiriman" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delivery times"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jam pengiriman"
+          }
+        }
+      }
+    },
+    "Jatuh tempo" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jatuh tempo"
+          }
+        }
+      }
+    },
+    "Jatuh tempokan semua sekarang" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make everything due now"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jatuh tempokan semua sekarang"
+          }
+        }
+      }
+    },
+    "Jawab kartu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer a card"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jawab kartu"
+          }
+        }
+      }
+    },
+    "Jawab kartu apa pun, termasuk yang belum jatuh tempo. Jadwal Leitner-nya tidak bergeser." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer any card, including ones not yet due. The Leitner schedule does not move."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jawab kartu apa pun, termasuk yang belum jatuh tempo. Jadwal Leitner-nya tidak bergeser."
+          }
+        }
+      }
+    },
+    "Jawab satu kartu pilihan ganda tanpa membuka aplikasi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer one multiple choice card without opening the app."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jawab satu kartu pilihan ganda tanpa membuka aplikasi."
+          }
+        }
+      }
+    },
+    "Jawab satu kartu tanpa membuka aplikasi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer one card without opening the app."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jawab satu kartu tanpa membuka aplikasi."
+          }
+        }
+      }
+    },
+    "Jawaban" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jawaban"
+          }
+        }
+      }
+    },
+    "Jawaban benar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct answer"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jawaban benar"
+          }
+        }
+      }
+    },
+    "Jawaban yang dibuat model tidak ada di materinya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer the model wrote is not in the material"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jawaban yang dibuat model tidak ada di materinya"
+          }
+        }
+      }
+    },
+    "Jawabannya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jawabannya"
+          }
+        }
+      }
+    },
+    "Jawabannya berupa harga atau jam, dan itu bukan sesuatu yang perlu dihafal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer is a price or a time of day, which is not something worth memorising"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jawabannya berupa harga atau jam, dan itu bukan sesuatu yang perlu dihafal"
+          }
+        }
+      }
+    },
+    "Jawabannya cuma mengulang pertanyaannya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer only repeats the question"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jawabannya cuma mengulang pertanyaannya"
+          }
+        }
+      }
+    },
+    "Jawabannya: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer: %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jawabannya: %@"
+          }
+        }
+      }
+    },
+    "Jeda pengingat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause reminders"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeda pengingat"
+          }
+        }
+      }
+    },
+    "Jejak agent" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent trace"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jejak agent"
+          }
+        }
+      }
+    },
+    "Jumlah kartu" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card count"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jumlah kartu"
+          }
+        }
+      }
+    },
+    "Kalau dimatikan, panel debug dan tombol demo di halaman catatan ikut hilang, jadi app-nya persis seperti yang dipakai orang." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With this off, the debug panel and the demo buttons on a note disappear, so the app is exactly the one people use."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalau dimatikan, panel debug dan tombol demo di halaman catatan ikut hilang, jadi app-nya persis seperti yang dipakai orang."
+          }
+        }
+      }
+    },
+    "Kalau teksnya salah dengar atau kepotong, betulkan di sini lalu buat kartunya lagi. Kartu lama tetap ada — hapus yang tidak kamu pakai." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the text was misheard or cut off, fix it here and make the cards again. The old cards stay — delete the ones you do not want."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalau teksnya salah dengar atau kepotong, betulkan di sini lalu buat kartunya lagi. Kartu lama tetap ada — hapus yang tidak kamu pakai."
+          }
+        }
+      }
+    },
+    "Kalibrasi" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibration"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalibrasi"
+          }
+        }
+      }
+    },
+    "Kalibrasi & tool" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibration & tools"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalibrasi & tool"
+          }
+        }
+      }
+    },
+    "Kartu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartu"
+          }
+        }
+      }
+    },
+    "Kartu %lld dari %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card %lld of %lld"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartu %lld dari %lld"
+          }
+        }
+      }
+    },
+    "Kartu baru" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New card"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartu baru"
+          }
+        }
+      }
+    },
+    "Kartu baru selalu masuk ke kotak 1, jadi kotak ini kosong berarti belum ada kartu sama sekali. Buat dulu dari salah satu catatanmu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New cards always start in box 1, so an empty box here means there are no cards at all yet. Make some from one of your notes."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartu baru selalu masuk ke kotak 1, jadi kotak ini kosong berarti belum ada kartu sama sekali. Buat dulu dari salah satu catatanmu."
+          }
+        }
+      }
+    },
+    "Kartu bisa dibuat otomatis." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards can be made automatically."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartu bisa dibuat otomatis."
+          }
+        }
+      }
+    },
+    "Kartu hari ini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's card"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartu hari ini"
+          }
+        }
+      }
+    },
+    "Kartu ini kurang bagus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This card is not good"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartu ini kurang bagus"
+          }
+        }
+      }
+    },
+    "Kartu ini sekarang di kotak %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This card is now in box %lld."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartu ini sekarang di kotak %lld."
+          }
+        }
+      }
+    },
+    "Kartu jatuh tempo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards due"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartu jatuh tempo"
+          }
+        }
+      }
+    },
+    "Kartu naik satu kotak setiap kamu mengingatnya, dan kembali ke kotak 1 kalau lupa. Kartu tidak pernah dibuang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A card moves up one box each time you remember it, and drops back to box 1 when you forget. No card is ever thrown away."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartu naik satu kotak setiap kamu mengingatnya, dan kembali ke kotak 1 kalau lupa. Kartu tidak pernah dibuang."
+          }
+        }
+      }
+    },
+    "Kartu pindah ke sini setelah kamu mengingatnya %lld kali berturut-turut. Yang lupa kembali ke kotak 1." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Cards move here after you remember them %lld time in a row. The ones you forget go back to box 1."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Cards move here after you remember them %lld times in a row. The ones you forget go back to box 1."
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartu pindah ke sini setelah kamu mengingatnya %lld kali berturut-turut. Yang lupa kembali ke kotak 1."
+          }
+        }
+      }
+    },
+    "Kartu tetap bisa kamu buat sendiri dari halaman catatan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can still write cards yourself from the note screen."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartu tetap bisa kamu buat sendiri dari halaman catatan."
+          }
+        }
+      }
+    },
+    "Kartu tetap menunggu, cuma tidak ada yang mengingatkan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards keep waiting. Nothing will remind you."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartu tetap menunggu, cuma tidak ada yang mengingatkan."
+          }
+        }
+      }
+    },
+    "Kartunya cuma bisa dijawab ya atau tidak, jadi tidak mengukur ingatan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The card can only be answered yes or no, so it measures nothing"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartunya cuma bisa dijawab ya atau tidak, jadi tidak mengukur ingatan"
+          }
+        }
+      }
+    },
+    "Kartunya dibuat otomatis begitu disimpan — flashcard dan pilihan ganda, lewat jalur yang sama seperti materi yang kamu bagikan dari app lain." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards are made automatically the moment you save — flashcards and multiple choice, through the same path as material you share from another app."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartunya dibuat otomatis begitu disimpan — flashcard dan pilihan ganda, lewat jalur yang sama seperti materi yang kamu bagikan dari app lain."
+          }
+        }
+      }
+    },
+    "Kartunya keluar dalam bahasa yang berbeda dari catatanmu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The card came out in a different language from your note"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartunya keluar dalam bahasa yang berbeda dari catatanmu"
+          }
+        }
+      }
+    },
+    "Kartunya kurang bagus, mencoba sekali lagi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The cards were not good enough, trying once more"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartunya kurang bagus, mencoba sekali lagi"
+          }
+        }
+      }
+    },
+    "Kartunya menanyakan mana yang paling besar atau mana yang lebih cepat, dan arah perbandingan seperti itu sering terbalik" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The card asks which is largest or which is faster, and comparisons like that often come out backwards"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartunya menanyakan mana yang paling besar atau mana yang lebih cepat, dan arah perbandingan seperti itu sering terbalik"
+          }
+        }
+      }
+    },
+    "Kartunya mengulang satu sama lain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The cards repeat one another"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartunya mengulang satu sama lain"
+          }
+        }
+      }
+    },
+    "Kartunya sama dengan yang sudah kamu punya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The card is the same as one you already have"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartunya sama dengan yang sudah kamu punya"
+          }
+        }
+      }
+    },
+    "Kartunya sudah berganti. Buka aplikasi untuk melanjutkan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The card has already changed. Open the app to carry on."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartunya sudah berganti. Buka aplikasi untuk melanjutkan."
+          }
+        }
+      }
+    },
+    "Kartunya tidak dikenali. Coba jawab dari dalam aplikasi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That card was not recognised. Try answering inside the app."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartunya tidak dikenali. Coba jawab dari dalam aplikasi."
+          }
+        }
+      }
+    },
+    "Kartunya tidak lolos pemeriksaan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The cards did not pass the check"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartunya tidak lolos pemeriksaan"
+          }
+        }
+      }
+    },
+    "Kata kunci" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search term"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kata kunci"
+          }
+        }
+      }
+    },
+    "Kata yang dicari di catatan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The word to look for in your notes."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kata yang dicari di catatan."
+          }
+        }
+      }
+    },
+    "Kategori" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategori"
+          }
+        }
+      }
+    },
+    "Kenapa jawabannya begitu?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why is that the answer?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kenapa jawabannya begitu?"
+          }
+        }
+      }
+    },
+    "Kirim catatan ini ke notifikasi" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send this note to a notification"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirim catatan ini ke notifikasi"
+          }
+        }
+      }
+    },
+    "Kirim notifikasi polos" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send a plain notification"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirim notifikasi polos"
+          }
+        }
+      }
+    },
+    "Kirim notifikasi uji" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send a test notification"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirim notifikasi uji"
+          }
+        }
+      }
+    },
+    "Kotak %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Box %lld"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kotak %lld"
+          }
+        }
+      }
+    },
+    "Kotak %lld masih kosong" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Box %lld is still empty"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kotak %lld masih kosong"
+          }
+        }
+      }
+    },
+    "Lakukan sesuatu di app, lalu muat ulang." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do something in the app, then reload."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lakukan sesuatu di app, lalu muat ulang."
+          }
+        }
+      }
+    },
+    "Lama" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Took"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lama"
+          }
+        }
+      }
+    },
+    "Lanjut" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lanjut"
+          }
+        }
+      }
+    },
+    "Lanjut ke kartu berikutnya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to the next card"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lanjut ke kartu berikutnya"
+          }
+        }
+      }
+    },
+    "Latihan bebas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free practice"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latihan bebas"
+          }
+        }
+      }
+    },
+    "Latihan bebas, jadwalnya tidak bergeser." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free practice — the schedule does not move."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latihan bebas, jadwalnya tidak bergeser."
+          }
+        }
+      }
+    },
+    "Leitner" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leitner"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leitner"
+          }
+        }
+      }
+    },
+    "Lihat jawaban" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show answer"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lihat jawaban"
+          }
+        }
+      }
+    },
+    "Lihat jawaban kartu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show a card's answer"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lihat jawaban kartu"
+          }
+        }
+      }
+    },
+    "Lihat ke dalam" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look inside"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lihat ke dalam"
+          }
+        }
+      }
+    },
+    "littlebrain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "littlebrain"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "littlebrain"
+          }
+        }
+      }
+    },
+    "Log" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log"
+          }
+        }
+      }
+    },
+    "Loop 1 · tangkap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loop 1 · capture"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loop 1 · tangkap"
+          }
+        }
+      }
+    },
+    "Loop 2 — penjadwalan" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loop 2 — scheduling"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loop 2 — penjadwalan"
+          }
+        }
+      }
+    },
+    "Loop 2 · jadwal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loop 2 · schedule"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loop 2 · jadwal"
+          }
+        }
+      }
+    },
+    "Lupa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgot"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lupa"
+          }
+        }
+      }
+    },
+    "Majukan waktu 1 %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move time forward 1 %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Majukan waktu 1 %@"
+          }
+        }
+      }
+    },
+    "Maksimal %lld kartu" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "At most %lld card"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "At most %lld cards"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maksimal %lld kartu"
+          }
+        }
+      }
+    },
+    "Materi Bahasa Indonesia diterjemahkan di perangkat sebelum dibaca model, lalu kartunya kembali ke Bahasa Indonesia. Semuanya offline." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indonesian material is translated on device before the model reads it, and the cards come back in Indonesian. All of it offline."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Materi Bahasa Indonesia diterjemahkan di perangkat sebelum dibaca model, lalu kartunya kembali ke Bahasa Indonesia. Semuanya offline."
+          }
+        }
+      }
+    },
+    "Materi Indonesia ditolak model, jadi diterjemahkan ke Inggris dulu. Kartunya tetap Bahasa Indonesia. Paketnya diaktifkan lewat lembar penerjemah Apple, sekali saja, setelah itu berjalan offline." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indonesian material is refused by the model, so it is translated to English first. The cards stay Indonesian. The pack is activated through Apple's own translation sheet, once, and runs offline after that."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Materi Indonesia ditolak model, jadi diterjemahkan ke Inggris dulu. Kartunya tetap Bahasa Indonesia. Paketnya diaktifkan lewat lembar penerjemah Apple, sekali saja, setelah itu berjalan offline."
+          }
+        }
+      }
+    },
+    "Materi ini ditolak filter keamanan Apple. Kartu manual tetap bisa dipakai." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple's safety filter refused this material. Writing the cards by hand still works."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Materi ini ditolak filter keamanan Apple. Kartu manual tetap bisa dipakai."
+          }
+        }
+      }
+    },
+    "Materi yang mau disimpan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The material to save."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Materi yang mau disimpan."
+          }
+        }
+      }
+    },
+    "Materi: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material: %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Materi: %@"
+          }
+        }
+      }
+    },
+    "Membaca bahasa materi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the material's language"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membaca bahasa materi"
+          }
+        }
+      }
+    },
+    "Membaca…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membaca…"
+          }
+        }
+      }
+    },
+    "Membuat kartu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Making cards"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membuat kartu"
+          }
+        }
+      }
+    },
+    "Membuat kartu, bagian %lld dari %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Making cards, part %lld of %lld"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membuat kartu, bagian %lld dari %lld"
+          }
+        }
+      }
+    },
+    "Memeriksa kartu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking the cards"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memeriksa kartu"
+          }
+        }
+      }
+    },
+    "Memeriksa…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memeriksa…"
+          }
+        }
+      }
+    },
+    "Menambah materi sendiri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding your own material"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menambah materi sendiri"
+          }
+        }
+      }
+    },
+    "Menerjemahkan untuk model" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translating for the model"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menerjemahkan untuk model"
+          }
+        }
+      }
+    },
+    "Mengerti" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Got it"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengerti"
+          }
+        }
+      }
+    },
+    "Menghitung…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scoring…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menghitung…"
+          }
+        }
+      }
+    },
+    "Mengirim teks apa adanya ke model, tanpa terjemahan. Materi Bahasa Indonesia akan ditolak di sini — itu memang temuannya, bukan kerusakan. Pakai tombol di bagian Terjemahan untuk jalur yang sebenarnya." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sends the text to the model as it is, with no translation. Indonesian material is refused here — that is the finding, not a fault. Use the button in the Translation section for the real path."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengirim teks apa adanya ke model, tanpa terjemahan. Materi Bahasa Indonesia akan ditolak di sini — itu memang temuannya, bukan kerusakan. Pakai tombol di bagian Terjemahan untuk jalur yang sebenarnya."
+          }
+        }
+      }
+    },
+    "Model belum bisa dipakai" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model cannot be used yet"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model belum bisa dipakai"
+          }
+        }
+      }
+    },
+    "Model belum bisa membaca Bahasa Indonesia langsung, jadi materinya diterjemahkan dulu di perangkat. Tanpa paket ini, catatan Bahasa Indonesia tidak menghasilkan kartu. Cukup diunduh sekali." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model cannot read Indonesian directly, so material is translated on device first. Without this pack, Indonesian notes produce no cards. It is downloaded once."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model belum bisa membaca Bahasa Indonesia langsung, jadi materinya diterjemahkan dulu di perangkat. Tanpa paket ini, catatan Bahasa Indonesia tidak menghasilkan kartu. Cukup diunduh sekali."
+          }
+        }
+      }
+    },
+    "Model belum bisa membaca bahasa materi ini. Simpan catatannya, lalu buat kartunya sendiri." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model cannot read this material's language. Keep the note, and write the cards yourself."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model belum bisa membaca bahasa materi ini. Simpan catatannya, lalu buat kartunya sendiri."
+          }
+        }
+      }
+    },
+    "Model masih diunduh" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model is still downloading"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model masih diunduh"
+          }
+        }
+      }
+    },
+    "Model sedang menangani permintaan lain. Coba lagi sebentar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model is busy with another request. Try again shortly."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model sedang menangani permintaan lain. Coba lagi sebentar."
+          }
+        }
+      }
+    },
+    "Modelnya kehabisan ruang saat memproses catatan ini, bukan teksmu yang kepanjangan. Tap Coba lagi, atau buat kartunya sendiri lewat Tambah kartu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model ran out of room working through this note — your text is not too long. Tap Try again, or write the card yourself with Add card."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelnya kehabisan ruang saat memproses catatan ini, bukan teksmu yang kepanjangan. Tap Coba lagi, atau buat kartunya sendiri lewat Tambah kartu."
+          }
+        }
+      }
+    },
+    "Muat catatan contoh" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load the sample notes"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muat catatan contoh"
+          }
+        }
+      }
+    },
+    "Muat ulang" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reload"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muat ulang"
+          }
+        }
+      }
+    },
+    "Mulai" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mulai"
+          }
+        }
+      }
+    },
+    "Mulai review" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a review"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mulai review"
+          }
+        }
+      }
+    },
+    "Mulai review di ${applicationName}" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a review in ${applicationName}"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mulai review di ${applicationName}"
+          }
+        }
+      }
+    },
+    "muncul %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "comes back %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "muncul %@"
+          }
+        }
+      }
+    },
+    "Muncul lagi setelah %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comes back after %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muncul lagi setelah %@"
+          }
+        }
+      }
+    },
+    "Nol berarti tidak ada notifikasi sama sekali. Review tetap bisa lewat app." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zero means no notifications at all. You can still review inside the app."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nol berarti tidak ada notifikasi sama sekali. Review tetap bisa lewat app."
+          }
+        }
+      }
+    },
+    "Notifikasi" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifikasi"
+          }
+        }
+      }
+    },
+    "Notifikasi dan widget sama-sama mengambil kartu yang paling lama menunggu, jadi catatan yang baru dibuat tidak akan muncul di keduanya. Dua tombol ini mengirim kartu catatan ini sendiri." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both the notification and the widget take the cards that have waited longest, so a note you just made appears in neither. These two buttons send this note's own cards."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifikasi dan widget sama-sama mengambil kartu yang paling lama menunggu, jadi catatan yang baru dibuat tidak akan muncul di keduanya. Dua tombol ini mengirim kartu catatan ini sendiri."
+          }
+        }
+      }
+    },
+    "Notifikasi dikirim. Muncul dalam 5 detik." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notification sent. It appears in 5 seconds."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifikasi dikirim. Muncul dalam 5 detik."
+          }
+        }
+      }
+    },
+    "Notifikasi polos dikirim. Muncul dalam 5 detik." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain notification sent. It appears in 5 seconds."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifikasi polos dikirim. Muncul dalam 5 detik."
+          }
+        }
+      }
+    },
+    "Notifikasi untuk littlebrain dimatikan, jadi pengaturan di bawah ini belum berpengaruh. Nyalakan lewat Pengaturan iOS." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications for littlebrain are turned off, so the settings below do nothing yet. Turn them on in iOS Settings."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifikasi untuk littlebrain dimatikan, jadi pengaturan di bawah ini belum berpengaruh. Nyalakan lewat Pengaturan iOS."
+          }
+        }
+      }
+    },
+    "Nyalakan di Settings > Apple Intelligence & Siri, lalu kembali ke sini." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch it on in Settings > Apple Intelligence & Siri, then come back here."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyalakan di Settings > Apple Intelligence & Siri, lalu kembali ke sini."
+          }
+        }
+      }
+    },
+    "Nyalakan pengingat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on reminders"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyalakan pengingat"
+          }
+        }
+      }
+    },
+    "Opsi kartu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card options"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opsi kartu"
+          }
+        }
+      }
+    },
+    "Paket bahasa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language pack"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paket bahasa"
+          }
+        }
+      }
+    },
+    "Paket bahasa belum diunduh. Buka Pengaturan → Paket bahasa, unduh sekali, lalu coba lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The language pack is not downloaded. Open Settings → Language pack, download it once, then try again."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paket bahasa belum diunduh. Buka Pengaturan → Paket bahasa, unduh sekali, lalu coba lagi."
+          }
+        }
+      }
+    },
+    "Paket bahasanya sudah ada, layanan terjemahan yang belum siap. Tunggu sebentar lalu coba lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The pack is there; the translation service is not ready. Wait a moment and try again."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paket bahasanya sudah ada, layanan terjemahan yang belum siap. Tunggu sebentar lalu coba lagi."
+          }
+        }
+      }
+    },
+    "Paket Indonesia" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indonesian pack"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paket Indonesia"
+          }
+        }
+      }
+    },
+    "Paketnya sudah ada di perangkat, layanan terjemahannya yang belum siap. Ini biasa terjadi sesaat setelah app dipasang ulang, dan hilang sendiri. Tidak perlu mengunduh apa pun." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The pack is already on the device; the translation service is not ready yet. This is normal shortly after reinstalling, and it clears on its own. There is nothing to download."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paketnya sudah ada di perangkat, layanan terjemahannya yang belum siap. Ini biasa terjadi sesaat setelah app dipasang ulang, dan hilang sendiri. Tidak perlu mengunduh apa pun."
+          }
+        }
+      }
+    },
+    "Panel debug" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debug panel"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panel debug"
+          }
+        }
+      }
+    },
+    "Pasang riwayat 4 minggu" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install 4 weeks of history"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasang riwayat 4 minggu"
+          }
+        }
+      }
+    },
+    "Pasangan" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pair"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasangan"
+          }
+        }
+      }
+    },
+    "Pengaturan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengaturan"
+          }
+        }
+      }
+    },
+    "Pengembangan" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Development"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengembangan"
+          }
+        }
+      }
+    },
+    "Pengingat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengingat"
+          }
+        }
+      }
+    },
+    "Pengingat %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder %lld"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengingat %lld"
+          }
+        }
+      }
+    },
+    "Pengingat belum dinyalakan, jadi kartunya menunggu tanpa ada yang memberitahumu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders are off, so your cards wait with nothing to tell you about them."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengingat belum dinyalakan, jadi kartunya menunggu tanpa ada yang memberitahumu."
+          }
+        }
+      }
+    },
+    "Pengingat per hari: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders per day: %lld"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengingat per hari: %lld"
+          }
+        }
+      }
+    },
+    "Penjelasan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explanation"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penjelasan"
+          }
+        }
+      }
+    },
+    "Penyimpanan tidak bisa dibuka" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storage could not be opened"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penyimpanan tidak bisa dibuka"
+          }
+        }
+      }
+    },
+    "Per sesi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per session"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per sesi"
+          }
+        }
+      }
+    },
+    "Perangkat ini belum mendukung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device does not support it"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat ini belum mendukung"
+          }
+        }
+      }
+    },
+    "Periksa lagi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check again"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periksa lagi"
+          }
+        }
+      }
+    },
+    "Pertanyaan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Question"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pertanyaan"
+          }
+        }
+      }
+    },
+    "Pertanyaannya menanyakan berapa, tapi jawabannya nama sebuah istilah, bukan angka" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The question asks how many, but the answer is the name of a term rather than a number"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pertanyaannya menanyakan berapa, tapi jawabannya nama sebuah istilah, bukan angka"
+          }
+        }
+      }
+    },
+    "Pertanyaannya terlalu panjang untuk muat di notifikasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The question is too long to fit in a notification"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pertanyaannya terlalu panjang untuk muat di notifikasi"
+          }
+        }
+      }
+    },
+    "Pilih jawaban kartu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a card's answer"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilih jawaban kartu"
+          }
+        }
+      }
+    },
+    "Pilihan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilihan"
+          }
+        }
+      }
+    },
+    "Pilihan %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option %lld"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilihan %lld"
+          }
+        }
+      }
+    },
+    "Pilihan ganda" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multiple choice"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilihan ganda"
+          }
+        }
+      }
+    },
+    "Pilihan ganda · %lld opsi" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Multiple choice · %lld option"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Multiple choice · %lld options"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilihan ganda · %lld opsi"
+          }
+        }
+      }
+    },
+    "Pilihan gandanya tidak lengkap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The multiple choice is incomplete"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilihan gandanya tidak lengkap"
+          }
+        }
+      }
+    },
+    "Reset semua ke box 1" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset everything to box 1"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset semua ke box 1"
+          }
+        }
+      }
+    },
+    "Review" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review"
+          }
+        }
+      }
+    },
+    "Ringkas langsung" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summarise directly"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ringkas langsung"
+          }
+        }
+      }
+    },
+    "Ringkasan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summary"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ringkasan"
+          }
+        }
+      }
+    },
+    "Ringkasanmu sendiri. Ini yang dipakai sebagai nama materi di bawah pertanyaan, dan membuat kartu lagi tidak akan menimpanya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own summary. It is what names the material under a question, and making cards again will not overwrite it."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ringkasanmu sendiri. Ini yang dipakai sebagai nama materi di bawah pertanyaan, dan membuat kartu lagi tidak akan menimpanya."
+          }
+        }
+      }
+    },
+    "Salin %lld baris" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Copy %lld line"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Copy %lld lines"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salin %lld baris"
+          }
+        }
+      }
+    },
+    "Screenshot" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshot"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshot"
+          }
+        }
+      }
+    },
+    "Sebagian materi tidak terbaca" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some material could not be read"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sebagian materi tidak terbaca"
+          }
+        }
+      }
+    },
+    "Sedang bersiap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedang bersiap"
+          }
+        }
+      }
+    },
+    "Sedang membuat kartu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Making cards"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedang membuat kartu"
+          }
+        }
+      }
+    },
+    "Sedang membuat kartu · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Making cards · %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedang membuat kartu · %@"
+          }
+        }
+      }
+    },
+    "Sedang meringkas…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summarising…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedang meringkas…"
+          }
+        }
+      }
+    },
+    "Sedikit interupsi, tapi tiap interupsi boleh panjang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fewer interruptions, but each one can run longer."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedikit interupsi, tapi tiap interupsi boleh panjang."
+          }
+        }
+      }
+    },
+    "Sejak %lld menit terakhir. Log aplikasi ini tidak pernah memuat isi catatan atau teks kartu — hanya ID, jumlah, dan panjang (16)." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "From the last %lld minute. This app's log never carries note content or card text — only IDs, counts and lengths (16)."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "From the last %lld minutes. This app's log never carries note content or card text — only IDs, counts and lengths (16)."
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sejak %lld menit terakhir. Log aplikasi ini tidak pernah memuat isi catatan atau teks kartu — hanya ID, jumlah, dan panjang (16)."
+          }
+        }
+      }
+    },
+    "Selesai" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selesai"
+          }
+        }
+      }
+    },
+    "Selesai mengetik" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done typing"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selesai mengetik"
+          }
+        }
+      }
+    },
+    "Selesai. Jawabanmu tersimpan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done. Your answers are saved."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selesai. Jawabanmu tersimpan."
+          }
+        }
+      }
+    },
+    "Sematkan untuk demo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin for the demo"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sematkan untuk demo"
+          }
+        }
+      }
+    },
+    "Semua kartu naik satu kotak" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move every card up one box"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semua kartu naik satu kotak"
+          }
+        }
+      }
+    },
+    "Semua kartu turun ke kotak 1" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send every card back to box 1"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semua kartu turun ke kotak 1"
+          }
+        }
+      }
+    },
+    "Semua pilihan harus terisi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every option must be filled in."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semua pilihan harus terisi."
+          }
+        }
+      }
+    },
+    "Semua tersaring Verifier: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All filtered out by the Verifier: %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semua tersaring Verifier: %@"
+          }
+        }
+      }
+    },
+    "Sesi selesai" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session finished"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesi selesai"
+          }
+        }
+      }
+    },
+    "siap direview" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ready to review"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "siap direview"
+          }
+        }
+      }
+    },
+    "Siapkan 12 kartu jatuh tempo" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up 12 due cards"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siapkan 12 kartu jatuh tempo"
+          }
+        }
+      }
+    },
+    "Simpan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simpan"
+          }
+        }
+      }
+    },
+    "Simpan catatan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save a note"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simpan catatan"
+          }
+        }
+      }
+    },
+    "Simpan catatan di ${applicationName}" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save a note in ${applicationName}"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simpan catatan di ${applicationName}"
+          }
+        }
+      }
+    },
+    "Simpan sebuah catatan, dan jejak pemrosesannya muncul di sini." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save a note, and the trace of how it was processed appears here."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simpan sebuah catatan, dan jejak pemrosesannya muncul di sini."
+          }
+        }
+      }
+    },
+    "Simpan teks sebagai catatan baru. Kartunya dibuat saat littlebrain dibuka." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save text as a new note. The cards are made when littlebrain is opened."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simpan teks sebagai catatan baru. Kartunya dibuat saat littlebrain dibuka."
+          }
+        }
+      }
+    },
+    "Sisanya melebihi batas %lld kartu per catatan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rest went over the limit of %lld cards per note"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisanya melebihi batas %lld kartu per catatan"
+          }
+        }
+      }
+    },
+    "Skala" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scale"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skala"
+          }
+        }
+      }
+    },
+    "Skala waktu" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time scale"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skala waktu"
+          }
+        }
+      }
+    },
+    "Skenario demo" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo scenarios"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skenario demo"
+          }
+        }
+      }
+    },
+    "Skor" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skor"
+          }
+        }
+      }
+    },
+    "Status" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
+          }
+        }
+      }
+    },
+    "Sudah semua" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All done"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sudah semua"
+          }
+        }
+      }
+    },
+    "Sumber" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sumber"
+          }
+        }
+      }
+    },
+    "Tadi kamu ingat jawabannya?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Did you remember the answer?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tadi kamu ingat jawabannya?"
+          }
+        }
+      }
+    },
+    "Tambah kartu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add card"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tambah kartu"
+          }
+        }
+      }
+    },
+    "Tampilan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tampilan"
+          }
+        }
+      }
+    },
+    "Tampilkan catatan ini di widget" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show this note on the widget"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tampilkan catatan ini di widget"
+          }
+        }
+      }
+    },
+    "Tampilkan jawaban kartu yang sedang ada di widget." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the answer to the card currently on the widget."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tampilkan jawaban kartu yang sedang ada di widget."
+          }
+        }
+      }
+    },
+    "Tandai jawaban benar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as the correct answer"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tandai jawaban benar"
+          }
+        }
+      }
+    },
+    "Tandai satu jawaban benar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark one correct answer."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tandai satu jawaban benar."
+          }
+        }
+      }
+    },
+    "Tandai satu jawaban benar. Pilihan salah sebaiknya diambil dari konsep lain di materi yang sama, bukan dikarang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark one correct answer. Wrong options work best taken from other concepts in the same material rather than invented."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tandai satu jawaban benar. Pilihan salah sebaiknya diambil dari konsep lain di materi yang sama, bukan dikarang."
+          }
+        }
+      }
+    },
+    "Tanpa catatan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No note"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanpa catatan"
+          }
+        }
+      }
+    },
+    "tanpa tool — dihitung di kode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no tools — computed in code"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tanpa tool — dihitung di kode"
+          }
+        }
+      }
+    },
+    "Teks" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teks"
+          }
+        }
+      }
+    },
+    "Teks asli" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original text"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teks asli"
+          }
+        }
+      }
+    },
+    "Teks dibagikan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared text"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teks dibagikan"
+          }
+        }
+      }
+    },
+    "Teksnya kosong" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The text is empty"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teksnya kosong"
+          }
+        }
+      }
+    },
+    "Teksnya kosong. Coba salin materinya dulu, lalu ulangi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The text is empty. Copy the material first, then try again."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teksnya kosong. Coba salin materinya dulu, lalu ulangi."
+          }
+        }
+      }
+    },
+    "Tempel atau tulis materinya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste or type the material"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempel atau tulis materinya"
+          }
+        }
+      }
+    },
+    "Tercatat. Kartunya kembali ke kotak satu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded. The card goes back to box one."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tercatat. Kartunya kembali ke kotak satu."
+          }
+        }
+      }
+    },
+    "Tercatat. Kartunya naik satu kotak." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded. The card moves up one box."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tercatat. Kartunya naik satu kotak."
+          }
+        }
+      }
+    },
+    "Terjemahan" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translation"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terjemahan"
+          }
+        }
+      }
+    },
+    "Terpasang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installed"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terpasang"
+          }
+        }
+      }
+    },
+    "Tersalin" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tersalin"
+          }
+        }
+      }
+    },
+    "Tersimpan di littlebrain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved to littlebrain"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tersimpan di littlebrain"
+          }
+        }
+      }
+    },
+    "Tersimpan. Kartunya dibuat begitu littlebrain terbuka." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved. The cards are made as soon as littlebrain opens."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tersimpan. Kartunya dibuat begitu littlebrain terbuka."
+          }
+        }
+      }
+    },
+    "Tiap tombol memasang ulang riwayat empat minggu lalu menyusun keadaan yang dibutuhkan skenarionya, jadi bisa ditekan berkali-kali dan hasilnya sama. Setelah itu jalankan ScheduleAgent di atas, dan bandingkan dengan kalimat harapan yang muncul." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each button reinstalls four weeks of history and then builds the state its scenario needs, so pressing it repeatedly gives the same result. Then run ScheduleAgent above and compare with the expectation shown."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiap tombol memasang ulang riwayat empat minggu lalu menyusun keadaan yang dibutuhkan skenarionya, jadi bisa ditekan berkali-kali dan hasilnya sama. Setelah itu jalankan ScheduleAgent di atas, dan bandingkan dengan kalimat harapan yang muncul."
+          }
+        }
+      }
+    },
+    "Tiap tool dipanggil sendiri dengan catatan pertama sebagai masukan, persis seperti yang akan dilakukan agent nanti." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each tool is called on its own with the first note as input, exactly as the agent will call it later."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiap tool dipanggil sendiri dengan catatan pertama sebagai masukan, persis seperti yang akan dilakukan agent nanti."
+          }
+        }
+      }
+    },
+    "Tidak ada catatan yang cocok dengan \"%@\"." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No notes match \"%@\"."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada catatan yang cocok dengan \"%@\"."
+          }
+        }
+      }
+    },
+    "Tidak ada hasil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No results"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada hasil"
+          }
+        }
+      }
+    },
+    "Tidak ada kartu di notifikasi ini. Buka littlebrain untuk review." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no cards in this notification. Open littlebrain to review."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada kartu di notifikasi ini. Buka littlebrain untuk review."
+          }
+        }
+      }
+    },
+    "Tidak ada kartu yang dijawab." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cards were answered."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada kartu yang dijawab."
+          }
+        }
+      }
+    },
+    "Tidak ada teks yang bisa disimpan.\nBlok teksnya dulu, lalu bagikan lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no text to save.\nSelect the text first, then share it again."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada teks yang bisa disimpan.\nBlok teksnya dulu, lalu bagikan lagi."
+          }
+        }
+      }
+    },
+    "Tidak ada teks yang terbaca di gambar itu.\nCoba screenshot yang tulisannya lebih besar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No text could be read in that image.\nTry a screenshot with larger writing."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada teks yang terbaca di gambar itu.\nCoba screenshot yang tulisannya lebih besar."
+          }
+        }
+      }
+    },
+    "Tidak ada yang dipilih." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was chosen."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada yang dipilih."
+          }
+        }
+      }
+    },
+    "Tidak didukung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not supported"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak didukung"
+          }
+        }
+      }
+    },
+    "Tidak dijadikan kartu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not turned into cards"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak dijadikan kartu"
+          }
+        }
+      }
+    },
+    "Tool" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tools"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tool"
+          }
+        }
+      }
+    },
+    "Topik bermasalah: %@ — seluruh kartunya diturunkan" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Troubled topic: %@ — all of its cards moved down"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Topik bermasalah: %@ — seluruh kartunya diturunkan"
+          }
+        }
+      }
+    },
+    "Tulis catatan sendiri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write a note yourself"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tulis catatan sendiri"
+          }
+        }
+      }
+    },
+    "Tunda kartu ini seminggu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snooze this card for a week"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunda kartu ini seminggu"
+          }
+        }
+      }
+    },
+    "Tunggu unduhannya selesai, lalu coba lagi. Sementara itu kartu manual tetap bisa dipakai." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait for the download to finish and try again. Writing cards by hand works in the meantime."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunggu unduhannya selesai, lalu coba lagi. Sementara itu kartu manual tetap bisa dipakai."
+          }
+        }
+      }
+    },
+    "Tutup" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutup"
+          }
+        }
+      }
+    },
+    "Tutup hasil jawaban dan tampilkan kartu berikutnya di widget." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close the result and show the next card on the widget."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutup hasil jawaban dan tampilkan kartu berikutnya di widget."
+          }
+        }
+      }
+    },
+    "Uji alur materi Indonesia" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test the Indonesian path"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uji alur materi Indonesia"
+          }
+        }
+      }
+    },
+    "Uji Leitner" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leitner test"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uji Leitner"
+          }
+        }
+      }
+    },
+    "Unduh paket bahasa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download language pack"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unduh paket bahasa"
+          }
+        }
+      }
+    },
+    "Untuk tiap catatan yang diproses: berapa kartu diusulkan, berapa yang lolos pemeriksaan, dan berapa lama." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For each note processed: how many cards were proposed, how many passed the check, and how long it took."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untuk tiap catatan yang diproses: berapa kartu diusulkan, berapa yang lolos pemeriksaan, dan berapa lama."
+          }
+        }
+      }
+    },
+    "Yang polos tidak memakai kategori kartu sama sekali, jadi tidak melibatkan extension. Dipakai untuk memisahkan mana yang bermasalah." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The plain one uses no card category at all, so no extension is involved. It is there to tell the two apart."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yang polos tidak memakai kategori kartu sama sekali, jadi tidak melibatkan extension. Dipakai untuk memisahkan mana yang bermasalah."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

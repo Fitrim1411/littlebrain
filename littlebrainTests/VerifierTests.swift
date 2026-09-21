@@ -845,8 +845,11 @@ struct VerifierTests {
     @Test func everyRejectionNamesACauseAndAWayForward() {
         for reason in Verifier.Rejection.allCases {
             let message = CaptureAgent.Outcome.allRejected(reason).message
-            #expect(message.contains("Tambah kartu"), "\(reason) tidak menawarkan jalan keluar")
-            #expect(message.contains("tetap tersimpan"), "\(reason) tidak bilang catatannya selamat")
+            // Against the sentence itself, not a word inside it: the copy is
+            // translated now, and matching "Tambah kartu" would only pass on
+            // a device set to Indonesian.
+            #expect(message.hasSuffix(CaptureAgent.Outcome.wayForward),
+                    "\(reason) tidak menawarkan jalan keluar")
             #expect(!message.hasPrefix("."), "\(reason) tidak menyebut sebabnya")
         }
     }
@@ -857,7 +860,7 @@ struct VerifierTests {
     @Test func theListRowGetsTheCauseWithoutTheInstruction() {
         for reason in Verifier.Rejection.allCases {
             let outcome = CaptureAgent.Outcome.allRejected(reason)
-            #expect(!outcome.shortMessage.contains("Tambah kartu"))
+            #expect(!outcome.shortMessage.contains(CaptureAgent.Outcome.wayForward))
             #expect(outcome.shortMessage.count < outcome.message.count)
             #expect(outcome.message.hasPrefix(outcome.shortMessage), "sebabnya harus sama persis di dua tempat")
         }
@@ -866,7 +869,8 @@ struct VerifierTests {
     /// Even when the cause cannot be named — no rejection was recorded at all
     /// — the way forward still is.
     @Test func anUnknownCauseStillOffersTheWayForward() {
-        #expect(CaptureAgent.Outcome.allRejected(nil).message.contains("Tambah kartu"))
+        #expect(CaptureAgent.Outcome.allRejected(nil).message
+            .hasSuffix(CaptureAgent.Outcome.wayForward))
     }
 
     /// The reason reported is the one that did the most damage, not whichever

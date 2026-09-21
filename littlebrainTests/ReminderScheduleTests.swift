@@ -125,13 +125,8 @@ struct ReminderScheduleTests {
     /// so a single "Don't Allow" ended the review loop permanently and in
     /// silence (20).
     @Test func aDeniedPermissionSendsTheUserToSettings() {
-        let permission = NotificationService.permission(for: .denied)
-        #expect(permission != .granted)
-        if case .mustOpenSettings(let message) = permission {
-            #expect(!message.isEmpty)
-        } else {
-            Issue.record("izin ditolak harus mengarahkan ke Pengaturan iOS")
-        }
+        // Comparable outright now that the case carries no message.
+        #expect(NotificationService.permission(for: .denied) == .mustOpenSettings)
     }
 
     /// iOS has not been asked yet, so the app can still ask in place rather
@@ -154,9 +149,11 @@ struct ReminderScheduleTests {
         }
     }
 
-    @Test func onlyTheBrokenStatesCarryAMessage() {
-        #expect(NotificationService.permission(for: .authorized).message == nil)
-        #expect(NotificationService.permission(for: .denied).message != nil)
-        #expect(NotificationService.permission(for: .notDetermined).message != nil)
+    /// `.granted` is what the settings screen reads as "say nothing", so it is
+    /// the only status that must not produce a warning section.
+    @Test func onlyTheBrokenStatesWarn() {
+        #expect(NotificationService.permission(for: .authorized) == .granted)
+        #expect(NotificationService.permission(for: .denied) != .granted)
+        #expect(NotificationService.permission(for: .notDetermined) != .granted)
     }
 }

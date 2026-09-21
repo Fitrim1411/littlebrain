@@ -47,7 +47,9 @@ struct ReviewView: View {
                     finished
                 }
             }
-            .navigationTitle(index < cards.count ? "Kartu \(index + 1) dari \(cards.count)" : "Selesai")
+            .navigationTitle(index < cards.count
+                             ? Text("Kartu \(index + 1) dari \(cards.count)")
+                             : Text("Selesai"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -198,10 +200,11 @@ struct ReviewView: View {
             let correct = chosen == card.answer
             VStack(alignment: .leading, spacing: 12) {
                 // Icon and words, never colour alone (15J.3).
-                Label(
-                    correct ? "Benar" : "Belum tepat",
-                    systemImage: correct ? "checkmark.circle.fill" : "xmark.circle.fill"
-                )
+                Label {
+                    Text(correct ? "Benar" : "Belum tepat")
+                } icon: {
+                    Image(systemName: correct ? "checkmark.circle.fill" : "xmark.circle.fill")
+                }
                 .font(.headline)
                 .foregroundStyle(correct ? Color.green : Color.orange)
 
@@ -213,9 +216,9 @@ struct ReviewView: View {
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
-                Text(isScheduled
-                     ? "Kartu ini sekarang di kotak \(card.leitnerBox)."
-                     : "Latihan bebas, jadwalnya tidak bergeser.")
+                (isScheduled
+                 ? Text("Kartu ini sekarang di kotak \(card.leitnerBox).")
+                 : Text("Latihan bebas, jadwalnya tidak bergeser."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
@@ -311,7 +314,7 @@ struct ReviewView: View {
         }
     }
 
-    private var summary: String {
+    private var summary: LocalizedStringKey {
         guard remembered + forgot > 0 else { return "Tidak ada kartu yang dijawab." }
         guard forgot > 0 else { return "\(remembered) kartu diingat. Semuanya naik satu kotak." }
         return "\(remembered) diingat, \(forgot) lupa. Yang lupa kembali ke kotak 1 dan muncul lagi besok."

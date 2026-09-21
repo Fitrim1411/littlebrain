@@ -48,6 +48,33 @@ nonisolated enum ReviewSettings {
         set { AppGroup.defaults?.set(newValue, forKey: Key.isPaused) }
     }
 
+    /// Which language the interface is drawn in. Unlike the keys above this
+    /// one is not private: `@AppStorage` needs the literal key to observe it,
+    /// so a change here redraws the app without a relaunch.
+    static let interfaceLanguageKey = "interfaceLanguage"
+
+    /// An unreadable or absent value means the user never chose, which is
+    /// `.system` — the same answer as a fresh install.
+    static var interfaceLanguage: InterfaceLanguage {
+        get {
+            guard let raw = AppGroup.defaults?.string(forKey: interfaceLanguageKey) else { return .system }
+            return InterfaceLanguage(rawValue: raw) ?? .system
+        }
+        set { AppGroup.defaults?.set(newValue.rawValue, forKey: interfaceLanguageKey) }
+    }
+
+    /// Whether the debug panel and the demo buttons on a note are showing.
+    ///
+    /// `#if DEBUG` already keeps them out of a release build; this keeps them
+    /// out of a demo. Off by default, so the app a stranger picks up is the
+    /// one without them.
+    static let debugToolsKey = "debugToolsEnabled"
+
+    static var debugToolsEnabled: Bool {
+        get { AppGroup.defaults?.bool(forKey: debugToolsKey) ?? false }
+        set { AppGroup.defaults?.set(newValue, forKey: debugToolsKey) }
+    }
+
     static let defaultHours = [12, 18, 21, 9, 15]
 
     /// The hours actually in use, earliest first.

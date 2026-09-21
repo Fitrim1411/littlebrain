@@ -15,6 +15,14 @@ struct NoteDetailView: View {
     /// Shared by both text fields on purpose. Which one is being typed in
     /// does not matter here — the only thing the toolbar does is let go.
     @FocusState private var isTyping: Bool
+    @Environment(\.locale) private var locale
+    #if DEBUG
+    /// What the last demo send reported, so a refused permission says so
+    /// instead of the button doing nothing.
+    @State private var notificationResult: String?
+    @AppStorage(ReviewSettings.debugToolsKey, store: AppGroup.defaults)
+    private var debugToolsEnabled = false
+    #endif
     private var coordinator: CaptureCoordinator { .shared }
 
     var body: some View {
@@ -96,8 +104,11 @@ struct NoteDetailView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 6) {
                             ProgressView().controlSize(.mini)
-                            Text(coordinator.progress(for: note.id)?.label
-                                 ?? "Sedang membuat kartu")
+                            if let step = coordinator.progress(for: note.id)?.label {
+                                Text(step)
+                            } else {
+                                Text("Sedang membuat kartu")
+                            }
                         }
                         if let progress = coordinator.progress(for: note.id) {
                             ProgressView(value: progress.fraction)
@@ -111,10 +122,11 @@ struct NoteDetailView: View {
                     Button {
                         coordinator.retry(noteID: note.id, container: context.container)
                     } label: {
-                        Label(
-                            note.cards.isEmpty ? "Coba buat lagi" : "Buat kartu lagi",
-                            systemImage: "arrow.clockwise"
-                        )
+                        Label {
+                            Text(note.cards.isEmpty ? "Coba buat lagi" : "Buat kartu lagi")
+                        } icon: {
+                            Image(systemName: "arrow.clockwise")
+                        }
                     }
                 }
             }
@@ -137,9 +149,45 @@ struct NoteDetailView: View {
                 Text("Kalau teksnya salah dengar atau kepotong, betulkan di sini lalu buat kartunya lagi. Kartu lama tetap ada — hapus yang tidak kamu pakai.")
             }
 
+            #if DEBUG
+            // A reminder carries the cards that are most overdue, and a note
+            // made a minute ago is the least overdue there is — so the note
+            // you just made is exactly the one that never reaches the banner.
+            // These send this note's own cards, for showing the thing rather
+            // than waiting for it. Hidden unless the debug tools are switched
+            // on in Settings, so a demo does not carry them.
+            if debugToolsEnabled {
+                Section {
+                    Button("Kirim catatan ini ke notifikasi") {
+                        Task {
+                            notificationResult = await NotificationService
+                                .sendTestReminder(cards: sortedCards)
+                        }
+                    }
+                    .disabled(note.cards.isEmpty)
+                    Button("Tampilkan catatan ini di widget") {
+                        notificationResult = NotificationService.showOnWidget(cards: sortedCards)
+                    }
+                    .disabled(note.cards.isEmpty)
+                } header: {
+                    Text("Pengembangan")
+                } footer: {
+                    if let notificationResult {
+                        Text(notificationResult)
+                    } else {
+                        Text("Notifikasi dan widget sama-sama mengambil kartu yang paling lama menunggu, jadi catatan yang baru dibuat tidak akan muncul di keduanya. Dua tombol ini mengirim kartu catatan ini sendiri.")
+                    }
+                }
+            }
+            #endif
+
             Section("Sumber") {
-                LabeledContent("Asal", value: sourceLabel)
-                LabeledContent("Disimpan", value: note.createdAt.formatted(date: .abbreviated, time: .shortened))
+                LabeledContent("Asal") { Text(sourceLabel) }
+                LabeledContent("Disimpan") {
+                    Text(note.createdAt.formatted(
+                        Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)
+                    ))
+                }
                 if let url = note.sourceURL {
                     Link(destination: url) {
                         Text(url.absoluteString)
@@ -206,7 +254,7 @@ struct NoteDetailView: View {
         note.cards.sorted { ($0.leitnerBox, $0.question) < ($1.leitnerBox, $1.question) }
     }
 
-    private var sourceLabel: String {
+    private var sourceLabel: LocalizedStringKey {
         switch note.sourceType {
         case .screenshot: return "Screenshot"
         case .text: return "Teks dibagikan"
@@ -252,7 +300,10 @@ private struct CardRow: View {
     }
 
     private var subtitle: String {
-        let format = card.format == .flashcard ? "Flashcard" : "Pilihan ganda"
+        // Only the format name is words; the rest is a number and a separator.
+        let format: String = card.format == .flashcard
+            ? .inAppLanguage("Flashcard")
+            : .inAppLanguage("Pilihan ganda")
         return "\(format) · box \(card.leitnerBox)"
     }
 }

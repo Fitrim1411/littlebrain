@@ -17,6 +17,17 @@ struct SettingsView: View {
     @State private var deliveryHours = ReviewSettings.deliveryHours
     @State private var isPaused = ReviewSettings.isPaused
 
+    /// The same key the app root observes, so picking here redraws everything
+    /// at once. Only the app's own text moves — cards keep the language of the
+    /// material they came from.
+    @AppStorage(ReviewSettings.interfaceLanguageKey, store: AppGroup.defaults)
+    private var interfaceLanguage: InterfaceLanguage = .system
+
+    #if DEBUG
+    @AppStorage(ReviewSettings.debugToolsKey, store: AppGroup.defaults)
+    private var debugToolsEnabled = false
+    #endif
+
     /// Nil until read, so nothing flashes a warning it may take back. Re-read
     /// when the app comes forward: the usual way this changes is the user
     /// leaving for the Settings app and coming back.
@@ -40,14 +51,16 @@ struct SettingsView: View {
             // settled. Placed here rather than in `ReviewView` because that
             // screen only ever offers it once, before iOS has been asked —
             // and the state worth warning about is the one that comes after.
-            if let permission, let message = permission.message {
+            if let permission, permission != .granted {
                 Section {
-                    Text(message)
-                        .font(.callout)
                     switch permission {
                     case .canAsk:
+                        Text("Pengingat belum dinyalakan, jadi kartunya menunggu tanpa ada yang memberitahumu.")
+                            .font(.callout)
                         Button("Nyalakan pengingat") { Task { await ask() } }
                     case .mustOpenSettings:
+                        Text("Notifikasi untuk littlebrain dimatikan, jadi pengaturan di bawah ini belum berpengaruh. Nyalakan lewat Pengaturan iOS.")
+                            .font(.callout)
                         // iOS will not show the prompt a second time, so the
                         // Settings app is the only way back.
                         if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -115,6 +128,27 @@ struct SettingsView: View {
             }
 
             Section {
+                Picker("Bahasa tampilan", selection: $interfaceLanguage) {
+                    Text("Ikuti iOS").tag(InterfaceLanguage.system)
+                    // Verbatim: a language names itself the same way whichever
+                    // language is currently showing.
+                    Text(verbatim: "Bahasa Indonesia").tag(InterfaceLanguage.indonesian)
+                    Text(verbatim: "English").tag(InterfaceLanguage.english)
+                }
+                .onChange(of: interfaceLanguage) { _, _ in
+                    // A reminder's text is written when it is scheduled, not
+                    // when it fires, so the banners iOS is already holding
+                    // still carry the old language until they are rebuilt.
+                    applyToReminders()
+                    WidgetRefresh.reload()
+                }
+            } header: {
+                Text("Tampilan")
+            } footer: {
+                Text("Hanya mengubah teks aplikasi. Kartu tetap dalam bahasa materinya, dan yang sudah dibuat tidak ditulis ulang.")
+            }
+
+            Section {
                 LabeledContent("Bahasa Indonesia") {
                     switch translationReadiness {
                     case .installed:
@@ -173,12 +207,19 @@ struct SettingsView: View {
             }
 
             #if DEBUG
-            Section("Pengembangan") {
-                NavigationLink {
-                    DebugPanelView()
-                } label: {
-                    Label("Panel debug", systemImage: "hammer")
+            Section {
+                Toggle("Alat debug", isOn: $debugToolsEnabled)
+                if debugToolsEnabled {
+                    NavigationLink {
+                        DebugPanelView()
+                    } label: {
+                        Label("Panel debug", systemImage: "hammer")
+                    }
                 }
+            } header: {
+                Text("Pengembangan")
+            } footer: {
+                Text("Kalau dimatikan, panel debug dan tombol demo di halaman catatan ikut hilang, jadi app-nya persis seperti yang dipakai orang.")
             }
             #endif
         }

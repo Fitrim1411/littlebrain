@@ -17,6 +17,12 @@ struct littlebrainApp: App {
     /// weak reference to its delegate.
     private let notificationDelegate = NotificationDelegate()
 
+    /// Read straight out of the App Group rather than passed down, so the
+    /// picker in Settings and this root are looking at one value. Changing it
+    /// redraws the whole tree; nothing has to be relaunched.
+    @AppStorage(ReviewSettings.interfaceLanguageKey, store: AppGroup.defaults)
+    private var interfaceLanguage: InterfaceLanguage = .system
+
     init() {
         // The same container the App Intents read from. Two containers onto
         // one file would each hold their own cache, and a note saved by Siri
@@ -41,13 +47,18 @@ struct littlebrainApp: App {
 
     var body: some Scene {
         WindowGroup {
-            switch container {
-            case .success(let container):
-                RootView()
-                    .modelContainer(container)
-            case .failure(let error):
-                StorageErrorView(error: error)
+            // Wrapped so the locale lands on both branches: the failure screen
+            // is text too, and it is the one screen a confused user reads.
+            Group {
+                switch container {
+                case .success(let container):
+                    RootView()
+                        .modelContainer(container)
+                case .failure(let error):
+                    StorageErrorView(error: error)
+                }
             }
+            .environment(\.locale, interfaceLanguage.locale)
         }
     }
 }

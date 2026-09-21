@@ -176,8 +176,8 @@ struct ScheduleAgent {
     /// its own words, and this keeps the two from disagreeing silently.
     static let reasonLanguage = Locale.Language(identifier: "id")
 
-    static let dueReason = "Jatuh tempo hari ini."
-    static let fallbackReason = "Dipilih menurut urutan jatuh tempo."
+    static var dueReason: String { .inAppLanguage("Jatuh tempo hari ini.") }
+    static var fallbackReason: String { .inAppLanguage("Dipilih menurut urutan jatuh tempo.") }
 
     /// Leitner order — what the app did before this agent existed. Not so much
     /// an error path as the floor underneath one.
@@ -258,8 +258,8 @@ struct ScheduleAgent {
                 cardsKept: plan.cards.count,
                 instructionsVersion: AgentInstructions.version(of: "schedule"),
                 outcome: plan.isEmpty
-                    ? "Tidak ada yang dipilih dari \(dueCount) kartu"
-                    : "\(plan.cards.count) dari \(dueCount) kartu dipilih",
+                    ? .inAppLanguage("Tidak ada yang dipilih dari \(dueCount) kartu")
+                    : .inAppLanguage("\(plan.cards.count) dari \(dueCount) kartu dipilih"),
                 reasons: plan.reasons
             ),
             context: ModelContext(container)
@@ -456,9 +456,16 @@ enum SchedulePlan {
         // Through `TimeScale`, like the arithmetic above it: in debug mode a
         // unit is a minute, and "82 hari" for a note saved an hour ago is a
         // sentence the user has every reason to disbelieve.
-        let wait = waited > 0 ? ", menunggu \(waited) \(TimeScale.current.unitName)" : ""
-        let topic = card.topic.isEmpty ? "" : ", topik \(card.topic)"
-        return "Kotak \(card.leitnerBox)\(wait)\(topic)."
+        // One key per unit rather than `unitName` spliced in, so English can
+        // say "1 day" and "3 days" — a spliced word cannot take a plural.
+        let wait: String
+        switch (waited > 0, TimeScale.current) {
+        case (false, _): wait = ""
+        case (true, .production): wait = .inAppLanguage(", menunggu \(waited) hari")
+        case (true, .debug): wait = .inAppLanguage(", menunggu \(waited) menit")
+        }
+        let topic: String = card.topic.isEmpty ? "" : .inAppLanguage(", topik \(card.topic)")
+        return .inAppLanguage("Kotak \(card.leitnerBox)\(wait)\(topic).")
     }
 
     /// Reasons are shown to the user, so they get the same treatment as any

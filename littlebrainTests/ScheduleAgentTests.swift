@@ -110,7 +110,7 @@ struct ScheduleAgentTests {
         // An empty reason is replaced with facts about that card, not with a
         // sentence that says nothing.
         #expect(plan.reasons[0] == "Belum pernah benar.")
-        #expect(plan.reasons[1].hasPrefix("Kotak "))
+        #expect(plan.reasons[1] == SchedulePlan.factual(candidates[1]))
     }
 
     @Test func anOverlongReasonIsCut() {
@@ -140,7 +140,7 @@ struct ScheduleAgentTests {
 
         #expect(plan.reasons[0] == "Kartu ini penting.", "yang pertama dipertahankan")
         #expect(plan.reasons[1] != plan.reasons[0])
-        #expect(plan.reasons[1].contains("Kotak 4"))
+        #expect(plan.reasons[1] == SchedulePlan.factual(candidates[1]))
         #expect(plan.reasons[1].contains("memori"))
     }
 
@@ -172,7 +172,7 @@ struct ScheduleAgentTests {
         let reason = try? #require(accept(schedule, candidates).reasons.first)
 
         #expect(reason?.contains("T5") == false)
-        #expect(reason?.contains("Kotak 4") == true)
+        #expect(reason == SchedulePlan.factual(candidates[0]))
         #expect(reason?.contains("fotosintesis") == true)
     }
 
@@ -198,6 +198,11 @@ struct ScheduleAgentTests {
             nextReviewAt: Date().addingTimeInterval(-3 * TimeScale.current.unit),
             format: .flashcard
         )
+        // Pinned to Indonesian because this test is about the words: the unit
+        // named has to be the unit the arithmetic used.
+        let previous = ReviewSettings.interfaceLanguage
+        ReviewSettings.interfaceLanguage = .indonesian
+        defer { ReviewSettings.interfaceLanguage = previous }
         let reason = SchedulePlan.factual(waiting)
 
         #expect(reason.contains("menunggu 3 \(TimeScale.current.unitName)"))

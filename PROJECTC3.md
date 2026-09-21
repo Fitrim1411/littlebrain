@@ -1675,80 +1675,107 @@ Field `surface` berguna untuk mengetahui permukaan mana yang paling efektif.
 ## 14. Struktur file
 
 ```
-littlebrain/
-+-- App/
+littlebrain/                          app utama, satu-satunya penulis SwiftData
++-- littlebrainApp.swift              pintu masuk
++-- Info.plist, littlebrain.entitlements
++-- Assets.xcassets/                  ikon app
 +-- Models/
 |   +-- Note.swift
 |   +-- Card.swift
 |   +-- ReviewLog.swift
+|   +-- AgentTrace.swift              model trace, lihat 15H.2
+|   +-- AppSchema.swift               daftar model untuk container
+|   +-- AppContainer.swift            buka ModelContainer
 +-- Services/
-|   +-- AnswerQueue.swift         antrian jawaban, lihat 3E
-|   +-- CaptureQueue.swift        antrian teks masuk, lihat 15D.1
-|   +-- Invariants.swift          assertion debug, lihat 15D.7
-|   +-- AppLog.swift              OSLog kategori, lihat 15H.1
-|   +-- ExportService.swift       ekspor JSON, lihat 15J.2
-|   +-- OCRService.swift          Vision
-|   +-- SimilarityService.swift   Natural Language
-|   +-- LanguageDetector.swift    NLLanguageRecognizer
-|   +-- LeitnerScheduler.swift    perhitungan interval
-|   +-- TimeScale.swift           production / debug
-|   +-- NotificationService.swift penjadwalan + kategori
+|   +-- CaptureImporter.swift         CaptureQueue -> Note
+|   +-- AnswerImporter.swift          AnswerQueue -> ReviewService
+|   +-- ReviewService.swift           catat jawaban, geser kotak
+|   +-- LeitnerScheduler.swift        perhitungan interval
+|   +-- TimeScale.swift               production / debug
+|   +-- NotificationService.swift     penjadwalan + kategori
+|   +-- BackgroundRefresh.swift       bangun harian loop 2
+|   +-- SimilarityService.swift       Natural Language
+|   +-- LanguageDetector.swift        NLLanguageRecognizer
+|   +-- CardRepair.swift              benahi jawaban pilihan ganda
+|   +-- ExportService.swift           ekspor JSON, lihat 15J.2
+|   +-- Invariants.swift              assertion debug, lihat 15D.7
 +-- Agent/
-|   +-- AgentProvider.swift       protocol + AgentError
+|   +-- AgentProvider.swift           protocol + AgentError
 |   +-- FoundationModelsProvider.swift
-|   +-- ModelAvailability.swift   status Apple Intelligence, lihat 3B.1
-|   +-- TranslationService.swift  jembatan bahasa, lihat 3B.2
+|   +-- ModelAvailability.swift       status Apple Intelligence, lihat 3B.1
+|   +-- TranslationService.swift      jembatan bahasa, lihat 3B.2
+|   +-- AgentInstructions.swift       memuat file di Instructions/
 |   +-- Instructions/
-|   |   +-- capture.txt           instructions loop 1
-|   |   +-- schedule.txt          instructions loop 2
+|   |   +-- capture.txt               instructions loop 1
+|   |   +-- schedule.txt              instructions loop 2
 |   +-- Tools/
-|   |   +-- ExtractContentTool.swift
-|   |   +-- SearchNotesTool.swift
-|   |   +-- FindRelatedTool.swift
-|   |   +-- ReviewDueTool.swift
-|   |   +-- RecallHistoryTool.swift
-|   +-- CaptureAgent.swift        loop 1
-|   +-- ScheduleAgent.swift       loop 2
-|   +-- CardSchema.swift          @Generable
-|   +-- TextChunker.swift         pemotongan teks panjang, lihat 15G
-|   +-- AgentTrace.swift          model trace, lihat 15H.2
-|   +-- Verifier.swift            guardrail
+|   |   +-- AgentTools.swift          lima tool dalam satu file
+|   +-- CaptureCoordinator.swift      antrean catatan + progress
+|   +-- CaptureAgent.swift            loop 1
+|   +-- ScheduleAgent.swift           loop 2
+|   +-- CardSchema.swift              @Generable
+|   +-- Verifier.swift                guardrail
+|   +-- FormatBalancer.swift          sebagian kartu jadi pilihan ganda
+|   +-- TextChunker.swift             pemotongan teks panjang, lihat 15G
+|   +-- MaterialFilter.swift          bedakan tabel dari paragraf
+|   +-- DefinitionCards.swift         kartu langsung dari materi, tanpa model
+|   +-- NoteStore.swift               catatan sebagai nilai biasa untuk agent
 +-- Intents/
 |   +-- SaveNoteIntent.swift
 |   +-- SearchNotesIntent.swift
 |   +-- StartReviewIntent.swift
-|   +-- AnswerCardIntent.swift    dipanggil dari notifikasi & widget
 |   +-- NoteEntity.swift
 |   +-- AppShortcuts.swift
 +-- Views/
 |   +-- HomeView.swift
 |   +-- ReviewView.swift
 |   +-- NoteDetailView.swift
-|   +-- LeitnerBoxView.swift      visualisasi 5 kotak
+|   +-- NewNoteView.swift
+|   +-- CardEditorView.swift
+|   +-- LeitnerBoxView.swift          visualisasi 5 kotak
 |   +-- SettingsView.swift
-|   +-- DebugPanelView.swift      #if DEBUG
-|   +-- LogViewerView.swift       OSLogStore, lihat 15H.3
-|   +-- TraceView.swift           demo: usulan vs lolos, alasan
+|   +-- TraceView.swift               demo: usulan vs lolos, alasan
+|   +-- CalibrationView.swift         angka similarity, lihat 7.1
+|   +-- DebugPanelView.swift          #if DEBUG
+|   +-- LogViewerView.swift           OSLogStore, lihat 15H.3
 +-- Debug/
-|   +-- SeedData.swift            dataset demo 4 minggu
-|   +-- SampleNotes.swift         3-4 contoh untuk hari pertama, lihat 15E.2
-|   +-- ScenarioBuilder.swift     siapkan data tiap skenario 8B
-+-- Tests/
-|   +-- EvalDataset.json          10 materi contoh
-|   +-- EvalRunner.swift          jalankan agent pada dataset
-+-- ShareExtension/
-+-- NotificationExtension/
-|   +-- NotificationViewController.swift   kartu di dalam notifikasi
-|
-|   --- OPSIONAL, kerjakan bila waktu tersisa ---
-+-- SafariExtension/              ditunda, lihat 3.3
-|   +-- manifest.json
-|   +-- content.js                baca DOM halaman
-|   +-- SafariWebExtensionHandler.swift
-|   +-- OnboardingView.swift      panduan aktifkan extension
-+-- Widget/
-    +-- CardWidget.swift
-    +-- CardWidgetView.swift
+    +-- SeedData.swift                dataset demo 4 minggu
+    +-- SampleNotes.swift             contoh hari pertama, lihat 15E.2
+    +-- ScenarioBuilder.swift         siapkan data tiap skenario 8B
+
+Shared/                               dipakai app, extension, dan widget
++-- AppGroup.swift                    identifier App Group
++-- AppLog.swift                      OSLog kategori, lihat 15H.1
++-- CaptureQueue.swift                antrian teks masuk, lihat 15D.1
++-- AnswerQueue.swift                 antrian jawaban, lihat 3E
++-- CapturedText.swift                buang tambahan dari sumber
++-- OCRService.swift                  Vision, jalan di share extension
++-- NotificationPayload.swift         kartu di userInfo, lihat 15F
++-- CardFormat.swift, ReviewTypes.swift, SourceType.swift
++-- ReviewSettings.swift              pengaturan pengguna, lihat 3F.3
++-- InterfaceLanguage.swift           bahasa tampilan
++-- Localizable.xcstrings             terjemahan Inggris
++-- AnswerCardIntent.swift            jawab dari widget & Shortcuts
++-- ChooseOptionIntent.swift          pilih opsi di widget
++-- RevealAnswerIntent.swift          buka jawaban di widget
++-- NextCardIntent.swift              "Lanjut" di widget
++-- WidgetSnapshot.swift              apa yang boleh diketahui widget
++-- WidgetChoice.swift, WidgetReveal.swift, WidgetRefresh.swift
+
+ShareExtension/
++-- ShareViewController.swift         tulis ke CaptureQueue lalu selesai
+NotificationExtension/
++-- NotificationViewController.swift  kartu di dalam notifikasi
++-- MainInterface.storyboard
+LittlebrainWidget/
++-- LittlebrainWidget.swift           satu kartu jatuh tempo, lihat 3E
+
+littlebrainTests/
++-- EvalDataset.json                  10 materi contoh
++-- EvalRunnerTests.swift             jalankan agent pada dataset
++-- ...                               satu file tes per bagian
+
+(SafariExtension ditunda, lihat 3.3.)
 ```
 
 **Catatan `Instructions/`:** teks instructions disimpan sebagai file terpisah,

@@ -3155,13 +3155,19 @@ Diuji supaya keduanya tidak berpisah: sebab yang muncul di daftar wajib jadi
 awalan persis dari kalimat panjang, jadi memperbaiki salah satunya tidak bisa
 diam-diam membuat keduanya berbeda.
 
-**Yang tidak bisa ditangkap kode, dan tercatat apa adanya.** Pada materi
-Kubernetes, satu jalan menghasilkan kartu yang faktanya terbalik: *"Apa unit
-terbesar yang dikelola Kubernetes?"* dijawab *"Pod"*, padahal materinya
-menyebut Pod sebagai yang **terkecil**. Verifier tidak bisa menolaknya — "Pod"
-memang ada di materi, dan mengecek arah sebuah perbandingan bukan pekerjaan
-pencocokan kata. Ini batas yang sama dengan 17.5 dan kedalaman kartu: model 3B
-on-device, dan Verifier menjaga bentuk, bukan kebenaran.
+**Yang awalnya tidak bisa ditangkap kode.** Pada materi Kubernetes, satu
+jalan menghasilkan kartu yang faktanya terbalik: *"Apa unit terbesar yang
+dikelola Kubernetes?"* dijawab *"Pod"*, padahal materinya menyebut Pod sebagai
+yang **terkecil**. Semua aturan waktu itu meloloskannya — "Pod" memang ada di
+materi, dan tahu arah perbandingannya berarti memahami Kubernetes.
+
+Yang akhirnya menolaknya bukan pemahaman, tapi bentuk pertanyaannya:
+superlatif bisa dibalik. Ganti "terbesar" jadi "terkecil" dan jawaban mana pun
+kelihatan sama masuk akalnya, jadi kartu seperti itu tidak layak dipertahankan
+apa pun faktanya. Itu `reversibleComparison` di Verifier, dan kalimat Pod ini
+ada persis di tesnya. Sisanya tetap batas yang sama dengan 17.5: kesalahan
+fakta yang bentuknya tidak bisa dibalik masih lolos, karena Verifier menjaga
+bentuk, bukan kebenaran.
 
 ---
 

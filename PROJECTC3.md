@@ -185,17 +185,12 @@ izin per-situs) yang menuntut layar onboarding tersendiri.
 multi-turn panjang, di mana seluruh Q&A ada di DOM dan bisa diambil sekali tap.
 Penanganannya tanpa extension dijelaskan di 3.5.
 
-**Bila kelak dikerjakan,** dua hal yang wajib ada: selector berlapis dengan
-cadangan terakhir, dan `OnboardingView.swift` dengan tombol yang membuka
-Settings langsung (`UIApplication.openSettingsURLString`).
-
-**Konsekuensi arsitektur:** ketiga jalur masuk menghasilkan teks siap pakai.
+**Konsekuensi arsitektur:** kedua jalur masuk menghasilkan teks siap pakai.
 Tidak ada tahap fetch, tidak ada parsing HTML di app utama.
 
 ```
 Share Sheet       -> teks yang diblok user      (jalur utama)
 Screenshot        -> teks dari OCR
-Safari Extension  -> teks dari DOM              (opsional, belum dibuat)
 ```
 
 URL sumber tetap disimpan sebagai metadata bila tersedia, tetapi hanya untuk
@@ -260,10 +255,6 @@ Alternatif yang ditolak:
 |---|---|
 | Ambil jawaban terakhir saja | Kehilangan konteks. "Kalau begitu gimana?" tidak dapat dipahami tanpa pertanyaan sebelumnya |
 | Pisahkan otomatis per pertanyaan | Memutus alur pemahaman yang justru bernilai |
-
-**Bila Safari Extension kelak dikerjakan,** `extractContent` mengembalikan teks
-dengan penanda batas antar giliran (`[Q] ... [A] ...`), dan agent membaca
-penanda itu alih-alih batas antar catatan. Logika penyambungannya sama.
 
 ### 3.6 Catatan batasan
 
@@ -1537,7 +1528,6 @@ Yang memicu loop berputar ulang:
 | SwiftUI | tampilan |
 | **Translation** | materi Indonesia -> Inggris sebelum model, lihat 3B.2 |
 | **Share Extension** | menerima teks terpilih dan screenshot (jalur utama) |
-| Safari Web Extension | menangkap konten halaman (opsional, lihat 3.3) |
 | **Notification Content Extension** | jawab kartu di dalam notifikasi |
 | **WidgetKit** | kartu di home screen |
 | Vision | OCR dari screenshot |
@@ -1601,8 +1591,7 @@ mengunci layar, atau menuntut jawaban. Yang bisa dilakukan adalah membuat
 menjawab jadi sangat mudah.
 
 **Google AI Mode tidak terbaca lewat URL.** Halamannya dirender JavaScript.
-Harus lewat teks yang diblok user, screenshot (OCR), atau Safari Extension
-(baca DOM) bila kelak dikerjakan.
+Harus lewat teks yang diblok user atau screenshot (OCR).
 
 **Tidak ada pengambilan URL.** Ketiga jalur masuk menghasilkan teks langsung.
 Ini keputusan sadar untuk menghilangkan masalah paywall, halaman JS-heavy, dan
@@ -1849,9 +1838,6 @@ dihasilkannya lebih kotor dan cara gagalnya diam-diam.
 
 Dua hari itu dipakai untuk tahap 11-15 (agent), bagian yang tidak punya
 pengganti.
-
-Jangan lupa layar onboarding — user harus diarahkan mengaktifkan extension di
-Settings, dan itu tidak akan ditemukan sendiri.
 
 **Tahap 8:** Notification Content Extension memerlukan `UNNotificationCategory`
 dengan identifier yang cocok, dan `UNNotificationAction` untuk tiap pilihan

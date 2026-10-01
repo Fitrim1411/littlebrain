@@ -5738,6 +5738,22 @@
         }
       }
     },
+    "Ubah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubah"
+          }
+        }
+      }
+    },
     "Uji alur materi Indonesia" : {
       "extractionState" : "stale",
       "localizations" : {

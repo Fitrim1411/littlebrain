@@ -57,7 +57,53 @@ struct CapturedTextTests {
         )
     }
 
+    // MARK: - Source chips inside the text
+
+    /// The shape read off a real share from Google's AI Mode: the pill after
+    /// the first paragraph arrives as two lines, sitting between the paragraph
+    /// and the heading that follows it.
+    @Test func aChipBetweenTwoParagraphsGoes() {
+        let text = """
+        Sysadmin bertanggung jawab atas konfigurasi dan operasi server.
+
+        Wikipedia
+         +2
+        Core Responsibilities
+        """
+        #expect(
+            CapturedText.withoutAttribution(text) == """
+            Sysadmin bertanggung jawab atas konfigurasi dan operasi server.
+
+            Core Responsibilities
+            """
+        )
+    }
+
+    /// The second pill on that page sits at the very end, where it leaves a
+    /// blank line the tail rule then clears.
+    @Test func aChipAtTheEndGoes() {
+        let text = "Troubleshooting menutup siklus perawatan.\n\nMacrium\n +5"
+        #expect(
+            CapturedText.withoutAttribution(text) == "Troubleshooting menutup siklus perawatan."
+        )
+    }
+
+    /// A counter is only half the shape. With no name above it there is no
+    /// chip, and nothing may be taken from the material.
+    @Test func aCounterWithNothingAboveItTakesNothing() {
+        #expect(CapturedText.withoutAttribution("+2\nCache menyimpan hasil sementara.")
+                == "Cache menyimpan hasil sementara.")
+    }
+
     // MARK: - The material itself is never touched
+
+    /// The rule reads whole lines. A counter inside a sentence is arithmetic,
+    /// not a chip.
+    @Test func aPlusInsideASentenceStays() {
+        let text = "Skornya naik +2 setelah percobaan kedua."
+        #expect(CapturedText.withoutAttribution(text) == text)
+    }
+
 
     /// It reads the tail and stops. A link in the middle belongs to whatever
     /// the user was reading, and the lines after it are material.

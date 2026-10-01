@@ -22,14 +22,19 @@ import Foundation
 /// itself: dirty text produces cards about footers, and those cards clear the
 /// Verifier, because the Verifier catches invention and not input.
 ///
-/// Deliberately not a boilerplate remover. It reads only the tail, never
-/// guesses at ads or navigation, and parses nothing — so §3.1's "nol
-/// perawatan" still holds. Nobody has to maintain a selector.
+/// Deliberately not a boilerplate remover. It reads the tail, plus one shape
+/// in the body that cannot be anything but a control (`isChipCounter`), and
+/// guesses at nothing else — no ads, no navigation, no selectors. §3.1's "nol
+/// perawatan" holds: neither rule carries a list of site names.
 enum CapturedText {
     /// Drops trailing attribution lines, stopping at the first line that is
-    /// part of the material.
+    /// part of the material, and the source chips wedged inside it.
     static func withoutAttribution(_ text: String) -> String {
-        var lines = text.split(separator: "\n", omittingEmptySubsequences: false)
+        // Chips first: one at the very end leaves a blank line behind, and
+        // the tail loop is what clears it.
+        var lines = withoutCitationChips(
+            text.split(separator: "\n", omittingEmptySubsequences: false)
+        )
         while let last = lines.last, isAttribution(last) {
             lines.removeLast()
         }
@@ -65,4 +70,39 @@ enum CapturedText {
         "sumber:", "source:", "baca selengkapnya", "artikel ini telah tayang",
         "klik untuk baca", "read more", "via ", "copyright", "©", "hak cipta"
     ]
+
+    /// Drops the source chips a page renders *inside* its text.
+    ///
+    /// Google's AI Mode ends a paragraph with a tappable pill — "Wikipedia +2",
+    /// "Macrium +5". It is a control, not material, but a selection crossing it
+    /// copies its label, and it arrives as two lines wedged between a paragraph
+    /// and the heading after it. The tail rule never sees them.
+    ///
+    /// The counter is the signal, and it is the only one trusted: the source
+    /// name above it would be unsafe alone, since "Wikipedia" can be a line of
+    /// material, and is only removed because a counter follows it.
+    private static func withoutCitationChips(_ lines: [Substring]) -> [Substring] {
+        var kept: [Substring] = []
+        for line in lines {
+            guard isChipCounter(line) else {
+                kept.append(line)
+                continue
+            }
+            while let last = kept.last, last.trimmingCharacters(in: .whitespaces).isEmpty {
+                kept.removeLast()
+            }
+            // The name the counter belongs to. Guarded: a counter with nothing
+            // above it is not a chip this understands, so it takes nothing.
+            if !kept.isEmpty { kept.removeLast() }
+        }
+        return kept
+    }
+
+    /// A line that is nothing but `+` and digits. Prose does not do this, which
+    /// is what makes the rule safe without knowing any site.
+    private static func isChipCounter(_ line: Substring) -> Bool {
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        guard trimmed.hasPrefix("+"), trimmed.count > 1 else { return false }
+        return trimmed.dropFirst().allSatisfy(\.isNumber)
+    }
 }

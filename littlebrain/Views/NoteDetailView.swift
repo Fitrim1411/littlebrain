@@ -15,6 +15,10 @@ struct NoteDetailView: View {
     /// Shared by both text fields on purpose. Which one is being typed in
     /// does not matter here — the only thing the toolbar does is let go.
     @FocusState private var isTyping: Bool
+    /// The material is shown as blocks and edited as a field. They cannot be
+    /// the same view: a `TextField` renders every line at the same pitch, so a
+    /// list arrives as one wall (17.14).
+    @State private var isEditingText = false
     @Environment(\.locale) private var locale
     #if DEBUG
     /// What the last demo send reported, so a refused permission says so
@@ -132,12 +136,28 @@ struct NoteDetailView: View {
             }
 
             Section {
-                TextField("Teksnya kosong", text: $note.rawText, axis: .vertical)
-                    .font(.callout)
-                    .lineLimit(3...20)
-                    .focused($isTyping)
+                if isEditingText {
+                    TextField("Teksnya kosong", text: $note.rawText, axis: .vertical)
+                        .font(.callout)
+                        .lineLimit(3...20)
+                        .focused($isTyping)
+                        // Otherwise "Ubah" swaps in a field that looks like
+                        // what it replaced and nothing appears to happen.
+                        .task { isTyping = true }
+                } else {
+                    originalText
+                }
             } header: {
-                Text("Teks asli")
+                HStack {
+                    Text("Teks asli")
+                    Spacer()
+                    Button(isEditingText ? "Selesai" : "Ubah") {
+                        isEditingText.toggle()
+                        if !isEditingText { isTyping = false }
+                    }
+                    .font(.footnote)
+                }
+                .textCase(nil)
             } footer: {
                 // The dead end this closes was found in use, not in a test.
                 // Dictating "fotosintesis" to Siri saved "photosynthetic":
@@ -222,6 +242,51 @@ struct NoteDetailView: View {
         }
         .sheet(item: $editor) { edit in
             CardEditorView(note: note, card: edit.card)
+        }
+        // The green checkmark above the keyboard is the other way out, and it
+        // only knows how to drop focus. Without this it would leave the wall
+        // on screen and "Selesai" still showing.
+        .onChange(of: isTyping) { _, typing in
+            if !typing { isEditingText = false }
+        }
+    }
+
+    /// The material, one block per line it actually has.
+    ///
+    /// Shared text keeps its line breaks and loses everything else — Safari
+    /// hands the extension a single uniform run, no bold and no list — so the
+    /// breaks are the only structure left to show. Spacing them apart is what
+    /// separates four bullet points from one paragraph; spacing every
+    /// *wrapped* line would not, which is why this is a stack of `Text` and
+    /// not a `lineSpacing` on one.
+    @ViewBuilder
+    private var originalText: some View {
+        // A blank line is the second thing the source sends, and it means more
+        // than a line break does: it is where the intro ends and the list
+        // begins. Flattening the two into one gap threw that away.
+        let blocks = note.rawText
+            .split(separator: "\n", omittingEmptySubsequences: false)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .split(whereSeparator: \.isEmpty)
+
+        if blocks.isEmpty {
+            Text("Teksnya kosong")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        } else {
+            VStack(alignment: .leading, spacing: 22) {
+                // Lines repeat — two bullets can read the same — so position
+                // is the identity, not the text.
+                ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(Array(block.enumerated()), id: \.offset) { _, line in
+                            Text(line)
+                        }
+                    }
+                }
+            }
+            .font(.callout)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

@@ -13,24 +13,26 @@ import SwiftData
 /// logged or stored twice (16). What matters for the demo and for diagnosis is
 /// the shape of the run: which tools were called, in what order, how long it
 /// took, and what came out.
+///
+/// Defaults for CloudKit, as on `Note` (15J.5).
 @Model
 final class AgentTrace {
-    var id: UUID
-    var noteID: UUID
-    var startedAt: Date
+    var id: UUID = UUID()
+    var noteID: UUID = UUID()
+    var startedAt: Date = Date()
     /// Seconds. Stored rather than computed so a trace stays true after the
     /// fact.
-    var duration: Double
+    var duration: Double = 0
     /// "capture" or "schedule".
-    var loop: String
+    var loop: String = "capture"
     /// Tool names in call order, e.g. ["extractContent", "findRelated"].
-    var toolCalls: [String]
-    var cardsProposed: Int
-    var cardsKept: Int
+    var toolCalls: [String] = []
+    var cardsProposed: Int = 0
+    var cardsKept: Int = 0
     /// Which instructions produced this (15H.4).
-    var instructionsVersion: String
+    var instructionsVersion: String = ""
     /// One line, in the app's own words. Never model output verbatim.
-    var outcome: String
+    var outcome: String = ""
     /// Loop 2 only: why each chosen card was chosen, in send order.
     ///
     /// The one place model text is stored rather than summarised, and it earns
@@ -39,7 +41,7 @@ final class AgentTrace {
     /// before it arrives, never shown in a notification.
     var reasons: [String] = []
     /// Marked traces survive the 50-entry cap, for the demo.
-    var isPinned: Bool
+    var isPinned: Bool = false
 
     init(
         id: UUID = UUID(),

@@ -6,18 +6,19 @@
 import Foundation
 import SwiftData
 
+/// Defaults for CloudKit, as on `Note` (15J.5).
 @Model
 final class ReviewLog {
-    var id: UUID
+    var id: UUID = UUID()
     /// Kept as a value so the log survives its card being deleted (15D.6).
-    var cardID: UUID
-    var reviewedAt: Date
-    var result: ReviewResult
-    var surface: ReviewSurface
+    var cardID: UUID = UUID()
+    var reviewedAt: Date = Date()
+    var result: ReviewResult = ReviewResult.remembered
+    var surface: ReviewSurface = ReviewSurface.inApp
     /// Free practice does not move the Leitner box.
-    var isScheduled: Bool
+    var isScheduled: Bool = false
     /// Used to spot forgetting patterns across cards.
-    var topic: String
+    var topic: String = ""
 
     var card: Card?
 

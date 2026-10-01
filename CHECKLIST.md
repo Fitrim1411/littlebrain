@@ -562,6 +562,16 @@ Hanya kalau waktu tersisa:
       pengguna gratis. Tidak ada tombol berikon telanjang: semuanya `Label`
       atau teks, yang dibacakan VoiceOver apa adanya. Baris kotak Leitner
       sudah `.accessibilityElement(children: .combine)`
+- [ ] **Sinkron iCloud** (15J.5) — kode, entitlement, dan test selesai
+      30 Sep 2026. Migrasi store lama lolos di simulator. Yang tersisa butuh
+      HP dan akun developer:
+  - [ ] Signing & Capabilities: iCloud (CloudKit) dan Push Notifications
+        tidak merah, container `iCloud.com.fitrimaharani.meboost` tercentang
+  - [ ] Build ke HP yang sudah ada datanya: catatan lama tetap ada
+  - [ ] Catatan lama muncul di CloudKit Console (Development, zone
+        `com.apple.coredata.cloudkit.zone`)
+  - [ ] Hapus app, pasang lagi: catatan kembali, contoh tidak dobel
+  - [ ] Sebelum TestFlight: deploy skema ke Production
 
 ---
 

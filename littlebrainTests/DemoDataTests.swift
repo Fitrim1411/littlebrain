@@ -21,7 +21,7 @@ struct DemoDataTests {
     private func store() throws -> ModelContext {
         let container = try ModelContainer(
             for: Note.self, Card.self, ReviewLog.self, AgentTrace.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
         return ModelContext(container)
     }
@@ -274,7 +274,7 @@ struct DemoDataTests {
 
         let container = try ModelContainer(
             for: Note.self, Card.self, ReviewLog.self, AgentTrace.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
         let context = ModelContext(container)
         ScenarioBuilder.build(.chooseFromBacklog, context: context)

@@ -34,6 +34,12 @@ enum AppMigrationPlan: SchemaMigrationPlan {
 }
 
 enum AppSchema {
+    /// The user's own iCloud, so notes outlive the app being deleted (15J.5).
+    ///
+    /// Named after the bundle ID for the same reason the App Group is: a
+    /// CloudKit container can never be renamed or deleted once it exists.
+    nonisolated static let cloudKitContainer = "iCloud.com.fitrimaharani.meboost"
+
     /// The store lives in the App Group so extensions can read it later.
     /// Only the main app ever opens this container (15D.1).
     ///
@@ -42,11 +48,15 @@ enum AppSchema {
     /// has to be reachable from an App Intent, which is not. Opening a store
     /// is not main-actor work and `ModelContainer` is `Sendable`, so this is
     /// the isolation stated correctly rather than relaxed.
+    ///
+    /// Signed out of iCloud, this is still an ordinary local store. It
+    /// uploads what it holds once an account appears.
     nonisolated static func makeContainer() throws -> ModelContainer {
         let schema = Schema(versionedSchema: SchemaV1.self)
         let configuration = ModelConfiguration(
             schema: schema,
-            groupContainer: .identifier(AppGroup.identifier)
+            groupContainer: .identifier(AppGroup.identifier),
+            cloudKitDatabase: .private(cloudKitContainer)
         )
         return try ModelContainer(
             for: schema,

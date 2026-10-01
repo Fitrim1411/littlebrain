@@ -6,13 +6,16 @@
 import Foundation
 import SwiftData
 
+/// Every stored property has a default where it is declared, and every
+/// relationship is optional: CloudKit refuses to mirror a schema without both
+/// (15J.5). The init still sets each one.
 @Model
 final class Note {
-    var id: UUID
-    var createdAt: Date
-    var sourceType: SourceType
+    var id: UUID = UUID()
+    var createdAt: Date = Date()
+    var sourceType: SourceType = SourceType.text
     var sourceURL: URL?
-    var rawText: String
+    var rawText: String = ""
 
     /// The text the model actually read, English (3B.2). Empty until the
     /// capture agent has run.
@@ -27,7 +30,7 @@ final class Note {
     /// material needed translating, and which language the cards come back in.
     var modelLanguage: String = ""
 
-    var summary: String
+    var summary: String = ""
 
     /// True once the user has written the summary themselves.
     ///
@@ -42,11 +45,19 @@ final class Note {
     /// minute after they typed it.
     var summaryEdited: Bool = false
 
-    var tags: [String]
+    var tags: [String] = []
 
     /// Deleting a note deletes its cards; review logs survive (see 15D.6).
-    @Relationship(deleteRule: .cascade, inverse: \Card.note)
-    var cards: [Card]
+    ///
+    /// Optional only because CloudKit demands it. Renamed so `cards` below can
+    /// keep meaning what every caller means by it: a list, possibly empty.
+    @Relationship(deleteRule: .cascade, originalName: "cards", inverse: \Card.note)
+    var storedCards: [Card]? = []
+
+    var cards: [Card] {
+        get { storedCards ?? [] }
+        set { storedCards = newValue }
+    }
 
     init(
         id: UUID = UUID(),

@@ -22,7 +22,7 @@ struct CardRepairTests {
     private func makeContext() throws -> ModelContext {
         let container = try ModelContainer(
             for: Note.self, Card.self, ReviewLog.self, AgentTrace.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
         return ModelContext(container)
     }
@@ -50,11 +50,10 @@ struct CardRepairTests {
 
     // MARK: - Kartu tanpa induk catatan
 
-    /// Found on a device: two queued answers arrived for cards whose note was
-    /// gone, and the invariant "card has no parent note" took the app down
-    /// inside `AnswerImporter.drain`.
-    @Test func acardWithNoNoteIsRemoved() throws {
-        let context = try makeContext()
+    private let day: TimeInterval = 24 * 60 * 60
+
+    @discardableResult
+    private func insertOrphan(_ context: ModelContext) -> Card {
         let orphan = Card(
             format: .flashcard, state: .active,
             question: "Apa fungsi utama kernel?",
@@ -62,40 +61,75 @@ struct CardRepairTests {
             nextReviewAt: Date()
         )
         context.insert(orphan)
-        try context.save()
+        return orphan
+    }
 
-        #expect(CardRepair.removeOrphans(context: context) == 1)
+    /// Found on a device: two queued answers arrived for cards whose note was
+    /// gone. Such a card can never be reached again, so it goes — but only a
+    /// week after it was first seen, because under iCloud a card can arrive
+    /// before its note (15J.5).
+    @Test func acardWithNoNoteIsRemovedAfterAWeek() throws {
+        let defaults = try #require(UserDefaults(suiteName: #function))
+        defer { defaults.removePersistentDomain(forName: #function) }
+        let context = try makeContext()
+        insertOrphan(context)
+        try context.save()
+        let seen = Date()
+
+        #expect(CardRepair.removeOrphans(context: context, now: seen, defaults: defaults) == 0)
+        #expect(CardRepair.removeOrphans(context: context, now: seen + 6 * day, defaults: defaults) == 0)
+        #expect(CardRepair.removeOrphans(context: context, now: seen + 7 * day, defaults: defaults) == 1)
         #expect(try context.fetch(FetchDescriptor<Card>()).isEmpty)
     }
 
+    /// The sync case itself: the note turns up late, and the card has to
+    /// survive the wait. Deleting it would delete it on every device.
+    @Test func acardWhoseNoteArrivesLateIsKept() throws {
+        let defaults = try #require(UserDefaults(suiteName: #function))
+        defer { defaults.removePersistentDomain(forName: #function) }
+        let context = try makeContext()
+        let card = insertOrphan(context)
+        try context.save()
+        let seen = Date()
+        CardRepair.removeOrphans(context: context, now: seen, defaults: defaults)
+
+        let note = Note(sourceType: .text, rawText: "Kernel mengelola CPU dan RAM.")
+        context.insert(note)
+        card.note = note
+        try context.save()
+
+        #expect(CardRepair.removeOrphans(context: context, now: seen + 8 * day, defaults: defaults) == 0)
+        #expect(try context.fetch(FetchDescriptor<Card>()).count == 1)
+    }
+
     @Test func acardWithANoteIsKept() throws {
+        let defaults = try #require(UserDefaults(suiteName: #function))
+        defer { defaults.removePersistentDomain(forName: #function) }
         let context = try makeContext()
         insert(context, answer: "Empat", options: ["Empat", "Tiga", "Lima"])
         try context.save()
 
-        #expect(CardRepair.removeOrphans(context: context) == 0)
+        #expect(CardRepair.removeOrphans(context: context, defaults: defaults) == 0)
         #expect(try context.fetch(FetchDescriptor<Card>()).count == 1)
     }
 
     /// Its history outlives it, the same way a deleted note keeps its logs
     /// (15D.6). Losing the card must not lose what the agent knows about it.
     @Test func theHistoryOfARemovedOrphanSurvivesIt() throws {
+        let defaults = try #require(UserDefaults(suiteName: #function))
+        defer { defaults.removePersistentDomain(forName: #function) }
         let context = try makeContext()
-        let orphan = Card(
-            format: .flashcard, state: .active,
-            question: "Apa fungsi utama kernel?",
-            answer: "Mengelola CPU dan RAM",
-            nextReviewAt: Date()
-        )
-        context.insert(orphan)
+        let orphan = insertOrphan(context)
         let log = ReviewLog(
             cardID: orphan.id, reviewedAt: Date(), result: .forgot,
             surface: .notification, isScheduled: true, topic: "perangkat", card: orphan
         )
         context.insert(log)
         try context.save()
+        let seen = Date()
 
-        CardRepair.removeOrphans(context: context)
+        CardRepair.removeOrphans(context: context, now: seen, defaults: defaults)
+        #expect(CardRepair.removeOrphans(context: context, now: seen + 7 * day, defaults: defaults) == 1)
 
         #expect(try context.fetch(FetchDescriptor<ReviewLog>()).count == 1)
     }
@@ -322,7 +356,7 @@ struct RebalanceUntouchedTests {
     private func makeContext() throws -> ModelContext {
         let container = try ModelContainer(
             for: Note.self, Card.self, ReviewLog.self, AgentTrace.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
         return ModelContext(container)
     }

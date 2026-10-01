@@ -390,6 +390,9 @@ struct HomeView: View {
         // same is true of cards left waiting by the approval gate that was
         // tried and taken out again — see `CardRepair`.
         CardRepair.run(context: context)
+        // Here rather than beside the seeding in `.task`: the second set comes
+        // in from iCloud whenever it likes, not on first run.
+        SampleNotes.removeDuplicates(context: context)
 
         CaptureImporter.drain(context: context)
         // Read after the drain, never before: reading the queue is what finds

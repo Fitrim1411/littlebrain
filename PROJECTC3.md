@@ -110,9 +110,14 @@ pembersihan ia masuk ke `rawText` — yang menjadi haystack Verifier, sehingga
 kartu **tentang baris itu** lolos aturan 1 dengan sah, persis seperti yang
 diperingatkan paragraf di atas.
 
+Satu lagi menyusul: chip sumber Google AI Mode ("Wikipedia" lalu "+2") ikut
+tersalin dan nyangkut di *tengah* materi, jadi aturan ekor tidak melihatnya.
+Yang dipercaya hanya counter-nya — baris yang isinya cuma `+` dan angka —
+karena kalimat tidak pernah berbentuk begitu.
+
 Yang tetap berlaku: tidak ada parsing HTML, tidak ada tebakan iklan atau
-navigasi, tidak ada selector untuk dijaga. Hanya ekor yang dibaca, dan kalau
-pembersihan menyisakan teks kosong, teks asli dikembalikan utuh.
+navigasi, tidak ada selector, tidak ada daftar nama situs. Kalau pembersihan
+menyisakan teks kosong, teks asli dikembalikan utuh.
 
 | Kelebihan | Sebab |
 |---|---|
@@ -1673,7 +1678,7 @@ littlebrain/                          app utama, satu-satunya penulis SwiftData
 |   +-- Card.swift
 |   +-- ReviewLog.swift
 |   +-- AgentTrace.swift              model trace, lihat 15H.2
-|   +-- AppSchema.swift               daftar model untuk container
+|   +-- AppSchema.swift               daftar model + sinkron iCloud, lihat 15J.5
 |   +-- AppContainer.swift            buka ModelContainer
 +-- Services/
 |   +-- CaptureImporter.swift         CaptureQueue -> Note
@@ -2186,12 +2191,16 @@ hanya di `#if DEBUG`:
 | Jawaban benar selalu ada di dalam `options` |
 | Multiple choice punya minimal 3 opsi |
 | `nextReviewAt` tidak pernah di masa lalu setelah kartu direview |
-| Setiap `Card` memiliki `Note` induk yang ada |
 | Kartu `active` selalu punya `nextReviewAt` |
 | Bahasa kartu sama dengan bahasa catatan induknya |
 
 Bug ketahuan saat terjadi, bukan tiga hari kemudian dengan gejala yang
 membingungkan.
+
+Invarian "setiap `Card` memiliki `Note` induk" dicabut sejak sinkron iCloud
+(15J.5). Kartu bisa tiba lebih dulu dari catatannya, jadi kartu tanpa induk
+kini keadaan sesaat yang sah, dan trap di debug akan menjatuhkan app di
+tengah sinkron.
 
 ---
 
@@ -2553,7 +2562,8 @@ database saat app dijalankan.
 | Aturan | Sebab |
 |---|---|
 | Gunakan `VersionedSchema` sejak awal | Menambahkannya belakangan jauh lebih sulit |
-| Field baru selalu punya nilai default | Migrasi ringan berjalan otomatis |
+| Setiap field punya nilai default di deklarasinya | Migrasi ringan berjalan otomatis, dan CloudKit menolak field tanpa default (15J.5) |
+| Setiap relasi optional | CloudKit menolak relasi yang tidak optional (15J.5) |
 | Jangan menghapus atau mengganti nama field sembarangan | Memerlukan migrasi kustom |
 | Uji migrasi sebelum memakainya di perangkat pribadi | Kehilangan data uji tidak apa-apa, kehilangan data nyata mengganggu |
 
@@ -2601,6 +2611,69 @@ sekadar "terjadi kesalahan".
 
 Aturan: sebutkan apa yang terjadi, lalu tawarkan jalan keluar. Jangan pernah
 menyisakan layar tanpa langkah berikutnya.
+
+### 15J.5 Sinkron iCloud
+
+Catatan yang terkumpul berbulan-bulan tidak boleh hilang hanya karena app
+dihapus. Sejak 30 September 2026 store disinkronkan ke iCloud milik user.
+
+**Keputusan:** sinkron bawaan SwiftData lewat CloudKit, dengan
+`cloudKitDatabase: .private("iCloud.com.fitrimaharani.meboost")` di
+`AppSchema.makeContainer()`. Tidak ada server dan tidak ada akun sendiri. Data
+masuk ke database privat iCloud user dan memakai kuota iCloud user. Tanpa
+login iCloud, store tetap berjalan sebagai store lokal biasa.
+
+Nama container mengikuti bundle ID, sama seperti App Group, karena container
+CloudKit tidak bisa diganti nama atau dihapus setelah dibuat.
+
+Ukurannya kecil karena yang disimpan hanya teks, tanpa gambar. Screenshot
+tidak ikut, hanya hasil OCR-nya. Satu catatan panjang beserta terjemahan dan
+kartunya sekitar 15 KB, jadi tiga catatan sehari selama setahun sekitar 16 MB.
+
+**Syarat dari CloudKit.** Pelanggaran ditolak saat store dibuka, bukan saat
+build, dan di perangkat hasilnya layar error penyimpanan:
+
+| Syarat | Penerapan |
+|---|---|
+| Setiap atribut punya default di deklarasinya | Semua field di `Note`, `Card`, `ReviewLog`, `AgentTrace` |
+| Setiap relasi optional | `Note.storedCards` dan `Card.storedReviewLogs` optional; `cards` dan `reviewLogs` tetap non-optional sebagai computed property, jadi pemanggil tidak berubah |
+| Tanpa `@Attribute(.unique)` | Memang tidak dipakai |
+
+`CloudSyncTests` membuka store dengan CloudKit persis seperti app, jadi field
+baru tanpa default langsung gagal di test. Migrasi dari store lama diuji di
+simulator: 3 catatan dan 6 kartu tetap utuh dan tetap terhubung.
+
+**Yang berubah karena sinkron:**
+
+| Hal | Sebelum | Sesudah | Sebab |
+|---|---|---|---|
+| Kartu tanpa catatan | Dihapus saat app dibuka | Dihapus setelah seminggu tanpa induk di perangkat itu | Kartu bisa tiba sebelum catatannya; menghapusnya saat itu berarti menghapusnya di semua perangkat |
+| Invarian "setiap `Card` punya `Note`" | Dicek di debug | Dicabut (15D.7) | Sesaat salah selama sinkron |
+| Catatan contoh | Diisi sekali ke store kosong | Sama, ditambah pembersihan salinan dobel yang menyimpan salinan tertua | Instal ulang atau perangkat kedua mengisi contoh sebelum iCloud mengirim yang lama |
+| Store in-memory di test | `.automatic` | `.none` | Begitu entitlement ada, `.automatic` ikut menyalakan CloudKit di setiap store test |
+
+**Batas yang diterima, belum ditangani:**
+
+- Pengingat dijadwalkan per perangkat. Punya iPhone dan iPad berarti
+  notifikasi muncul di keduanya.
+- Catatan dari sebelum 17.1 bisa punya `modelText` kosong. Bila catatan
+  seperti itu tiba lebih dulu dari kartunya dan app dibuka tepat saat itu,
+  `processPending` bisa membuatkan kartu baru. Akibatnya kartu dobel, bukan
+  kartu hilang.
+- `rebalanceUntouched` bisa mengubah format kartu yang riwayat reviewnya
+  belum tiba.
+- Contoh yang sudah dihapus user muncul lagi, di semua perangkat, setelah
+  app diinstal ulang. Perilaku ini sama seperti sebelum sinkron, hanya kini
+  ikut menyebar.
+
+**Di luar kode:**
+
+1. Container harus terdaftar di akun developer. Entitlement sudah ditulis;
+   di Xcode, Signing & Capabilities target littlebrain, pastikan iCloud
+   (CloudKit) dengan container di atas dan Push Notifications tidak merah.
+2. Build dari Xcode memakai environment Development. Sebelum TestFlight atau
+   App Store, skema harus di-deploy ke Production di CloudKit Console. Tanpa
+   itu, sinkron di build rilis gagal.
 
 ---
 

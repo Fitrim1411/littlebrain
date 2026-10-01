@@ -26,7 +26,10 @@ enum Invariants {
             (LeitnerScheduler.firstBox...LeitnerScheduler.lastBox).contains(card.leitnerBox),
             "leitnerBox out of range", card
         )
-        check(card.note != nil, "card has no parent note", card)
+        // No "card has a parent note" check. Under iCloud a card can arrive
+        // before its note (15J.5), so a missing note is a moment, not a bug —
+        // and a trap here would take the app down mid-sync.
+        // `CardRepair.removeOrphans` handles the ones that stay.
 
         if card.state == .active {
             check(card.nextReviewAt != nil, "active card without nextReviewAt", card)

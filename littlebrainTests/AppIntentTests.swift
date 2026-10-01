@@ -93,7 +93,7 @@ struct AppIntentTests {
     @Test func searchingMatchesTitleBodyAndTags() async throws {
         let container = try ModelContainer(
             for: Note.self, Card.self, ReviewLog.self, AgentTrace.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
         let context = ModelContext(container)
         context.insert(Note(

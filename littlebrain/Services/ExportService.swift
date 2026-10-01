@@ -11,8 +11,9 @@ import OSLog
 ///
 /// Two jobs, and the second is the one that matters. It is a way to inspect a
 /// demo afterwards — but it is also the answer to "what happens to my notes if
-/// I stop using this". The data never leaves the device on its own; this is
-/// how the user takes it with them.
+/// I stop using this". On its own the data only ever goes to the user's own
+/// iCloud (15J.5), where only this app can use it; this is how the user takes
+/// it anywhere else.
 ///
 /// Written to a file rather than returned as a string: a store of any size
 /// makes a string too large to hand around, and a file is what a share sheet

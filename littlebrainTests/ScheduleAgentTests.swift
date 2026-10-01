@@ -260,7 +260,7 @@ struct ScheduleAgentTests {
     @Test func demotingATopicMovesEveryCardOnIt() throws {
         let container = try ModelContainer(
             for: Note.self, Card.self, ReviewLog.self, AgentTrace.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
         let context = ModelContext(container)
 
@@ -288,7 +288,7 @@ struct ScheduleAgentTests {
     @Test func demotingAnUnknownOrEmptyTopicChangesNothing() throws {
         let container = try ModelContainer(
             for: Note.self, Card.self, ReviewLog.self, AgentTrace.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
         let context = ModelContext(container)
 
@@ -318,7 +318,7 @@ struct ScheduleAgentTests {
 
         let container = try ModelContainer(
             for: Note.self, Card.self, ReviewLog.self, AgentTrace.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
         let context = ModelContext(container)
 

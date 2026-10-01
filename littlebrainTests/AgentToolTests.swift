@@ -25,7 +25,7 @@ struct AgentToolTests {
     private func makeStore(_ notes: [(String, String)], cards: [(String, Int, Date?)] = []) throws -> (NoteStore, ModelContainer) {
         let container = try ModelContainer(
             for: Note.self, Card.self, ReviewLog.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
         let context = ModelContext(container)
         for (title, text) in notes {
@@ -125,7 +125,7 @@ struct AgentToolTests {
         let container = try await MainActor.run { () -> ModelContainer in
             let container = try ModelContainer(
                 for: Note.self, Card.self, ReviewLog.self,
-                configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+                configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
             )
             let context = ModelContext(container)
             context.insert(Note(sourceType: .text, rawText: wifi, summary: "WiFi", tags: ["wifi"]))
@@ -190,7 +190,7 @@ struct AgentToolTests {
         let container = try await MainActor.run { () -> ModelContainer in
             let container = try ModelContainer(
                 for: Note.self, Card.self, ReviewLog.self,
-                configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+                configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
             )
             let context = ModelContext(container)
             // jaringan: forgotten 2 of 2. perangkat: forgotten 0 of 2.
@@ -218,7 +218,7 @@ struct AgentToolTests {
         let container = try await MainActor.run { () -> ModelContainer in
             let container = try ModelContainer(
                 for: Note.self, Card.self, ReviewLog.self,
-                configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+                configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
             )
             let context = ModelContext(container)
             context.insert(ReviewLog(cardID: UUID(), result: .forgot, surface: .inApp, isScheduled: false, topic: "jaringan"))

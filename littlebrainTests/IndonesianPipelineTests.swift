@@ -84,7 +84,7 @@ struct IndonesianPipelineTests {
 
         let container = try ModelContainer(
             for: Note.self, Card.self, ReviewLog.self, AgentTrace.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
         let context = ModelContext(container)
         let note = Note(sourceType: .text, rawText: SampleNotes.shortMaterial)

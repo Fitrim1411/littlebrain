@@ -126,13 +126,19 @@ enum CardRepair {
         return uneven.count
     }
 
-    /// Removes cards whose note is gone.
+    /// Removes cards whose note has been gone for a week.
     ///
     /// Every screen reaches a card through `note.cards`, so one without a note
-    /// is invisible: it cannot be reviewed, edited, or deleted by hand, and it
-    /// fails the invariant that every card belongs to a note — which in DEBUG
-    /// takes the app down the moment anything touches it. Two arrived inside a
-    /// queued answer and did exactly that.
+    /// is invisible: it cannot be reviewed, edited, or deleted by hand. Two
+    /// arrived inside a queued answer and did exactly that.
+    ///
+    /// iCloud added an innocent way to be one (15J.5). Records arrive in
+    /// batches, and a relationship is linked only once both ends are here, so
+    /// a synced card can sit without its note for a while. Deleting it then
+    /// deletes it on every device — the loss sync exists to prevent. So a card
+    /// goes only after it has been an orphan on this device for a week, far
+    /// longer than any delivery takes. The first sighting lives in `defaults`,
+    /// per device, because it is this device's observation.
     ///
     /// Its history is not lost with it. `ReviewLog` keeps its own `cardID` and
     /// outlives the card on purpose (15D.6), which is the same reason deleting
@@ -144,22 +150,43 @@ enum CardRepair {
     /// are on the main actor — so a card halfway through being made can never
     /// be what this fetch returns.
     @discardableResult
-    static func removeOrphans(context: ModelContext) -> Int {
+    static func removeOrphans(
+        context: ModelContext,
+        now: Date = Date(),
+        defaults: UserDefaults = .standard
+    ) -> Int {
         guard let cards = try? context.fetch(FetchDescriptor<Card>()) else { return 0 }
 
-        let orphans = cards.filter { $0.note == nil }
-        guard !orphans.isEmpty else { return 0 }
+        // Rebuilt from the current orphans only, so a card whose note arrived
+        // is forgotten and starts from zero if it is ever orphaned again.
+        let seen = defaults.dictionary(forKey: orphanSightingsKey) as? [String: Date] ?? [:]
+        var sightings: [String: Date] = [:]
+        for card in cards where card.note == nil {
+            sightings[card.id.uuidString] = seen[card.id.uuidString] ?? now
+        }
+        defer { defaults.set(sightings, forKey: orphanSightingsKey) }
 
-        for card in orphans { context.delete(card) }
+        let expired = cards.filter { card in
+            sightings[card.id.uuidString].map { now.timeIntervalSince($0) >= orphanGrace } ?? false
+        }
+        guard !expired.isEmpty else { return 0 }
+
+        // Read before deleting: a deleted model's fields are gone after save.
+        let expiredIDs = expired.map(\.id.uuidString)
+        for card in expired { context.delete(card) }
         do {
             try context.save()
         } catch {
             AppLog.queue.error("Removing orphan cards failed: \(error.localizedDescription)")
             return 0
         }
-        AppLog.queue.notice("Removed \(orphans.count) card(s) with no parent note")
-        return orphans.count
+        for id in expiredIDs { sightings[id] = nil }
+        AppLog.queue.notice("Removed \(expiredIDs.count) card(s) with no parent note")
+        return expiredIDs.count
     }
+
+    private static let orphanGrace: TimeInterval = 7 * 24 * 60 * 60
+    private static let orphanSightingsKey = "orphanSightings"
 
     /// Lets in cards left waiting by the approval gate that no longer exists.
     ///

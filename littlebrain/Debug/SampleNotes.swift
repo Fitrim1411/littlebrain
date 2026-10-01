@@ -80,16 +80,46 @@ enum SampleNotes {
         let seeded = notes.filter(\.isSample)
         guard !seeded.isEmpty else { return }
 
-        let cardIDs = Set(seeded.flatMap { $0.cards.map(\.id) })
+        let removedLogs = remove(seeded, context: context)
+        AppLog.queue.notice("Removed \(seeded.count) sample note(s) and \(removedLogs) log(s)")
+    }
+
+    /// Keeps one copy of each sample once iCloud brings in another (15J.5).
+    ///
+    /// A fresh install seeds into an empty store, and with sync a store is
+    /// only empty until iCloud delivers — so a second device, or this one
+    /// reinstalled, puts a second set beside the first. A copy is the same
+    /// text, so the text is what matches them.
+    ///
+    /// The oldest stays, and every device picks the same one. Two devices each
+    /// keeping their own copy would, between them, delete both.
+    @discardableResult
+    static func removeDuplicates(context: ModelContext) -> Int {
+        let notes = (try? context.fetch(FetchDescriptor<Note>())) ?? []
+        let copies = Dictionary(grouping: notes.filter(\.isSample), by: \.rawText).values.flatMap { same in
+            same.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }.dropFirst()
+        }
+        guard !copies.isEmpty else { return 0 }
+
+        remove(copies, context: context)
+        AppLog.queue.notice("Removed \(copies.count) duplicate sample note(s)")
+        return copies.count
+    }
+
+    /// Deletes notes and the review history of their cards — see `removeAll`
+    /// for why the history has to go by hand.
+    @discardableResult
+    private static func remove(_ notes: [Note], context: ModelContext) -> Int {
+        let cardIDs = Set(notes.flatMap { $0.cards.map(\.id) })
         let logs = (try? context.fetch(FetchDescriptor<ReviewLog>())) ?? []
         var removedLogs = 0
         for log in logs where cardIDs.contains(log.cardID) {
             context.delete(log)
             removedLogs += 1
         }
-        for note in seeded { context.delete(note) }
+        for note in notes { context.delete(note) }
         try? context.save()
-        AppLog.queue.notice("Removed \(seeded.count) sample note(s) and \(removedLogs) log(s)")
+        return removedLogs
     }
 
 #if DEBUG
